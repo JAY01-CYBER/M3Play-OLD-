@@ -73,6 +73,7 @@ class HomeViewModel @Inject constructor(
     val keepListening = MutableStateFlow<List<LocalItem>?>(null)
     val similarRecommendations = MutableStateFlow<List<SimilarRecommendation>?>(null)
     val accountPlaylists = MutableStateFlow<List<PlaylistItem>?>(null)
+    val localPlaylists = MutableStateFlow<List<Playlist>?>(null)
     val explorePage = MutableStateFlow<ExplorePage?>(null)
     val recentActivity = MutableStateFlow<List<YTItem>?>(null)
     val recentPlaylistsDb = MutableStateFlow<List<Playlist>?>(null)
@@ -90,6 +91,9 @@ class HomeViewModel @Inject constructor(
 
             quickPicks.value = database.quickPicks()
                 .first().shuffled().take(20)
+
+            localPlaylists.value = database.playlistsByNameAsc()
+                .first().filter { it.songCount > 0 }.take(10)
 
             forgottenFavorites.value = database.forgottenFavorites()
                 .first().shuffled().take(20)

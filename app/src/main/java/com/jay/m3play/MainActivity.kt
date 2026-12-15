@@ -89,6 +89,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.ShortNavigationBar
+import androidx.compose.material3.ShortNavigationBarArrangement
 import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -636,10 +637,10 @@ class MainActivity : ComponentActivity() {
                                     val shouldShowBottomNav = true
 
                                     if (shouldShowBottomNav) {
-                                        // Material 3 Expressive floating navigation pill: equal-weight
-                                        // destinations, filled selected icons inside a secondary
-                                        // container indicator, clear labels for every tab.
-                                        Surface(
+                                        // Material 3 Expressive ShortNavigationBar in a floating pill.
+                                        // The component supplies the expressive indicator, item
+                                        // colors and motion tokens from the theme.
+                                        ShortNavigationBar(
                                             modifier = Modifier
                                                 .align(Alignment.BottomCenter)
                                                 .offset {
@@ -652,98 +653,65 @@ class MainActivity : ComponentActivity() {
                                                     }
                                                 }
                                                 .fillMaxWidth()
-                                                .padding(horizontal = 12.dp, vertical = 0.dp)
+                                                .padding(horizontal = 12.dp)
                                                 .padding(bottom = bottomInsetDp + 8.dp),
-                                            shape = CircleShape,
-                                            color = MaterialTheme.colorScheme.surfaceContainer,
-                                            tonalElevation = 3.dp,
-                                            shadowElevation = 6.dp
+                                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                            contentColor = MaterialTheme.colorScheme.onSurface,
+                                            arrangement = ShortNavigationBarArrangement.EqualWeight,
+                                            windowInsets = WindowInsets(0, 0, 0, 0)
                                         ) {
-                                            Row(
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .height(NavigationBarHeight)
-                                                    .padding(horizontal = 6.dp)
-                                            ) {
-                                                navigationItems.forEach { screen ->
-                                                    val isSelected = navBackStackEntry?.destination?.hierarchy?.any { it.route == screen.route } == true
-                                                    val indicatorColor by animateColorAsState(
-                                                        targetValue = if (isSelected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
-                                                        label = "navIndicator"
-                                                    )
-                                                    Box(
-                                                        modifier = Modifier
-                                                            .weight(1f)
-                                                            .fillMaxHeight()
-                                                            .clip(RoundedCornerShape(20.dp))
-                                                            .clickable {
-                                                                val currentTapTime = System.currentTimeMillis()
-                                                                val timeSinceLastTap = currentTapTime - lastTapTime
-                                                                val isDoubleTap = screen.titleId == R.string.explore && lastTappedIcon == R.string.explore && timeSinceLastTap < 300L
-                                                                lastTapTime = currentTapTime
-                                                                lastTappedIcon = screen.titleId
+                                            navigationItems.forEach { screen ->
+                                                val isSelected = navBackStackEntry?.destination?.hierarchy?.any { it.route == screen.route } == true
+                                                ShortNavigationBarItem(
+                                                    selected = isSelected,
+                                                    onClick = {
+                                                        val currentTapTime = System.currentTimeMillis()
+                                                        val timeSinceLastTap = currentTapTime - lastTapTime
+                                                        val isDoubleTap = screen.titleId == R.string.explore && lastTappedIcon == R.string.explore && timeSinceLastTap < 300L
+                                                        lastTapTime = currentTapTime
+                                                        lastTappedIcon = screen.titleId
 
-                                                                if (screen.titleId == R.string.explore) {
-                                                                    if (isDoubleTap) {
-                                                                        onActiveChange(true)
-                                                                        navigateToExplore = false
-                                                                    } else {
-                                                                        navigateToExplore = true
-                                                                        coroutineScope.launch {
-                                                                            delay(300L)
-                                                                            if (navigateToExplore) {
-                                                                                try { navigateToScreen(navController, screen) } catch (e: Exception) {
-                                                                                    Timber.tag("Navigation").e(e, "%s", "Error navigating to screen")
-                                                                                }
-                                                                            }
+                                                        if (screen.titleId == R.string.explore) {
+                                                            if (isDoubleTap) {
+                                                                onActiveChange(true)
+                                                                navigateToExplore = false
+                                                            } else {
+                                                                navigateToExplore = true
+                                                                coroutineScope.launch {
+                                                                    delay(300L)
+                                                                    if (navigateToExplore) {
+                                                                        try { navigateToScreen(navController, screen) } catch (e: Exception) {
+                                                                            Timber.tag("Navigation").e(e, "%s", "Error navigating to screen")
                                                                         }
-                                                                    }
-                                                                } else if (isSelected) {
-                                                                    navController.currentBackStackEntry?.savedStateHandle?.set("scrollToTop", true)
-                                                                    coroutineScope.launch {
-                                                                        try { searchBarScrollBehavior.state.resetHeightOffset() } catch (e: Exception) {
-                                                                            Timber.tag("ScrollBehavior").e(e, "%s", "Error resetting scroll")
-                                                                        }
-                                                                    }
-                                                                } else {
-                                                                    try { navigateToScreen(navController, screen) } catch (e: Exception) {
-                                                                        Timber.tag("Navigation").e(e, "%s", "Error navigating to screen")
                                                                     }
                                                                 }
-                                                            },
-                                                        contentAlignment = Alignment.Center
-                                                    ) {
-                                                        Column(
-                                                            horizontalAlignment = Alignment.CenterHorizontally,
-                                                            verticalArrangement = Arrangement.Center
-                                                        ) {
-                                                            Box(
-                                                                modifier = Modifier
-                                                                    .width(56.dp)
-                                                                    .height(30.dp)
-                                                                    .clip(CircleShape)
-                                                                    .background(indicatorColor),
-                                                                contentAlignment = Alignment.Center
-                                                            ) {
-                                                                Icon(
-                                                                    painter = painterResource(if (isSelected) screen.iconIdActive else screen.iconIdInactive),
-                                                                    contentDescription = stringResource(screen.titleId),
-                                                                    tint = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                                                                    modifier = Modifier.size(22.dp)
-                                                                )
                                                             }
-                                                            Spacer(Modifier.height(2.dp))
-                                                            Text(
-                                                                text = stringResource(screen.titleId),
-                                                                style = MaterialTheme.typography.labelMedium,
-                                                                color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                                                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-                                                                maxLines = 1
-                                                            )
+                                                        } else if (isSelected) {
+                                                            navController.currentBackStackEntry?.savedStateHandle?.set("scrollToTop", true)
+                                                            coroutineScope.launch {
+                                                                try { searchBarScrollBehavior.state.resetHeightOffset() } catch (e: Exception) {
+                                                                    Timber.tag("ScrollBehavior").e(e, "%s", "Error resetting scroll")
+                                                                }
+                                                            }
+                                                        } else {
+                                                            try { navigateToScreen(navController, screen) } catch (e: Exception) {
+                                                                Timber.tag("Navigation").e(e, "%s", "Error navigating to screen")
+                                                            }
                                                         }
+                                                    },
+                                                    icon = {
+                                                        Icon(
+                                                            painter = painterResource(if (isSelected) screen.iconIdActive else screen.iconIdInactive),
+                                                            contentDescription = stringResource(screen.titleId)
+                                                        )
+                                                    },
+                                                    label = {
+                                                        Text(
+                                                            text = stringResource(screen.titleId),
+                                                            maxLines = 1
+                                                        )
                                                     }
-                                                }
+                                                )
                                             }
                                         }
                                         Box(modifier = Modifier.background(insetBg).fillMaxWidth().align(Alignment.BottomCenter).height(bottomInsetDp))

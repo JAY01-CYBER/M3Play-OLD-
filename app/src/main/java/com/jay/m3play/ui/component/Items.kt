@@ -220,35 +220,28 @@ fun GridItem(
                     .fillMaxWidth()
             } else {
                 modifier
-                    .padding(8.dp)
-                    .width(GridThumbnailHeight * thumbnailRatio + 24.dp)
-                    .clip(MaterialTheme.shapes.largeIncreased)
-                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                    .padding(12.dp)
-
+                    .padding(horizontal = 8.dp, vertical = 6.dp)
+                    .width(if (thumbnailRatio >= 1.5f) 240.dp else 160.dp)
             },
     ) {
         BoxWithConstraints(
             contentAlignment =
                 Alignment.Center,
             modifier =
-                if (fillMaxWidth) {
-                    Modifier.fillMaxWidth()
-                } else {
-                    Modifier.height(GridThumbnailHeight)
-                }
+                Modifier
+                    .fillMaxWidth()
                     .aspectRatio(thumbnailRatio)
-                    .clip(MaterialTheme.shapes.large),
+                    .clip(RoundedCornerShape(12.dp)),
         ) {
             thumbnailContent()
         }
 
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(6.dp))
 
         Text(
             text = title,
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Start,
@@ -263,8 +256,8 @@ fun GridItem(
 
             Text(
                 text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.secondary,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -1651,15 +1644,15 @@ fun YouTubeGridItem(
                     .fillMaxWidth()
             } else {
                 modifier
-                    .padding(12.dp)
-                    .width(GridThumbnailHeight * thumbnailRatio)
+                    .padding(horizontal = 8.dp, vertical = 6.dp)
+                    .width(if (thumbnailRatio >= 1.5f) 240.dp else 160.dp)
             },
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier =
                 Modifier
-                    .fillMaxSize()
+                    .fillMaxWidth()
                     .aspectRatio(thumbnailRatio)
                     .clip(thumbnailShape),
         ) {
@@ -1782,8 +1775,8 @@ fun YouTubeGridItem(
 
         Text(
             text = item.title,
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = if (item is ArtistItem) TextAlign.Center else TextAlign.Start,
@@ -1816,8 +1809,8 @@ fun YouTubeGridItem(
             if (subtitle != null) {
                 Text(
                     text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.secondary,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

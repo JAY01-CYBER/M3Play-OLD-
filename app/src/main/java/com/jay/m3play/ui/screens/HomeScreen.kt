@@ -9,10 +9,13 @@ package com.jay.m3play.ui.screens
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.annotation.SuppressLint
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -106,6 +109,7 @@ import com.jay.m3play.ui.component.ChipsRow
 import com.jay.m3play.ui.component.HideOnScrollFAB
 import com.jay.m3play.ui.component.LocalMenuState
 import com.jay.m3play.ui.component.NavigationTitle
+import com.jay.m3play.ui.component.PlaylistGridItem
 import com.jay.m3play.ui.component.SongGridItem
 import com.jay.m3play.ui.component.SongListItem
 import com.jay.m3play.ui.component.YouTubeGridItem
@@ -155,6 +159,7 @@ fun HomeScreen(
     val keepListening by viewModel.keepListening.collectAsStateWithLifecycle()
     val similarRecommendations by viewModel.similarRecommendations.collectAsStateWithLifecycle()
     val accountPlaylists by viewModel.accountPlaylists.collectAsStateWithLifecycle()
+    val localPlaylists by viewModel.localPlaylists.collectAsStateWithLifecycle()
     val homeFeed by viewModel.homeFeed.collectAsStateWithLifecycle()
     val homePage = homeFeed.page
     val explorePage by viewModel.explorePage.collectAsStateWithLifecycle()
@@ -542,9 +547,9 @@ fun HomeScreen(
                             rows = GridCells.Fixed(rows),
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height((GridThumbnailHeight + with(LocalDensity.current) {
-                                    MaterialTheme.typography.bodyLarge.lineHeight.toDp() * 2 +
-                                            MaterialTheme.typography.bodyMedium.lineHeight.toDp() * 2
+                                .height((160.dp + 12.dp + with(LocalDensity.current) {
+                                    MaterialTheme.typography.bodyMedium.lineHeight.toDp() +
+                                            MaterialTheme.typography.bodySmall.lineHeight.toDp()
                                 }) * rows)
                                 .animateItem()
                         ) {
@@ -606,6 +611,71 @@ fun HomeScreen(
                                 key = { it.id },
                             ) { item ->
                                 ytGridItem(item)
+                            }
+                        }
+                    }
+                }
+
+                localPlaylists?.takeIf { it.isNotEmpty() }?.let { playlists ->
+                    item {
+                        NavigationTitle(
+                            title = stringResource(R.string.playlists),
+                            modifier = Modifier.animateItem()
+                        )
+                    }
+
+                    item {
+                        LazyRow(
+                            contentPadding = WindowInsets.systemBars
+                                .only(WindowInsetsSides.Horizontal)
+                                .asPaddingValues(),
+                            modifier = Modifier.animateItem()
+                        ) {
+                            items(
+                                items = playlists,
+                                key = { it.id },
+                            ) { playlist ->
+                                PlaylistGridItem(
+                                    playlist = playlist,
+                                    context = context,
+                                    modifier = Modifier.clickable {
+                                        val browseId = playlist.playlist.browseId
+                                        if (!playlist.playlist.isEditable && playlist.songCount == 0 && browseId != null && playlist.playlist.remoteSongCount != 0) {
+                                            navController.navigate("online_playlist/$browseId")
+                                        } else {
+                                            navController.navigate("local_playlist/${playlist.id}")
+                                        }
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+
+                explorePage?.moodAndGenres?.takeIf { it.isNotEmpty() }?.let { moods ->
+                    item {
+                        NavigationTitle(
+                            title = stringResource(R.string.mood_and_genres),
+                            modifier = Modifier.animateItem()
+                        )
+                    }
+
+                    item {
+                        LazyRow(
+                            contentPadding = PaddingValues(horizontal = 12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.animateItem()
+                        ) {
+                            items(
+                                items = moods,
+                                key = { it.endpoint.browseId + it.title },
+                            ) { mood ->
+                                MoodAndGenresButton(
+                                    title = mood.title,
+                                    onClick = {
+                                        navController.navigate("youtube_browse/${mood.endpoint.browseId}?params=${mood.endpoint.params}")
+                                    }
+                                )
                             }
                         }
                     }

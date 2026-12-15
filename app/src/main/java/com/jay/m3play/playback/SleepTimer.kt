@@ -46,6 +46,18 @@ class SleepTimer(
         }
     }
 
+    fun extend(minutes: Int) {
+        if (minutes <= 0) return
+        if (pauseWhenSongEnd || triggerTime == -1L) {
+            pauseWhenSongEnd = false
+            start(minutes)
+            return
+        }
+        val remaining = (triggerTime - System.currentTimeMillis()).coerceAtLeast(0L)
+        val remainingMinutes = ((remaining + 59_999L) / 60_000L).toInt()
+        start((remainingMinutes + minutes).coerceAtLeast(1))
+    }
+
     fun clear() {
         sleepTimerJob?.cancel()
         sleepTimerJob = null
