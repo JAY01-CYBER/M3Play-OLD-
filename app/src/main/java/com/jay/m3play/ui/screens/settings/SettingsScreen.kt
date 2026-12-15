@@ -60,6 +60,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
@@ -285,55 +286,54 @@ fun UpdateDownloadDialog(
         }
     }
 
-    Dialog(onDismissRequest = {
-        if (downloadStatus != DownloadStatus.DOWNLOADING) {
-            onDismiss()
+    val startDownload: () -> Unit = {
+        downloadStatus = DownloadStatus.DOWNLOADING
+        downloadScope.launch {
+            downloadedApkUri =
+                downloadApk(context, latestVersion) { progress ->
+                    downloadProgress = progress
+                    if (progress >= 1f) {
+                        downloadStatus = DownloadStatus.COMPLETED
+                    }
+                }
         }
-    }) {
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            shape = RoundedCornerShape(28.dp),
-        ) {
-            Column(
-                modifier = Modifier
-                    .padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = stringResource(id = R.string.update_version, latestVersion),
-                    style = MaterialTheme.typography.headlineSmall
-                )
+    }
 
-                Spacer(modifier = Modifier.height(16.dp))
+    val installDownloadedApk: () -> Unit = {
+        if (downloadedApkUri != null) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                if (!context.packageManager.canRequestPackageInstalls()) {
+                    val intent =
+                        Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
+                            .setData("package:${context.packageName}".toUri())
 
+                    installPermissionLauncher.launch(intent)
+                } else {
+                    installApk(context, downloadedApkUri!!)
+                }
+            } else {
+                installApk(context, downloadedApkUri!!)
+            }
+        }
+    }
+
+    AlertDialog(
+        onDismissRequest = {
+            if (downloadStatus != DownloadStatus.DOWNLOADING) {
+                onDismiss()
+            }
+        },
+        title = {
+            Text(
+                text = stringResource(id = R.string.update_version, latestVersion),
+                style = MaterialTheme.typography.headlineSmall
+            )
+        },
+        text = {
+            Column(horizontalAlignment = Alignment.Start) {
                 when (downloadStatus) {
                     DownloadStatus.NOT_STARTED -> {
                         Text(stringResource(R.string.download_question))
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            TextButton(onClick = onDismiss) {
-                                Text(stringResource(R.string.cancel))
-                            }
-                            Button(onClick = {
-                                downloadStatus = DownloadStatus.DOWNLOADING
-                                downloadScope.launch {
-                                    downloadedApkUri =
-                                        downloadApk(context, latestVersion) { progress ->
-                                            downloadProgress = progress
-                                            if (progress >= 1f) {
-                                                downloadStatus = DownloadStatus.COMPLETED
-                                            }
-                                        }
-                                }
-                            }) {
-                                Text(stringResource(R.string.download))
-                            }
-                        }
                     }
 
                     DownloadStatus.DOWNLOADING -> {
@@ -351,47 +351,48 @@ fun UpdateDownloadDialog(
 
                     DownloadStatus.COMPLETED -> {
                         Text(stringResource(R.string.download_completed))
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            TextButton(onClick = onDismiss) {
-                                Text(stringResource(R.string.close))
-                            }
-                            Button(onClick = {
-                                if (downloadedApkUri != null) {
-                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                                        if (!context.packageManager.canRequestPackageInstalls()) {
-                                            val intent =
-                                                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
-                                                    .setData("package:${context.packageName}".toUri())
-
-                                            installPermissionLauncher.launch(intent)
-                                        } else {
-                                            installApk(context, downloadedApkUri!!)
-                                        }
-                                    } else {
-                                        installApk(context, downloadedApkUri!!)
-                                    }
-                                }
-                            }) {
-                                Text(stringResource(R.string.install))
-                            }
-                        }
                     }
 
                     DownloadStatus.ERROR -> {
                         Text(stringResource(R.string.download_errorup))
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Button(onClick = onDismiss) {
-                            Text(stringResource(R.string.close))
-                        }
                     }
                 }
             }
-        }
-    }
+        },
+        confirmButton = {
+            when (downloadStatus) {
+                DownloadStatus.NOT_STARTED -> Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TextButton(onClick = onDismiss) {
+                        Text(stringResource(R.string.cancel))
+                    }
+                    Button(onClick = startDownload) {
+                        Text(stringResource(R.string.download))
+                    }
+                }
+
+                DownloadStatus.DOWNLOADING -> {}
+
+                DownloadStatus.COMPLETED -> Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TextButton(onClick = onDismiss) {
+                        Text(stringResource(R.string.close))
+                    }
+                    Button(onClick = installDownloadedApk) {
+                        Text(stringResource(R.string.install))
+                    }
+                }
+
+                DownloadStatus.ERROR -> Button(onClick = onDismiss) {
+                    Text(stringResource(R.string.close))
+                }
+            }
+        },
+    )
 }
 
 enum class DownloadStatus {
@@ -922,16 +923,6 @@ fun SettingsScreen(
             sheetState = rememberBottomSheetState(initialValue = androidx.compose.material3.SheetValue.Hidden, enabledValues = setOf(androidx.compose.material3.SheetValue.Hidden, androidx.compose.material3.SheetValue.Expanded)),
             containerColor = MaterialTheme.colorScheme.surface,
             contentColor = MaterialTheme.colorScheme.onSurface,
-            dragHandle = {
-                Surface(
-                    modifier = Modifier
-                        .padding(vertical = 12.dp)
-                        .width(32.dp)
-                        .height(4.dp),
-                    shape = RoundedCornerShape(2.dp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
-                ) {}
-            }
         ) {
             Column(
                 modifier = Modifier
@@ -947,8 +938,10 @@ fun SettingsScreen(
 
     TopAppBar(
         title = { Text(stringResource(R.string.settings)) },
-        modifier = Modifier
-            .clip(RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp)),
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
+        ),
         navigationIcon = {
             IconButton(
                 onClick = navController::navigateUp,

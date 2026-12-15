@@ -59,11 +59,10 @@ fun SettingsCategory(
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .animateContentSize()
-                .seaGlassSurface(cornerRadiusDp = 28f),
-            shape = RoundedCornerShape(28.dp),
+                .animateContentSize(),
+            shape = MaterialTheme.shapes.largeIncreased,
             colors = CardDefaults.cardColors(
-                containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                 contentColor = MaterialTheme.colorScheme.onSurface
             ),
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
@@ -104,11 +103,10 @@ fun SettingsGeneralCategory(
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .animateContentSize()
-                .seaGlassSurface(cornerRadiusDp = 28f),
-            shape = RoundedCornerShape(28.dp),
+                .animateContentSize(),
+            shape = MaterialTheme.shapes.largeIncreased,
             colors = CardDefaults.cardColors(
-                containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                 contentColor = MaterialTheme.colorScheme.onSurface
             ),
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)

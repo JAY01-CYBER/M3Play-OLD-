@@ -67,23 +67,14 @@ fun BottomSheetMenu(
                 focusManager.clearFocus()
                 state.isVisible = false
             },
-            containerColor = androidx.compose.ui.graphics.Color.Transparent,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             contentColor = MaterialTheme.colorScheme.onSurface,
-            dragHandle = {
-                Box(
-                    modifier = Modifier
-                        .padding(vertical = 12.dp)
-                        .size(width = 40.dp, height = 4.dp)
-                        .clip(RoundedCornerShape(2.dp))
-                        .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f))
-                )
-            },
+            shape = MaterialTheme.shapes.extraLarge,
             modifier = modifier.fillMaxHeight()
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .seaGlassSurface(cornerRadiusDp = 28f, elevated = true, useStage = false)
                     .padding(horizontal = 20.dp)
             ) {
                 state.content(this)

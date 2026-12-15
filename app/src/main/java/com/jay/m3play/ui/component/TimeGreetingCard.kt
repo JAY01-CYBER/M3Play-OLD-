@@ -9,7 +9,6 @@ package com.jay.m3play.ui.component
 import com.jay.m3play.R
 import androidx.compose.ui.res.painterResource
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
@@ -30,7 +29,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,16 +39,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import java.util.Calendar
 
 @Composable
@@ -58,24 +55,17 @@ fun TimeGreetingCard(
     val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
 
     val greeting = when (hour) {
-        in 5..11 -> "Good Morning"
-        in 12..16 -> "Good Afternoon"
-        in 17..20 -> "Good Evening"
-        else -> "Good Night"
+        in 5..11 -> "Good morning"
+        in 12..16 -> "Good afternoon"
+        in 17..20 -> "Good evening"
+        else -> "Good night"
     }
 
     val subtitle = when (hour) {
-        in 5..11 -> "Start your day with music ☀️"
-        in 12..16 -> "Boost your mood with beats 🔥"
-        in 17..20 -> "Relax with soothing melodies 🌅"
-        else -> "Slow down and enjoy the night 🌙"
-    }
-
-    val emoji = when (hour) {
-        in 5..11 -> "🌤️"
-        in 12..16 -> "☀️"
-        in 17..20 -> "🌅"
-        else -> "🌌"
+        in 5..11 -> "Start your day with music"
+        in 12..16 -> "Boost your mood with beats"
+        in 17..20 -> "Relax with soothing melodies"
+        else -> "Slow down and enjoy the night"
     }
 
     var visible by remember { mutableStateOf(false) }
@@ -85,14 +75,6 @@ fun TimeGreetingCard(
         visible = true
     }
 
-    var searchPressed by remember { mutableStateOf(false) }
-    val searchScale by androidx.compose.animation.core.animateFloatAsState(
-        targetValue = if (searchPressed) 0.92f else 1f,
-        animationSpec = spring(),
-        label = "searchScale"
-    )
-    val scope = rememberCoroutineScope()
-
     AnimatedVisibility(
         visible = visible,
         enter = fadeIn(animationSpec = tween(350)) + slideInVertically(
@@ -101,90 +83,55 @@ fun TimeGreetingCard(
         )
     ) {
         Card(
-            modifier = modifier.fillMaxWidth().seaGlassSurface(cornerRadiusDp = 28f, elevated = true),
-            shape = RoundedCornerShape(28.dp),
+            modifier = modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp, bottomEnd = 32.dp, bottomStart = 12.dp),
             colors = CardDefaults.cardColors(
-                containerColor = androidx.compose.ui.graphics.Color.Transparent,
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-            )
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+            ),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
-            Box(
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier
-                    .padding(horizontal = 18.dp, vertical = 16.dp)
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 18.dp)
             ) {
-                Text(
-                    text = "✨ ✨ ✨",
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .alpha(0.35f),
-                    color = MaterialTheme.colorScheme.primary,
-                    style = MaterialTheme.typography.bodyLarge
-                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = greeting,
+                        style = MaterialTheme.typography.titleLargeEmphasized,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    modifier = Modifier.fillMaxWidth()
+                    Spacer(modifier = Modifier.height(4.dp))
+
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+                FilledIconButton(
+                    onClick = onSearchClick,
+                    modifier = Modifier.size(48.dp),
+                    shape = CircleShape,
+                    colors = IconButtonDefaults.filledIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    )
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text(
-                            text = emoji,
-                            fontSize = 30.sp,
-                            modifier = Modifier
-                        )
-
-                        Spacer(modifier = Modifier.width(10.dp))
-
-                        Column {
-                            Text(
-                                text = greeting,
-                                style = MaterialTheme.typography.headlineMedium,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-
-                            Spacer(modifier = Modifier.height(4.dp))
-
-                            Text(
-                                text = subtitle,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.width(10.dp))
-
-                    Box(
-                        modifier = Modifier
-                            .size(54.dp)
-                            .scale(searchScale)
-                            .background(
-                                color = MaterialTheme.colorScheme.surface,
-                                shape = CircleShape
-                            )
-                            .clickable(
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null
-                            ) {
-                                scope.launch {
-                                    searchPressed = true
-                                    delay(90)
-                                    searchPressed = false
-                                    onSearchClick()
-                                }
-                            },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.search),
-                            contentDescription = "Search",
-                            modifier = Modifier.size(24.dp),
-                            tint = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
+                    Icon(
+                        painter = painterResource(R.drawable.search),
+                        contentDescription = "Search",
+                        modifier = Modifier.size(24.dp)
+                    )
                 }
             }
         }

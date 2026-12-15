@@ -19,7 +19,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.MediumTopAppBar
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -50,7 +52,7 @@ fun SettingsPage(title: String, navController: NavController, scrollBehavior: To
         Spacer(
             Modifier.windowInsetsPadding(
                 LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Top)
-            ).height(48.dp)
+            ).height(16.dp)
         )
 
         items()
@@ -69,8 +71,12 @@ fun SettingsPage(title: String, navController: NavController, scrollBehavior: To
 @ExperimentalMaterial3Api
 @Composable
 fun SettingsTopAppBar(title: String, navController: NavController, scrollBehavior: TopAppBarScrollBehavior) {
-    MediumTopAppBar(
+    TopAppBar(
         title = { Text(title) },
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
+        ),
         navigationIcon = {
             IconButton(
                 onClick = navController::navigateUp,
@@ -82,8 +88,6 @@ fun SettingsTopAppBar(title: String, navController: NavController, scrollBehavio
                 )
             }
         },
-        modifier = Modifier
-            .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)),
         scrollBehavior = scrollBehavior
     )
 }

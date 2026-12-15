@@ -32,7 +32,7 @@ import androidx.palette.graphics.Palette
 import com.jay.m3play.constants.PlayerBackgroundStyle
 import com.google.material.color.dynamiccolor.DynamicScheme
 import com.google.material.color.hct.Hct
-import com.google.material.color.scheme.SchemeTonalSpot
+import com.google.material.color.scheme.SchemeExpressive
 import com.google.material.color.score.Score
 
 val DefaultThemeColor = Color(0xFF4285F4)
@@ -56,7 +56,7 @@ fun OpenTuneTheme(
                 dynamicLightColorScheme(context).pureBlack(false, darkTheme)
             }
         } else {
-            SchemeTonalSpot(Hct.fromInt(themeColor.toArgb()), darkTheme, 0.0)
+            SchemeExpressive(Hct.fromInt(themeColor.toArgb()), darkTheme, 0.0)
                 .toColorScheme()
                 .pureBlack(pureBlack, darkTheme)
         }
@@ -188,27 +188,24 @@ object PlayerSliderColors {
         useDarkTheme: Boolean
     ) = SliderDefaults.colors(
         activeTrackColor = when (playerBackground) {
-            PlayerBackgroundStyle.DEFAULT -> textButtonColor
-            PlayerBackgroundStyle.BLUR -> Color.White
-            PlayerBackgroundStyle.GRADIENT -> Color.White
-            PlayerBackgroundStyle.APPLE_MUSIC -> Color.White
+            PlayerBackgroundStyle.DEFAULT -> MaterialTheme.colorScheme.primary
+            else -> Color.White
         },
-        inactiveTrackColor = when {
-            useDarkTheme -> Color.Gray.copy(alpha = 0.5f)
-            else -> Color.Gray.copy(alpha = 0.3f)
+        inactiveTrackColor = when (playerBackground) {
+            PlayerBackgroundStyle.DEFAULT -> MaterialTheme.colorScheme.surfaceContainerHighest
+            else -> Color.White.copy(alpha = 0.3f)
         },
         activeTickColor = when (playerBackground) {
-            PlayerBackgroundStyle.DEFAULT -> textButtonColor
-            PlayerBackgroundStyle.BLUR -> Color.White
-            PlayerBackgroundStyle.GRADIENT -> Color.White
-            PlayerBackgroundStyle.APPLE_MUSIC -> Color.White
+            PlayerBackgroundStyle.DEFAULT -> MaterialTheme.colorScheme.primary
+            else -> Color.White
         },
-        inactiveTickColor = Color.Gray,
+        inactiveTickColor = when (playerBackground) {
+            PlayerBackgroundStyle.DEFAULT -> MaterialTheme.colorScheme.outlineVariant
+            else -> Color.White.copy(alpha = 0.5f)
+        },
         thumbColor = when (playerBackground) {
-            PlayerBackgroundStyle.DEFAULT -> textButtonColor
-            PlayerBackgroundStyle.BLUR -> Color.White
-            PlayerBackgroundStyle.GRADIENT -> Color.White
-            PlayerBackgroundStyle.APPLE_MUSIC -> Color.White
+            PlayerBackgroundStyle.DEFAULT -> MaterialTheme.colorScheme.primary
+            else -> Color.White
         }
     )
 }
