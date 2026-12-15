@@ -1,5 +1,14 @@
 # Changes in this build
 
+## Material 3 Expressive UI
+- Updated Compose Material 3 to stable 1.5.0 and kept `MaterialExpressiveTheme` with `MotionScheme.expressive()`.
+- Custom brand colors now use the `SchemeExpressive` palette; dynamic colors stay available on Android 12+.
+- Replaced the single-weight custom font with the platform font and the M3 Expressive type scale, including emphasized title and headline styles.
+- Added the full expressive shape scale (`largeIncreased`, `extraLargeIncreased`, `extraExtraLarge`).
+- Replaced SeaGlass chrome with Material components: small top app bar with tonal icon buttons, floating `ShortNavigationBar` with filled selected icons, filled tonal search surface, tonal `FilterChip`/`AssistChip`, tonal cards, Material FAB, Material dialogs and a Material modal bottom sheet.
+- Mini player, player controls and collection headers now use Material color roles and expressive shapes without glass effects.
+- Removed the SeaGlass modules and dependency from the app build.
+
 ## Playback ("Error playing") and stability
 - innertube `PlayerResponse`: all risky fields have defaults, so one missing field no longer kills a client.
 - `NewPipe.getStreamUrl`: falls back to the plain URL if throttling-parameter deobfuscation fails.

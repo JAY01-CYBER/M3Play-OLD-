@@ -48,10 +48,11 @@ fun BoxScope.HideOnScrollFAB(
                 ),
     ) {
         FloatingActionButton(
-            modifier = Modifier.padding(16.dp).seaGlassSurface(cornerRadiusDp = 16f),
-            containerColor = androidx.compose.ui.graphics.Color.Transparent,
-            contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
-            elevation = androidx.compose.material3.FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
+            modifier = Modifier.padding(16.dp),
+            shape = androidx.compose.material3.MaterialTheme.shapes.large,
+            containerColor = androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer,
+            contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onPrimaryContainer,
+            elevation = androidx.compose.material3.FloatingActionButtonDefaults.elevation(defaultElevation = 3.dp),
             onClick = onClick,
         ) {
             Icon(
@@ -82,10 +83,11 @@ fun BoxScope.HideOnScrollFAB(
                 ),
     ) {
         FloatingActionButton(
-            modifier = Modifier.padding(16.dp).seaGlassSurface(cornerRadiusDp = 16f),
-            containerColor = androidx.compose.ui.graphics.Color.Transparent,
-            contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
-            elevation = androidx.compose.material3.FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
+            modifier = Modifier.padding(16.dp),
+            shape = androidx.compose.material3.MaterialTheme.shapes.large,
+            containerColor = androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer,
+            contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onPrimaryContainer,
+            elevation = androidx.compose.material3.FloatingActionButtonDefaults.elevation(defaultElevation = 3.dp),
             onClick = onClick,
         ) {
             Icon(
@@ -116,10 +118,11 @@ fun BoxScope.HideOnScrollFAB(
                 ),
     ) {
         FloatingActionButton(
-            modifier = Modifier.padding(16.dp).seaGlassSurface(cornerRadiusDp = 16f),
-            containerColor = androidx.compose.ui.graphics.Color.Transparent,
-            contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
-            elevation = androidx.compose.material3.FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
+            modifier = Modifier.padding(16.dp),
+            shape = androidx.compose.material3.MaterialTheme.shapes.large,
+            containerColor = androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer,
+            contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onPrimaryContainer,
+            elevation = androidx.compose.material3.FloatingActionButtonDefaults.elevation(defaultElevation = 3.dp),
             onClick = onClick,
         ) {
             Icon(

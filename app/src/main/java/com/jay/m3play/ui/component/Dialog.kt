@@ -6,33 +6,25 @@
 
 package com.jay.m3play.ui.component
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialogDefaults
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.ProvideTextStyle
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,8 +38,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.jay.m3play.R
 import kotlinx.coroutines.delay
 
@@ -60,69 +50,27 @@ fun DefaultDialog(
     buttons: (@Composable RowScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Dialog(
+    AlertDialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-    ) {
-        Surface(
-            modifier = Modifier.padding(24.dp).seaGlassSurface(cornerRadiusDp = 28f, elevated = true, useStage = false),
-            shape = AlertDialogDefaults.shape,
-            color = androidx.compose.ui.graphics.Color.Transparent,
-            contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
-            tonalElevation = 0.dp,
-        ) {
+        modifier = modifier,
+        icon = icon,
+        title = title,
+        text = {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier =
-                    modifier
-                        .padding(24.dp),
+                modifier = Modifier.fillMaxWidth(),
             ) {
-                if (icon != null) {
-                    CompositionLocalProvider(LocalContentColor provides AlertDialogDefaults.iconContentColor) {
-                        Box(
-                            Modifier.align(Alignment.CenterHorizontally),
-                        ) {
-                            icon()
-                        }
-                    }
-
-                    Spacer(Modifier.height(16.dp))
-                }
-                if (title != null) {
-                    CompositionLocalProvider(LocalContentColor provides AlertDialogDefaults.titleContentColor) {
-                        ProvideTextStyle(MaterialTheme.typography.headlineSmall) {
-                            Box(
-                                // Align the title to the center when an icon is present.
-                                Modifier.align(if (icon == null) Alignment.Start else Alignment.CenterHorizontally),
-                            ) {
-                                title()
-                            }
-                        }
-                    }
-
-                    Spacer(Modifier.height(16.dp))
-                }
-
                 content()
-
-                if (buttons != null) {
-                    Spacer(Modifier.height(24.dp))
-
-                    Row(
-                        modifier = Modifier.align(Alignment.End),
-                    ) {
-                        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.primary) {
-                            ProvideTextStyle(
-                                value = MaterialTheme.typography.labelLarge,
-                            ) {
-                                buttons()
-                            }
-                        }
-                    }
+            }
+        },
+        confirmButton = {
+            if (buttons != null) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    buttons()
                 }
             }
-        }
-    }
+        },
+    )
 }
 
 
@@ -137,70 +85,57 @@ fun ActionPromptDialog(
     onCancel: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit = {}
 ) {
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-    ) {
-        Surface(
-            modifier = Modifier.padding(24.dp).seaGlassSurface(cornerRadiusDp = 28f, elevated = true, useStage = false),
-            shape = AlertDialogDefaults.shape,
-            color = androidx.compose.ui.graphics.Color.Transparent,
-            contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
-            tonalElevation = 0.dp,
-        ) {
-            Column(
-                modifier = Modifier.padding(24.dp)
-            ) {
-                Column(modifier = Modifier.padding(12.dp)) {
-                    // title
-                    if (titleBar != null) {
-                        Row {
-                            titleBar()
-                        }
-                    } else if (title != null) {
-                        Text(
-                            text = title,
-                            overflow = TextOverflow.Ellipsis,
-                            maxLines = 1,
-                            style = MaterialTheme.typography.headlineSmall,
-                        )
-                        Spacer(Modifier.height(16.dp))
-                    }
+    val titleContent: (@Composable () -> Unit)? = when {
+        titleBar != null -> {
+            { Row(modifier = Modifier.fillMaxWidth()) { titleBar() } }
+        }
 
-                    content() // body
+        title != null -> {
+            {
+                Text(
+                    text = title,
+                    overflow = TextOverflow.Ellipsis,
+                    maxLines = 1,
+                    style = MaterialTheme.typography.headlineSmall,
+                )
+            }
+        }
+
+        else -> null
+    }
+
+    val dismissContent: (@Composable () -> Unit)? = if (onCancel != null || onReset != null) {
+        {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (onReset != null) {
+                    TextButton(onClick = { onReset() }) {
+                        Text(stringResource(R.string.reset))
+                    }
                 }
-
-                Row(
-                    horizontalArrangement = Arrangement.End,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    if (onReset != null) {
-                        Row(modifier = Modifier.weight(1f)) {
-                            TextButton(
-                                onClick = { onReset() },
-                            ) {
-                                Text(stringResource(R.string.reset))
-                            }
-                        }
-                    }
-
-                    if (onCancel != null) {
-                        TextButton(
-                            onClick = { onCancel() }
-                        ) {
-                            Text(stringResource(android.R.string.cancel))
-                        }
-                    }
-
-                    TextButton(
-                        onClick = { onConfirm() }
-                    ) {
-                        Text(stringResource(android.R.string.ok))
+                if (onCancel != null) {
+                    TextButton(onClick = { onCancel() }) {
+                        Text(stringResource(android.R.string.cancel))
                     }
                 }
             }
         }
-    }
+    } else null
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = titleContent,
+        text = {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                content()
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onConfirm() }) {
+                Text(stringResource(android.R.string.ok))
+            }
+        },
+        dismissButton = dismissContent,
+    )
 }
 
 @Composable
@@ -209,25 +144,14 @@ fun ListDialog(
     modifier: Modifier = Modifier,
     content: LazyListScope.() -> Unit,
 ) {
-    Dialog(
+    AlertDialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-    ) {
-        Surface(
-            modifier = Modifier.padding(24.dp).seaGlassSurface(cornerRadiusDp = 28f, elevated = true, useStage = false),
-            shape = AlertDialogDefaults.shape,
-            color = androidx.compose.ui.graphics.Color.Transparent,
-            contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
-            tonalElevation = 0.dp,
-        ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = modifier.padding(vertical = 24.dp),
-            ) {
-                LazyColumn(content = content)
-            }
-        }
-    }
+        modifier = modifier,
+        confirmButton = {},
+        text = {
+            LazyColumn(content = content)
+        },
+    )
 }
 
 @Composable
@@ -321,7 +245,7 @@ fun TextFieldDialog(
                 ),
             modifier =
                 Modifier
-                    .weight(weight = 1f, fill = false)
+                    .fillMaxWidth()
                     .focusRequester(focusRequester),
         )
         extraContent?.invoke()

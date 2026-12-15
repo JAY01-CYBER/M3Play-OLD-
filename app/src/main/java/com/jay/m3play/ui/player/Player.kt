@@ -64,6 +64,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -71,8 +72,11 @@ import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.ripple
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
@@ -168,7 +172,6 @@ import com.jay.m3play.playback.ExoDownloadService
 import com.jay.m3play.ui.component.BottomSheet
 import com.jay.m3play.ui.component.BottomSheetState
 import com.jay.m3play.ui.component.LocalMenuState
-import com.jay.m3play.ui.component.seaGlassSurface
 import com.jay.m3play.ui.component.PlayerSliderTrack
 import com.jay.m3play.ui.component.ResizableIconButton
 import com.jay.m3play.ui.component.rememberBottomSheetState
@@ -217,10 +220,10 @@ fun BottomSheetPlayer(
         PlayerTextAlignment.CENTER
     )
 
-    val playerBackground by rememberEnumPreference(
-        key = PlayerBackgroundStyleKey,
-        defaultValue = PlayerBackgroundStyle.DEFAULT
-    )
+    // Material 3 Expressive player always uses the app's surface and color roles.
+    // Custom blur/gradient/artwork backgrounds made controls low contrast and
+    // broke the Material color system, so the player stays on the M3 surface.
+    val playerBackground = PlayerBackgroundStyle.DEFAULT
 
     val isSystemInDarkTheme = isSystemInDarkTheme()
     val darkTheme by rememberEnumPreference(DarkModeKey, defaultValue = DarkMode.AUTO)
@@ -229,7 +232,7 @@ fun BottomSheetPlayer(
         if (darkTheme == DarkMode.AUTO) isSystemInDarkTheme else darkTheme == DarkMode.ON
     }
     val onBackgroundColor = when (playerBackground) {
-        PlayerBackgroundStyle.DEFAULT -> MaterialTheme.colorScheme.secondary
+        PlayerBackgroundStyle.DEFAULT -> MaterialTheme.colorScheme.onSurface
         else ->
             if (useDarkTheme)
                 MaterialTheme.colorScheme.onSurface
@@ -772,7 +775,7 @@ fun BottomSheetPlayer(
         val controlsContent: @Composable ColumnScope.(MediaMetadata) -> Unit = { mediaMetadata ->
             // Título con marquesina y click largo para copiar
             Row(
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 modifier =
                     Modifier
@@ -789,8 +792,7 @@ fun BottomSheetPlayer(
                     ) { title ->
                         Text(
                             text = title,
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.titleLargeEmphasized,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             color = onBackgroundColor,
@@ -828,7 +830,7 @@ fun BottomSheetPlayer(
                             mediaMetadata.artists.forEachIndexed { index, artist ->
                                 Text(
                                     text = artist.name,
-                                    style = MaterialTheme.typography.titleMedium.copy(color = onBackgroundColor),
+                                    style = MaterialTheme.typography.titleMedium.copy(color = onBackgroundColor.copy(alpha = 0.8f)),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier
@@ -842,7 +844,7 @@ fun BottomSheetPlayer(
                                 if (index != mediaMetadata.artists.lastIndex) {
                                     Text(
                                         text = ", ",
-                                        style = MaterialTheme.typography.titleMedium.copy(color = onBackgroundColor)
+                                        style = MaterialTheme.typography.titleMedium.copy(color = onBackgroundColor.copy(alpha = 0.8f))
                                     )
                                 }
                             }
@@ -850,166 +852,156 @@ fun BottomSheetPlayer(
                     }
                 }
 
-                androidx.compose.material3.IconButton(onClick = onOpenFullscreenLyrics) {
-                    Icon(painterResource(R.drawable.lyrics),
-                        contentDescription = stringResource(R.string.lyrics), tint = onBackgroundColor)
-                }
-
-                Spacer(modifier = Modifier.width(12.dp))
-
-                // BOTONES DE ACCIÓN ALINEADOS A LA DERECHA
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    // Botón Like/Favorito
-                    Box(
-                        modifier = Modifier
-                            .size(42.dp)
-                            .clip(
-                                RoundedCornerShape(
-                                    topStart = 50.dp, bottomStart = 50.dp,
-                                    topEnd = 5.dp, bottomEnd = 5.dp
-                                )
-                            )
-                            .background(textButtonColor.copy(alpha = 0.40f))
-                            .seaGlassSurface(cornerRadiusDp = 21f, useStage = false)
-                            .clickable {
-                                if (hapticsEnabled) Haptics.click(haptic, context)
-                                playerConnection.toggleLike()
-                            }
-                    ) {
-                        Image(
-                            painter = painterResource(
-                                if (currentSong?.song?.liked == true)
-                                    R.drawable.favorite
-                                else R.drawable.favorite_border
-                            ),
-                            contentDescription = null,
-                            colorFilter = ColorFilter.tint(
-                                if (currentSong?.song?.liked == true)
-                                    MaterialTheme.colorScheme.error
-                                else iconButtonColor
-                            ),
-                            modifier = Modifier
-                                .align(Alignment.Center)
-                                .size(24.dp)
+                IconButton(onClick = {
+                    if (hapticsEnabled) Haptics.click(haptic, context)
+                    menuState.show {
+                        PlayerMenu(
+                            mediaMetadata = mediaMetadata,
+                            navController = navController,
+                            playerBottomSheetState = state,
+                            onShowDetailsDialog = { showDetailsDialog = true },
+                            onDismiss = menuState::dismiss,
                         )
                     }
+                }) {
+                    Icon(
+                        painter = painterResource(R.drawable.more_vert),
+                        contentDescription = stringResource(R.string.more_options),
+                        tint = onBackgroundColor,
+                    )
+                }
+            }
 
-                    // Botón Download
-                    Box(
-                        modifier = Modifier
-                            .size(42.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(textButtonColor.copy(alpha = 0.40f))
-                            .seaGlassSurface(cornerRadiusDp = 21f, useStage = false)
-                            .clickable {
-                                if (hapticsEnabled) Haptics.click(haptic, context)
-                                when (download?.state) {
-                                    Download.STATE_COMPLETED -> {
-                                        DownloadService.sendRemoveDownload(
-                                            context,
-                                            ExoDownloadService::class.java,
-                                            mediaMetadata.id,
-                                            false,
-                                        )
-                                    }
-                                    Download.STATE_QUEUED, Download.STATE_DOWNLOADING -> {
-                                        DownloadService.sendRemoveDownload(
-                                            context,
-                                            ExoDownloadService::class.java,
-                                            mediaMetadata.id,
-                                            false,
-                                        )
-                                    }
-                                    else -> {
-                                        database.transaction {
-                                            insert(mediaMetadata)
-                                        }
-                                        val downloadRequest =
-                                            DownloadRequest
-                                                .Builder(mediaMetadata.id, mediaMetadata.id.toUri())
-                                                .setCustomCacheKey(mediaMetadata.id)
-                                                .setData(mediaMetadata.title.toByteArray())
-                                                .build()
-                                        DownloadService.sendAddDownload(
-                                            context,
-                                            ExoDownloadService::class.java,
-                                            downloadRequest,
-                                            false,
-                                        )
-                                    }
-                                }
-                            }
-                    ) {
+            Spacer(Modifier.height(4.dp))
+
+            // Material 3 tonal action row: like, download and lyrics.
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = PlayerHorizontalPadding)
+            ) {
+                val actionContainerColor = if (playerBackground == PlayerBackgroundStyle.DEFAULT) {
+                    MaterialTheme.colorScheme.secondaryContainer
+                } else {
+                    textButtonColor.copy(alpha = 0.20f)
+                }
+                val actionContentColor = if (playerBackground == PlayerBackgroundStyle.DEFAULT) {
+                    MaterialTheme.colorScheme.onSecondaryContainer
+                } else {
+                    iconButtonColor
+                }
+
+                FilledTonalIconButton(
+                    onClick = {
+                        if (hapticsEnabled) Haptics.click(haptic, context)
+                        playerConnection.toggleLike()
+                    },
+                    modifier = Modifier.size(40.dp),
+                    colors = androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors(
+                        containerColor = actionContainerColor,
+                        contentColor = actionContentColor,
+                    )
+                ) {
+                    Icon(
+                        painter = painterResource(
+                            if (currentSong?.song?.liked == true) R.drawable.favorite else R.drawable.favorite_border
+                        ),
+                        contentDescription = null,
+                        tint = if (currentSong?.song?.liked == true) MaterialTheme.colorScheme.error else actionContentColor,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
+
+                FilledTonalIconButton(
+                    onClick = {
+                        if (hapticsEnabled) Haptics.click(haptic, context)
                         when (download?.state) {
                             Download.STATE_COMPLETED -> {
-                                Image(
-                                    painter = painterResource(R.drawable.offline),
-                                    contentDescription = null,
-                                    colorFilter = ColorFilter.tint(iconButtonColor),
-                                    modifier = Modifier
-                                        .align(Alignment.Center)
-                                        .size(24.dp)
+                                DownloadService.sendRemoveDownload(
+                                    context,
+                                    ExoDownloadService::class.java,
+                                    mediaMetadata.id,
+                                    false,
                                 )
                             }
                             Download.STATE_QUEUED, Download.STATE_DOWNLOADING -> {
-                                CircularProgressIndicator(
-                                    modifier = Modifier
-                                        .align(Alignment.Center)
-                                        .size(20.dp),
-                                    strokeWidth = 2.dp,
-                                    color = iconButtonColor
+                                DownloadService.sendRemoveDownload(
+                                    context,
+                                    ExoDownloadService::class.java,
+                                    mediaMetadata.id,
+                                    false,
                                 )
                             }
                             else -> {
-                                Image(
-                                    painter = painterResource(R.drawable.download),
-                                    contentDescription = null,
-                                    colorFilter = ColorFilter.tint(iconButtonColor),
-                                    modifier = Modifier
-                                        .align(Alignment.Center)
-                                        .size(24.dp)
+                                database.transaction {
+                                    insert(mediaMetadata)
+                                }
+                                val downloadRequest =
+                                    DownloadRequest
+                                        .Builder(mediaMetadata.id, mediaMetadata.id.toUri())
+                                        .setCustomCacheKey(mediaMetadata.id)
+                                        .setData(mediaMetadata.title.toByteArray())
+                                        .build()
+                                DownloadService.sendAddDownload(
+                                    context,
+                                    ExoDownloadService::class.java,
+                                    downloadRequest,
+                                    false,
                                 )
                             }
                         }
-                    }
-
-                    // Botón More Options
-                    Box(
-                        modifier = Modifier
-                            .size(42.dp)
-                            .clip(
-                                RoundedCornerShape(
-                                    topStart = 5.dp, bottomStart = 5.dp,
-                                    topEnd = 50.dp, bottomEnd = 50.dp
-                                )
+                    },
+                    modifier = Modifier.size(40.dp),
+                    colors = androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors(
+                        containerColor = actionContainerColor,
+                        contentColor = actionContentColor,
+                    )
+                ) {
+                    when (download?.state) {
+                        Download.STATE_COMPLETED -> {
+                            Icon(
+                                painter = painterResource(R.drawable.offline),
+                                contentDescription = stringResource(R.string.downloaded_songs),
+                                tint = actionContentColor,
+                                modifier = Modifier.size(22.dp)
                             )
-                            .background(textButtonColor.copy(alpha = 0.40f))
-                            .seaGlassSurface(cornerRadiusDp = 21f, useStage = false)
-                            .clickable {
-                                if (hapticsEnabled) Haptics.click(haptic, context)
-                                menuState.show {
-                                    PlayerMenu(
-                                        mediaMetadata = mediaMetadata,
-                                        navController = navController,
-                                        playerBottomSheetState = state,
-                                        onShowDetailsDialog = { showDetailsDialog = true },
-                                        onDismiss = menuState::dismiss,
-                                    )
-                                }
-                            }
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.more_vert),
-                            contentDescription = null,
-                            tint = iconButtonColor,
-                            modifier = Modifier
-                                .align(Alignment.Center)
-                                .size(24.dp)
-                        )
+                        }
+                        Download.STATE_QUEUED, Download.STATE_DOWNLOADING -> {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(20.dp),
+                                strokeWidth = 2.dp,
+                                color = actionContentColor
+                            )
+                        }
+                        else -> {
+                            Icon(
+                                painter = painterResource(R.drawable.download),
+                                contentDescription = stringResource(R.string.download),
+                                tint = actionContentColor,
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
                     }
+                }
+
+                Spacer(Modifier.weight(1f))
+
+                FilledTonalIconButton(
+                    onClick = onOpenFullscreenLyrics,
+                    modifier = Modifier.size(40.dp),
+                    colors = androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors(
+                        containerColor = actionContainerColor,
+                        contentColor = actionContentColor,
+                    )
+                ) {
+                    Icon(
+                        painterResource(R.drawable.lyrics),
+                        contentDescription = stringResource(R.string.lyrics),
+                        tint = actionContentColor,
+                        modifier = Modifier.size(22.dp)
+                    )
                 }
             }
 
@@ -1113,7 +1105,7 @@ fun BottomSheetPlayer(
                 Text(
                     text = makeTimeString(sliderPosition ?: position),
                     style = MaterialTheme.typography.labelMedium,
-                    color = onBackgroundColor,
+                    color = onBackgroundColor.copy(alpha = 0.75f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -1121,7 +1113,7 @@ fun BottomSheetPlayer(
                 Text(
                     text = if (duration != C.TIME_UNSET) makeTimeString(duration) else "",
                     style = MaterialTheme.typography.labelMedium,
-                    color = onBackgroundColor,
+                    color = onBackgroundColor.copy(alpha = 0.75f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -1174,31 +1166,39 @@ fun BottomSheetPlayer(
                 )
 
                 // Colores de botones laterales basados en fondo del player
-                val sideButtonColor = if (playerBackground == PlayerBackgroundStyle.BLUR ||
-                    playerBackground == PlayerBackgroundStyle.GRADIENT) {
-                    Color.White.copy(alpha = 0.2f)
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainerHighest
+                val isDefaultBackground = playerBackground == PlayerBackgroundStyle.DEFAULT
+                val sideButtonColor = when (playerBackground) {
+                    PlayerBackgroundStyle.BLUR, PlayerBackgroundStyle.GRADIENT -> Color.White.copy(alpha = 0.2f)
+                    else -> MaterialTheme.colorScheme.surfaceContainerHighest
                 }
 
-                val sideButtonContentColor = if (playerBackground == PlayerBackgroundStyle.BLUR ||
-                    playerBackground == PlayerBackgroundStyle.GRADIENT) {
-                    Color.White
+                val sideButtonContentColor = when (playerBackground) {
+                    PlayerBackgroundStyle.BLUR, PlayerBackgroundStyle.GRADIENT -> Color.White
+                    else -> MaterialTheme.colorScheme.onSurface
+                }
+
+                // Play/Pause uses the Material 3 primary action colors on the default background.
+                val playPauseContainerColor = if (isDefaultBackground) {
+                    MaterialTheme.colorScheme.primary
                 } else {
-                    MaterialTheme.colorScheme.onSurface
+                    textButtonColor.copy(alpha = 0.28f)
+                }
+                val playPauseContentColor = if (isDefaultBackground) {
+                    MaterialTheme.colorScheme.onPrimary
+                } else {
+                    iconButtonColor
                 }
 
                 // Botón Previous
                 Box(
                     modifier = Modifier
-                        .height(68.dp)
+                        .height(64.dp)
                         .weight(backButtonWeight)
-                        .clip(RoundedCornerShape(50))
-                        .background(sideButtonColor.copy(alpha = 0.40f))
-                            .seaGlassSurface(cornerRadiusDp = 34f, useStage = false)
+                        .clip(CircleShape)
+                        .background(sideButtonColor)
                         .clickable(
                             enabled = canSkipPrevious,
-                            indication = null,
+                            indication = ripple(bounded = true),
                             interactionSource = backInteractionSource
                         ) {
                             if (hapticsEnabled) Haptics.tick(haptic, context)
@@ -1208,11 +1208,11 @@ fun BottomSheetPlayer(
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.skip_previous),
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.previous_action),
                         tint = sideButtonContentColor.copy(
-                            alpha = if (canSkipPrevious) 1f else 0.5f
+                            alpha = if (canSkipPrevious) 1f else 0.38f
                         ),
-                        modifier = Modifier.size(32.dp)
+                        modifier = Modifier.size(30.dp)
                     )
                 }
 
@@ -1221,13 +1221,12 @@ fun BottomSheetPlayer(
                 // Botón Play/Pause con texto (opcional)
                 Box(
                     modifier = Modifier
-                        .height(68.dp)
+                        .height(64.dp)
                         .weight(playPauseWeight)
-                        .clip(RoundedCornerShape(50))
-                        .background(textButtonColor.copy(alpha = 0.40f))
-                            .seaGlassSurface(cornerRadiusDp = 34f, useStage = false)
+                        .clip(CircleShape)
+                        .background(playPauseContainerColor)
                         .clickable(
-                            indication = null,
+                            indication = ripple(bounded = true),
                             interactionSource = playPauseInteractionSource
                         ) {
                             if (playbackState == STATE_ENDED) {
@@ -1249,14 +1248,14 @@ fun BottomSheetPlayer(
                                 if (isPlaying) R.drawable.pause else R.drawable.play
                             ),
                             contentDescription = null,
-                            tint = iconButtonColor,
-                            modifier = Modifier.size(32.dp)
+                            tint = playPauseContentColor,
+                            modifier = Modifier.size(30.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = if (isPlaying) stringResource(R.string.media3_controls_pause_description) else stringResource(R.string.play),
                             style = MaterialTheme.typography.titleMedium,
-                            color = iconButtonColor
+                            color = playPauseContentColor
                         )
                     }
                 }
@@ -1266,14 +1265,13 @@ fun BottomSheetPlayer(
                 // Botón Next
                 Box(
                     modifier = Modifier
-                        .height(68.dp)
+                        .height(64.dp)
                         .weight(nextButtonWeight)
-                        .clip(RoundedCornerShape(50))
-                        .background(sideButtonColor.copy(alpha = 0.40f))
-                            .seaGlassSurface(cornerRadiusDp = 34f, useStage = false)
+                        .clip(CircleShape)
+                        .background(sideButtonColor)
                         .clickable(
                             enabled = canSkipNext,
-                            indication = null,
+                            indication = ripple(bounded = true),
                             interactionSource = nextInteractionSource
                         ) {
                             if (hapticsEnabled) Haptics.tick(haptic, context)
@@ -1283,11 +1281,11 @@ fun BottomSheetPlayer(
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.skip_next),
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.next_action),
                         tint = sideButtonContentColor.copy(
-                            alpha = if (canSkipNext) 1f else 0.5f
+                            alpha = if (canSkipNext) 1f else 0.38f
                         ),
-                        modifier = Modifier.size(32.dp)
+                        modifier = Modifier.size(30.dp)
                     )
                 }
             }
@@ -1365,7 +1363,7 @@ fun BottomSheetPlayer(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier =
                         Modifier
-                            .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal))
+                            .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top))
                             .padding(bottom = queueSheetState.collapsedBound),
                 ) {
                     Box(
@@ -1389,7 +1387,7 @@ fun BottomSheetPlayer(
                         controlsContent(it)
                     }
 
-                    Spacer(Modifier.height(30.dp))
+                    Spacer(Modifier.height(16.dp))
                 }
             }
         }

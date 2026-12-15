@@ -559,15 +559,6 @@ fun LanguageSelector(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         modifier = modifier,
-        dragHandle = {
-            Surface(
-                modifier = Modifier
-                    .padding(vertical = 8.dp)
-                    .size(width = 32.dp, height = 4.dp)
-                    .clip(RoundedCornerShape(2.dp)),
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
-            ) {}
-        }
     ) {
         Column(
             modifier = Modifier

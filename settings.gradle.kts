@@ -31,8 +31,6 @@ include(":lrclib")
 include(":kizzy")
 include(":material-color-utilities")
 include(":jossredconnect")
-include(":seaglass-core")
-include(":seaglass-compose")
 
 // Use a local copy of NewPipe Extractor by uncommenting the lines below.
 // We assume, that Metrolist and NewPipe Extractor have the same parent directory.

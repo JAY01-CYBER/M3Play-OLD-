@@ -42,6 +42,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -578,51 +579,39 @@ private fun DiceBearAvatarDialog(
 
     // Dialog para seleccionar estilo
     if (showStyleDialog) {
-        Dialog(
+        AlertDialog(
             onDismissRequest = { showStyleDialog = false },
-            properties = DialogProperties(usePlatformDefaultWidth = false)
-        ) {
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth(0.85f)
-                    .fillMaxHeight(0.7f), // máximo 70% de altura de pantalla
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                Column(
-                    modifier = Modifier
-                        .padding(16.dp)
+            title = {
+                Text(
+                    text = "Elige un estilo",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Text(
-                        text = "Elige un estilo",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Spacer(Modifier.height(8.dp))
-
-                    LazyColumn(
-                        modifier = Modifier.fillMaxHeight(),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        items(DiceBearStyle.values()) { style ->
-                            TextButton(
-                                onClick = {
-                                    selectedStyle = style
-                                    showStyleDialog = false
-                                },
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Text(
-                                    text = style.displayName,
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = if (style == selectedStyle) MaterialTheme.colorScheme.primary
-                                    else MaterialTheme.colorScheme.onSurface
-                                )
-                            }
+                    items(DiceBearStyle.values()) { style ->
+                        TextButton(
+                            onClick = {
+                                selectedStyle = style
+                                showStyleDialog = false
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = style.displayName,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = if (style == selectedStyle) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.onSurface
+                            )
                         }
                     }
                 }
-            }
-        }
+            },
+            confirmButton = {},
+        )
     }
 
 }

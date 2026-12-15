@@ -125,7 +125,6 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.coroutines.test)
     implementation(libs.guava)
-    implementation(project(":seaglass-compose"))
     implementation(libs.coroutines.guava)
     implementation(libs.concurrent.futures)
 

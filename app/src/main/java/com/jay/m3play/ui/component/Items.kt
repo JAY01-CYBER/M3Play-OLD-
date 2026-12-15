@@ -93,7 +93,6 @@ import com.jay.m3play.LocalDatabase
 import com.jay.m3play.LocalDownloadUtil
 import com.jay.m3play.LocalPlayerConnection
 import com.jay.m3play.R
-import com.jay.m3play.ui.component.seaGlassSurface
 import com.jay.m3play.constants.GridThumbnailHeight
 import com.jay.m3play.constants.ListItemHeight
 import com.jay.m3play.constants.ListThumbnailSize
@@ -215,14 +214,16 @@ fun GridItem(
             if (fillMaxWidth) {
                 modifier
                     .padding(8.dp)
-                    .seaGlassSurface(cornerRadiusDp = 22f, elevated = false)
+                    .clip(MaterialTheme.shapes.largeIncreased)
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
                     .padding(12.dp)
                     .fillMaxWidth()
             } else {
                 modifier
                     .padding(8.dp)
                     .width(GridThumbnailHeight * thumbnailRatio + 24.dp)
-                    .seaGlassSurface(cornerRadiusDp = 22f, elevated = false)
+                    .clip(MaterialTheme.shapes.largeIncreased)
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
                     .padding(12.dp)
 
             },

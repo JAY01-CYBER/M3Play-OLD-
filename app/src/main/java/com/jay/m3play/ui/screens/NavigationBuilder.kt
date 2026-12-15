@@ -49,9 +49,10 @@ fun NavGraphBuilder.navigationBuilder(
     navController: NavHostController,
     scrollBehavior: TopAppBarScrollBehavior,
     latestVersionName: String,
+    onOpenSearch: () -> Unit = {},
 ) {
     composable(Screens.Home.route) {
-        HomeScreen(navController)
+        HomeScreen(navController, onOpenSearch = onOpenSearch)
     }
     composable(
         Screens.Library.route,

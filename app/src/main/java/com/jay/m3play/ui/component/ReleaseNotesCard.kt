@@ -92,17 +92,16 @@ fun ReleaseNotesCard() {
     Card(
         modifier = Modifier
             .padding(horizontal = 16.dp)
-            .fillMaxWidth()
-            .seaGlassSurface(cornerRadiusDp = 20f),
+            .fillMaxWidth(),
         elevation = CardDefaults.cardElevation(
             defaultElevation = 0.dp,
             pressedElevation = 0.dp
         ),
         colors = CardDefaults.cardColors(
-            containerColor = Color.Transparent,
+            containerColor = containerColor,
             contentColor = contentColorFor(containerColor)
         ),
-        shape = RoundedCornerShape(20.dp),
+        shape = MaterialTheme.shapes.large,
         onClick = { isExpanded = !isExpanded }
     ) {
         Column(

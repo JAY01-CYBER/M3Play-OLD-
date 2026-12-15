@@ -32,6 +32,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -60,6 +61,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -72,8 +74,10 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -83,18 +87,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import dev.seaglass.compose.LocalSeaGlassStageState
-import dev.seaglass.compose.LocalSeaGlassTierOverride
-import dev.seaglass.compose.SeaGlassPillNavBar
-import dev.seaglass.compose.SeaGlassTopAppBar
-import dev.seaglass.compose.SeaGlassIconButton
-import dev.seaglass.compose.SeaGlassContentRole
-import dev.seaglass.compose.rememberSeaGlassStageState
-import dev.seaglass.compose.seaGlassBackdrop
-import dev.seaglass.compose.toSeaGlassMaterials
-import dev.seaglass.core.SeaGlassDeviceTier
-import dev.seaglass.compose.SeaGlassGlyph
-import dev.seaglass.core.SeaGlassMaterial
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.ShortNavigationBar
+import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -416,84 +411,6 @@ class MainActivity : ComponentActivity() {
 
             OpenTuneTheme(darkTheme = useDarkTheme, pureBlack = pureBlack, themeColor = themeColor) {
                 BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                    // SeaGlass' documented two-layer model: record a real backdrop first,
-                    // then draw the app's foreground surfaces against that shared GPU stage.
-                    val seaGlassStage = rememberSeaGlassStageState()
-                    // This release deliberately opts into the full GPU stage for a controlled
-                    // device test. CrashGuard enables it once for this version, then remembers
-                    // a native failure and falls back on subsequent launches.
-                    val gpuBackdropEnabled = CrashGuard.gpuBackdropEnabled &&
-                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-                    val stageArtworkUrl = playerConnection
-                        ?.mediaMetadata
-                        ?.collectAsStateWithLifecycle(initialValue = null)
-                        ?.value
-                        ?.thumbnailUrl
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .then(if (gpuBackdropEnabled) Modifier.seaGlassBackdrop(seaGlassStage) else Modifier)
-                    ) {
-                        // SeaGlass repository's two-layer contract: this independently rendered
-                        // scene is recorded once; foreground glass surfaces sample the shared stage.
-                        // The active track artwork gives the stage real, changing visual content
-                        // without trying to record the foreground UI into itself.
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(MaterialTheme.colorScheme.surface)
-                        ) {
-                            if (gpuBackdropEnabled && !stageArtworkUrl.isNullOrBlank()) {
-                                AsyncImage(
-                                    model = stageArtworkUrl,
-                                    contentDescription = null,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .alpha(0.30f)
-                                        .blur(42.dp)
-                                )
-                            }
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .background(
-                                        Brush.radialGradient(
-                                            colors = listOf(
-                                                MaterialTheme.colorScheme.primary.copy(alpha = 0.22f),
-                                                MaterialTheme.colorScheme.primary.copy(alpha = 0.045f),
-                                                Color.Transparent
-                                            )
-                                        )
-                                    )
-                            )
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .background(
-                                        Brush.radialGradient(
-                                            colors = listOf(
-                                                MaterialTheme.colorScheme.secondary.copy(alpha = 0.16f),
-                                                MaterialTheme.colorScheme.secondary.copy(alpha = 0.025f),
-                                                Color.Transparent
-                                            )
-                                        )
-                                    )
-                            )
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .background(
-                                        Brush.radialGradient(
-                                            colors = listOf(
-                                                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.12f),
-                                                Color.Transparent
-                                            )
-                                        )
-                                    )
-                            )
-                        }
-                    }
                     val focusManager = LocalFocusManager.current
                     val density = LocalDensity.current
                     val windowsInsets = WindowInsets.systemBars
@@ -561,7 +478,7 @@ class MainActivity : ComponentActivity() {
 
                     val playerBottomSheetState = rememberBottomSheetState(
                         dismissedBound = 0.dp,
-                        collapsedBound = bottomInset + (if (shouldShowNavigationBar) NavigationBarHeight else 0.dp) + MiniPlayerHeight,
+                        collapsedBound = bottomInset + (if (shouldShowNavigationBar) NavigationBarHeight + 8.dp else 0.dp) + MiniPlayerHeight,
                         expandedBound = maxHeight,
                     )
 
@@ -646,7 +563,7 @@ class MainActivity : ComponentActivity() {
                     }
 
                     val coroutineScope = rememberCoroutineScope()
-                    // State used by the SeaGlass navigation's Explore double-tap behavior.
+                    // State used by the navigation bar's Explore double-tap behavior.
                     var lastTapTime by rememberSaveable { mutableLongStateOf(0L) }
                     var lastTappedIcon by rememberSaveable { mutableStateOf<Int?>(null) }
                     var navigateToExplore by remember { mutableStateOf(false) }
@@ -699,15 +616,7 @@ class MainActivity : ComponentActivity() {
                     val baseBg = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainer
                     val insetBg = if (playerBottomSheetState.progress > 0f) Color.Transparent else MaterialTheme.colorScheme.surface
 
-                    // AGSL_FULL is SeaGlass' Android 13+ RenderNode/RuntimeShader GPU tier.
-                    // ExitInfoReporter automatically falls back to LIGHTWEIGHT_TINT after a new
-                    // native process crash, without disabling ordinary SeaGlass surfaces.
-                    LaunchedEffect(gpuBackdropEnabled) {
-                        if (gpuBackdropEnabled) CrashGuard.markGpuSessionStarted(this@MainActivity)
-                    }
                     CompositionLocalProvider(
-                        LocalSeaGlassTierOverride provides if (gpuBackdropEnabled) SeaGlassDeviceTier.AGSL_FULL else SeaGlassDeviceTier.LIGHTWEIGHT_TINT,
-                        LocalSeaGlassStageState provides if (gpuBackdropEnabled) seaGlassStage else null,
                         LocalDatabase provides database,
                         LocalContentColor provides contentColorFor(MaterialTheme.colorScheme.surface),
                         LocalPlayerConnection provides playerConnection,
@@ -727,65 +636,10 @@ class MainActivity : ComponentActivity() {
                                     val shouldShowBottomNav = true
 
                                     if (shouldShowBottomNav) {
-                                        val selectedNavIndex = navigationItems.indexOfFirst { screen ->
-                                            navBackStackEntry?.destination?.hierarchy?.any { it.route == screen.route } == true
-                                        }.coerceAtLeast(0)
-                                        // Derive the navigation glass from the active Material 3
-                                        // scheme so dynamic/theme palettes stay visually consistent.
-                                        val navGlassMaterial = MaterialTheme.colorScheme
-                                            .toSeaGlassMaterials()
-                                            .elevatedGlass
-                                            .copy(cornerRadiusDp = 30f)
-                                        SeaGlassPillNavBar(
-                                            items = navigationItems.map { screen ->
-                                                val glyph = when (screen.titleId) {
-                                                    R.string.home -> SeaGlassGlyph.Home
-                                                    R.string.explore -> SeaGlassGlyph.Search
-                                                    R.string.filter_library -> SeaGlassGlyph.Layers
-                                                    else -> null
-                                                }
-                                                glyph to stringResource(screen.titleId)
-                                            },
-                                            selectedIndex = selectedNavIndex,
-                                            onSelect = { index ->
-                                                val screen = navigationItems.getOrNull(index) ?: return@SeaGlassPillNavBar
-                                                val isSelected = navBackStackEntry?.destination?.hierarchy?.any { it.route == screen.route } == true
-                                                val currentTapTime = System.currentTimeMillis()
-                                                val timeSinceLastTap = currentTapTime - lastTapTime
-                                                val isDoubleTap = screen.titleId == R.string.explore && lastTappedIcon == R.string.explore && timeSinceLastTap < 300L
-                                                lastTapTime = currentTapTime
-                                                lastTappedIcon = screen.titleId
-
-                                                if (screen.titleId == R.string.explore) {
-                                                    if (isDoubleTap) {
-                                                        onActiveChange(true)
-                                                        navigateToExplore = false
-                                                    } else {
-                                                        navigateToExplore = true
-                                                        coroutineScope.launch {
-                                                            delay(300L)
-                                                            if (navigateToExplore) {
-                                                                try { navigateToScreen(navController, screen) } catch (e: Exception) {
-                                                                    Timber.tag("Navigation").e(e, "%s", "Error navigating to screen")
-                                                                }
-                                                            }
-                                                        }
-                                                    }
-                                                } else if (isSelected) {
-                                                    navController.currentBackStackEntry?.savedStateHandle?.set("scrollToTop", true)
-                                                    coroutineScope.launch {
-                                                        try { searchBarScrollBehavior.state.resetHeightOffset() } catch (e: Exception) {
-                                                            Timber.tag("ScrollBehavior").e(e, "%s", "Error resetting scroll")
-                                                        }
-                                                    }
-                                                } else {
-                                                    try { navigateToScreen(navController, screen) } catch (e: Exception) {
-                                                        Timber.tag("Navigation").e(e, "%s", "Error navigating to screen")
-                                                    }
-                                                }
-                                            },
-                                            stageState = if (gpuBackdropEnabled) seaGlassStage else null,
-                                            material = navGlassMaterial,
+                                        // Material 3 Expressive floating navigation pill: equal-weight
+                                        // destinations, filled selected icons inside a secondary
+                                        // container indicator, clear labels for every tab.
+                                        Surface(
                                             modifier = Modifier
                                                 .align(Alignment.BottomCenter)
                                                 .offset {
@@ -797,8 +651,101 @@ class MainActivity : ComponentActivity() {
                                                         IntOffset(x = 0, y = (slideOffset + hideOffset).roundToPx())
                                                     }
                                                 }
-                                                .padding(start = 16.dp, end = 16.dp, bottom = bottomInsetDp + 8.dp)
-                                        )
+                                                .fillMaxWidth()
+                                                .padding(horizontal = 12.dp, vertical = 0.dp)
+                                                .padding(bottom = bottomInsetDp + 8.dp),
+                                            shape = CircleShape,
+                                            color = MaterialTheme.colorScheme.surfaceContainer,
+                                            tonalElevation = 3.dp,
+                                            shadowElevation = 6.dp
+                                        ) {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .height(NavigationBarHeight)
+                                                    .padding(horizontal = 6.dp)
+                                            ) {
+                                                navigationItems.forEach { screen ->
+                                                    val isSelected = navBackStackEntry?.destination?.hierarchy?.any { it.route == screen.route } == true
+                                                    val indicatorColor by animateColorAsState(
+                                                        targetValue = if (isSelected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+                                                        label = "navIndicator"
+                                                    )
+                                                    Box(
+                                                        modifier = Modifier
+                                                            .weight(1f)
+                                                            .fillMaxHeight()
+                                                            .clip(RoundedCornerShape(20.dp))
+                                                            .clickable {
+                                                                val currentTapTime = System.currentTimeMillis()
+                                                                val timeSinceLastTap = currentTapTime - lastTapTime
+                                                                val isDoubleTap = screen.titleId == R.string.explore && lastTappedIcon == R.string.explore && timeSinceLastTap < 300L
+                                                                lastTapTime = currentTapTime
+                                                                lastTappedIcon = screen.titleId
+
+                                                                if (screen.titleId == R.string.explore) {
+                                                                    if (isDoubleTap) {
+                                                                        onActiveChange(true)
+                                                                        navigateToExplore = false
+                                                                    } else {
+                                                                        navigateToExplore = true
+                                                                        coroutineScope.launch {
+                                                                            delay(300L)
+                                                                            if (navigateToExplore) {
+                                                                                try { navigateToScreen(navController, screen) } catch (e: Exception) {
+                                                                                    Timber.tag("Navigation").e(e, "%s", "Error navigating to screen")
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                } else if (isSelected) {
+                                                                    navController.currentBackStackEntry?.savedStateHandle?.set("scrollToTop", true)
+                                                                    coroutineScope.launch {
+                                                                        try { searchBarScrollBehavior.state.resetHeightOffset() } catch (e: Exception) {
+                                                                            Timber.tag("ScrollBehavior").e(e, "%s", "Error resetting scroll")
+                                                                        }
+                                                                    }
+                                                                } else {
+                                                                    try { navigateToScreen(navController, screen) } catch (e: Exception) {
+                                                                        Timber.tag("Navigation").e(e, "%s", "Error navigating to screen")
+                                                                    }
+                                                                }
+                                                            },
+                                                        contentAlignment = Alignment.Center
+                                                    ) {
+                                                        Column(
+                                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                                            verticalArrangement = Arrangement.Center
+                                                        ) {
+                                                            Box(
+                                                                modifier = Modifier
+                                                                    .width(56.dp)
+                                                                    .height(30.dp)
+                                                                    .clip(CircleShape)
+                                                                    .background(indicatorColor),
+                                                                contentAlignment = Alignment.Center
+                                                            ) {
+                                                                Icon(
+                                                                    painter = painterResource(if (isSelected) screen.iconIdActive else screen.iconIdInactive),
+                                                                    contentDescription = stringResource(screen.titleId),
+                                                                    tint = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                    modifier = Modifier.size(22.dp)
+                                                                )
+                                                            }
+                                                            Spacer(Modifier.height(2.dp))
+                                                            Text(
+                                                                text = stringResource(screen.titleId),
+                                                                style = MaterialTheme.typography.labelMedium,
+                                                                color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                                                                maxLines = 1
+                                                            )
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
                                         Box(modifier = Modifier.background(insetBg).fillMaxWidth().align(Alignment.BottomCenter).height(bottomInsetDp))
                                     } else {
                                         Box(modifier = Modifier.background(insetBg).fillMaxWidth().align(Alignment.BottomCenter).height(bottomInsetDp))
@@ -849,44 +796,59 @@ class MainActivity : ComponentActivity() {
                                     fadeOut(tween(200))
                                 },
                                 modifier = Modifier
-                                    .padding(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 8.dp)
                                     .nestedScroll(if (navigationItems.fastAny { it.route == navBackStackEntry?.destination?.route } || navBackStackEntry?.destination?.route?.startsWith("search/") == true) searchBarScrollBehavior.nestedScrollConnection else topAppBarScrollBehavior.nestedScrollConnection)
                             ) {
-                                navigationBuilder(navController, topAppBarScrollBehavior, latestVersionName)
+                                navigationBuilder(navController, topAppBarScrollBehavior, latestVersionName, onOpenSearch = { onActiveChange(true) })
                             }
                         }
 
 
-                        // Floating SeaGlass chrome, rendered as a sibling over app content.
-                        if (shouldShowTopBar) {
+                        // Material 3 Expressive small app bar, rendered as a sibling over app content.
+                        val isSearchRoute = navBackStackEntry?.destination?.route?.startsWith("search/") == true
+                        val isPlayerExpanded = !playerBottomSheetState.isDismissed && playerBottomSheetState.progress > 0.05f
+                        if ((shouldShowTopBar || active || isSearchRoute) && !isPlayerExpanded) {
                             Box(
                                 modifier = Modifier
                                     .align(Alignment.TopCenter)
                                     .fillMaxSize()
                                     .zIndex(3f)
                             ) {
-                                val playerBackground by rememberEnumPreference(key = PlayerBackgroundStyleKey, defaultValue = PlayerBackgroundStyle.DEFAULT)
-                                if (shouldShowTopBar) {
-                                    val topBarGlassMaterial = MaterialTheme.colorScheme
-                                        .toSeaGlassMaterials()
-                                        .elevatedGlass
-                                    SeaGlassTopAppBar(
-                                        title = stringResource(R.string.app_name),
-                                        stageState = if (gpuBackdropEnabled) seaGlassStage else null,
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .statusBarsPadding(),
-                                        navigationGlyph = null,
-                                        onNavigationClick = null,
-                                        material = topBarGlassMaterial,
+                                if (shouldShowTopBar && !active && !isSearchRoute) {
+                                    TopAppBar(
+                                        title = {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                            ) {
+                                                Icon(
+                                                    painter = painterResource(R.drawable.music_note),
+                                                    contentDescription = null,
+                                                    tint = MaterialTheme.colorScheme.primary,
+                                                    modifier = Modifier.size(24.dp)
+                                                )
+                                                Text(
+                                                    text = stringResource(R.string.app_name),
+                                                    style = MaterialTheme.typography.titleLargeEmphasized
+                                                )
+                                            }
+                                        },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        colors = TopAppBarDefaults.topAppBarColors(
+                                            containerColor = MaterialTheme.colorScheme.surface,
+                                            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
+                                        ),
                                         actions = {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(0.dp),
+                                                modifier = Modifier.padding(end = 4.dp)
+                                            ) {
                                             val context = LocalContext.current
                                             val viewModel: NewReleaseViewModel = hiltViewModel()
                                             val hasNewReleases by viewModel.hasNewReleases.collectAsStateWithLifecycle()
 
-                                            Box(modifier = Modifier.size(44.dp)) {
-                                                SeaGlassIconButton(
-                                                    glyph = SeaGlassGlyph.Bell,
+                                            Box(modifier = Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                                                androidx.compose.material3.IconButton(
                                                     onClick = {
                                                         try {
                                                             viewModel.markNewReleasesAsSeen()
@@ -895,30 +857,35 @@ class MainActivity : ComponentActivity() {
                                                             e.printStackTrace()
                                                             Toast.makeText(context, R.string.navigation_error, Toast.LENGTH_SHORT).show()
                                                         }
-                                                    },
-                                                    stageState = if (gpuBackdropEnabled) seaGlassStage else null,
-                                                    size = 40.dp,
-                                                    material = topBarGlassMaterial
-                                                )
+                                                    }
+                                                ) {
+                                                    Icon(
+                                                        painter = painterResource(R.drawable.notification_on),
+                                                        contentDescription = stringResource(R.string.release_notes),
+                                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                                    )
+                                                }
                                                 if (hasNewReleases) {
                                                     Box(
                                                         modifier = Modifier
                                                             .align(Alignment.TopEnd)
-                                                            .padding(top = 3.dp, end = 3.dp)
-                                                            .size(9.dp)
+                                                            .padding(top = 10.dp, end = 10.dp)
+                                                            .size(8.dp)
                                                             .clip(CircleShape)
-                                                            .background(MaterialTheme.colorScheme.primary)
-                                                            .border(1.dp, MaterialTheme.colorScheme.background, CircleShape)
+                                                            .background(MaterialTheme.colorScheme.error)
+                                                            .border(1.dp, MaterialTheme.colorScheme.surface, CircleShape)
                                                     )
                                                 }
                                             }
-                                            SeaGlassIconButton(
-                                                glyph = SeaGlassGlyph.Search,
-                                                onClick = { onActiveChange(true) },
-                                                stageState = if (gpuBackdropEnabled) seaGlassStage else null,
-                                                size = 40.dp,
-                                                material = topBarGlassMaterial
-                                            )
+                                            androidx.compose.material3.IconButton(
+                                                onClick = { onActiveChange(true) }
+                                            ) {
+                                                Icon(
+                                                    painter = painterResource(R.drawable.search),
+                                                    contentDescription = stringResource(R.string.search),
+                                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
                                             ProfileIconWithUpdateBadge(
                                                 currentVersion = BuildConfig.VERSION_NAME,
                                                 onProfileClick = {
@@ -930,11 +897,10 @@ class MainActivity : ComponentActivity() {
                                                     }
                                                 }
                                             )
+                                            }
                                         }
                                     )
                                 }
-
-                                val isSearchRoute = navBackStackEntry?.destination?.route?.startsWith("search/") == true
 
                                 if (active || isSearchRoute) {
                                     TopSearch(
@@ -978,7 +944,7 @@ class MainActivity : ComponentActivity() {
                                                 }
                                             }
                                         },
-                                        modifier = Modifier.focusRequester(searchBarFocusRequester).align(Alignment.TopCenter).fillMaxWidth(),
+                                        modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth(),
                                         focusRequester = searchBarFocusRequester
                                     ) {
                                         Crossfade(targetState = searchSource, label = "search_content_transition", modifier = Modifier.fillMaxSize().padding(bottom = if (!playerBottomSheetState.isDismissed) MiniPlayerHeight else 0.dp).navigationBarsPadding()) { currentSearchSource ->
@@ -1020,13 +986,15 @@ class MainActivity : ComponentActivity() {
 
                         sharedSong?.let { song ->
                             playerConnection?.let {
-                                Dialog(onDismissRequest = { sharedSong = null }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-                                    Surface(modifier = Modifier.padding(24.dp), shape = RoundedCornerShape(16.dp), color = AlertDialogDefaults.containerColor, tonalElevation = AlertDialogDefaults.TonalElevation) {
+                                AlertDialog(
+                                    onDismissRequest = { sharedSong = null },
+                                    confirmButton = {},
+                                    text = {
                                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                             YouTubeSongMenu(song = song, navController = navController, onDismiss = { sharedSong = null })
                                         }
-                                    }
-                                }
+                                    },
+                                )
                             }
                         }
                     }
@@ -1185,20 +1153,27 @@ fun ProfileIconWithUpdateBadge(currentVersion: String, onProfileClick: () -> Uni
         } catch (e: Exception) { Timber.tag("ProfileIcon").e("Error checking for updates: ${e.message}") }
     }
 
-    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(48.dp).clip(CircleShape).clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) { try { updatedOnClick.value() } catch (e: Exception) { e.printStackTrace() } }) {
-        Box(contentAlignment = Alignment.Center) {
+    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(48.dp)) {
+        androidx.compose.material3.IconButton(
+            onClick = { try { updatedOnClick.value() } catch (e: Exception) { e.printStackTrace() } },
+            modifier = Modifier.size(48.dp)
+        ) {
             when (currentSelection) {
-                is AvatarSelection.Custom -> AsyncImage(model = ImageRequest.Builder(context).data((currentSelection as AvatarSelection.Custom).uri.toUri()).crossfade(true).error(R.drawable.person).placeholder(R.drawable.person).build(), contentDescription = "Avatar personalizado", modifier = modifier.size(28.dp).clip(CircleShape), contentScale = ContentScale.Crop)
-                is AvatarSelection.DiceBear -> AsyncImage(model = ImageRequest.Builder(context).data((currentSelection as AvatarSelection.DiceBear).url).crossfade(true).error(R.drawable.person).placeholder(R.drawable.person).build(), contentDescription = "Avatar DiceBear", modifier = modifier.size(28.dp).clip(CircleShape), contentScale = ContentScale.Crop)
-                else -> Icon(painter = painterResource(R.drawable.person), contentDescription = "Avatar predeterminado", modifier = modifier)
+                is AvatarSelection.Custom -> AsyncImage(model = ImageRequest.Builder(context).data((currentSelection as AvatarSelection.Custom).uri.toUri()).crossfade(true).error(R.drawable.person).placeholder(R.drawable.person).build(), contentDescription = "Avatar personalizado", modifier = Modifier.size(24.dp).clip(CircleShape), contentScale = ContentScale.Crop)
+                is AvatarSelection.DiceBear -> AsyncImage(model = ImageRequest.Builder(context).data((currentSelection as AvatarSelection.DiceBear).url).crossfade(true).error(R.drawable.person).placeholder(R.drawable.person).build(), contentDescription = "Avatar DiceBear", modifier = Modifier.size(24.dp).clip(CircleShape), contentScale = ContentScale.Crop)
+                else -> Icon(painter = painterResource(R.drawable.person), contentDescription = "Avatar predeterminado", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
             }
         }
         if (showUpdateBadge) {
-            Box(modifier = Modifier.align(Alignment.Center).size(28.dp)) {
-                Box(modifier = Modifier.fillMaxSize().scale(scale).background(brush = Brush.radialGradient(colors = listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.3f * alpha), Color.Transparent)), shape = CircleShape))
-                Box(modifier = Modifier.fillMaxSize().background(color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f), shape = CircleShape))
-                Icon(painter = painterResource(R.drawable.update), contentDescription = "Actualización disponible", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp).align(Alignment.Center).scale(scale).alpha(alpha))
-            }
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = 10.dp, end = 10.dp)
+                    .size(8.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.error)
+                    .border(1.dp, MaterialTheme.colorScheme.surface, CircleShape)
+            )
         }
     }
 }

@@ -138,6 +138,7 @@ import com.jay.m3play.ui.component.TimeGreetingCard
 fun HomeScreen(
     navController: NavController,
     viewModel: HomeViewModel = hiltViewModel(),
+    onOpenSearch: () -> Unit = {},
 ) {
     val menuState = LocalMenuState.current
     val database = LocalDatabase.current
@@ -395,9 +396,7 @@ fun HomeScreen(
             ) {
                 item {
                  TimeGreetingCard(
-                  onSearchClick = {
-                   navController.navigate("explore")
-                     },
+                  onSearchClick = onOpenSearch,
              modifier = Modifier
             .padding(horizontal = 16.dp, vertical = 12.dp)
             .animateItem()

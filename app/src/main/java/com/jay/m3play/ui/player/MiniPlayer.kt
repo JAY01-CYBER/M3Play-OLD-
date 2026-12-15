@@ -90,8 +90,6 @@ import com.jay.m3play.constants.ThumbnailCornerRadius
 import com.jay.m3play.extensions.togglePlayPause
 import com.jay.m3play.models.MediaMetadata
 import com.jay.m3play.ui.screens.settings.DarkMode
-import dev.seaglass.compose.SeaGlassContentRole
-import com.jay.m3play.ui.component.seaGlassSurface
 import com.jay.m3play.utils.getMiniPlayerThumbnailShape
 import com.jay.m3play.utils.rememberEnumPreference
 import com.jay.m3play.utils.rememberPreference
@@ -141,8 +139,8 @@ fun MiniPlayer(
 
     // Calcular el color de fondo correcto
     val miniPlayerBackgroundColor = when {
-        useDarkTheme && pureBlack -> Color.Black.copy(alpha = 0.95f)
-        else -> MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.95f)
+        useDarkTheme && pureBlack -> Color.Black
+        else -> MaterialTheme.colorScheme.surfaceContainerHigh
     }
 
     val currentView = LocalView.current
@@ -207,23 +205,15 @@ fun MiniPlayer(
                     }
                 )
                 .height(64.dp)
-                .offset { IntOffset(offsetXAnimatable.value.roundToInt(), 0) }
-                .shadow(
-                    elevation = 8.dp,
-                    shape = RoundedCornerShape(32.dp),
-                    clip = false
-                ),
-            tonalElevation = 2.dp,
+                .offset { IntOffset(offsetXAnimatable.value.roundToInt(), 0) },
+            tonalElevation = 3.dp,
+            shadowElevation = 6.dp,
             shape = RoundedCornerShape(32.dp),
-            color = Color.Transparent
+            color = miniPlayerBackgroundColor
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .seaGlassSurface(
-                        cornerRadiusDp = 32f,
-                        contentRole = SeaGlassContentRole.NAVIGATION_CHROME,
-                    )
                     .pointerInput(Unit) {
                         detectHorizontalDragGestures(
                             onDragStart = {
