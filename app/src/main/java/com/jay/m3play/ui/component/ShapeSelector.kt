@@ -10,6 +10,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import com.jay.m3play.ui.utils.ExpressiveMotion
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -236,10 +237,7 @@ private fun SmallButtonShapeItem(
     // Animación de escala suave
     val scale by animateFloatAsState(
         targetValue = if (isSelected) 1.05f else 1f,
-        animationSpec = spring(
-            dampingRatio = 0.7f,
-            stiffness = 300f
-        ),
+        animationSpec = ExpressiveMotion.defaultSpatial(),
         label = "scale"
     )
 
@@ -249,7 +247,7 @@ private fun SmallButtonShapeItem(
             MaterialTheme.colorScheme.primaryContainer
         else
             MaterialTheme.colorScheme.surfaceContainerHighest,
-        animationSpec = tween(250),
+        animationSpec = ExpressiveMotion.fastEffects(),
         label = "backgroundColor"
     )
 
@@ -259,7 +257,7 @@ private fun SmallButtonShapeItem(
             MaterialTheme.colorScheme.primary
         else
             Color.Transparent,
-        animationSpec = tween(250),
+        animationSpec = ExpressiveMotion.fastEffects(),
         label = "borderColor"
     )
 

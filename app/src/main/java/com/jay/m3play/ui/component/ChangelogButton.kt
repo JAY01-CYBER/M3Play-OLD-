@@ -14,6 +14,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import com.jay.m3play.ui.utils.ExpressiveMotion
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -585,11 +586,11 @@ private fun ReleaseCard(release: Release) {
 
             AnimatedVisibility(
                 visible = expanded,
-                enter = fadeIn(animationSpec = tween(300)) + expandVertically(
-                    animationSpec = tween(300)
+                enter = fadeIn(animationSpec = ExpressiveMotion.defaultEffects()) + expandVertically(
+                    animationSpec = ExpressiveMotion.defaultSpatial()
                 ),
-                exit = fadeOut(animationSpec = tween(300)) + shrinkVertically(
-                    animationSpec = tween(300)
+                exit = fadeOut(animationSpec = ExpressiveMotion.fastEffects()) + shrinkVertically(
+                    animationSpec = ExpressiveMotion.fastSpatial()
                 )
             ) {
                 Column {

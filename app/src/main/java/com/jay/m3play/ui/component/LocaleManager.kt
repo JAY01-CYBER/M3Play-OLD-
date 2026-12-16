@@ -24,6 +24,8 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.ui.unit.Dp
+import com.jay.m3play.ui.utils.ExpressiveMotion
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -589,8 +591,8 @@ fun LanguageSelector(
             AnimatedVisibility(
                 visible = changeState is LanguageChangeState.Changing ||
                         changeState is LanguageChangeState.Success,
-                enter = fadeIn(),
-                exit = fadeOut()
+                enter = fadeIn(ExpressiveMotion.defaultEffects()),
+                exit = fadeOut(ExpressiveMotion.fastEffects())
             ) {
                 ChangeStateIndicator(
                     isChanging = changeState is LanguageChangeState.Changing
@@ -697,8 +699,8 @@ private fun SearchBar(
 
             AnimatedVisibility(
                 visible = query.isNotEmpty(),
-                enter = fadeIn(),
-                exit = fadeOut()
+                enter = fadeIn(ExpressiveMotion.defaultEffects()),
+                exit = fadeOut(ExpressiveMotion.fastEffects())
             ) {
                 IconButton(
                     onClick = onClear,
@@ -787,10 +789,7 @@ private fun LanguageItem(
 ) {
     val elevation by animateDpAsState(
         targetValue = if (isSelected) 2.dp else 0.dp,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium
-        ),
+        animationSpec = ExpressiveMotion.defaultSpatial(),
         label = "elevation"
     )
 

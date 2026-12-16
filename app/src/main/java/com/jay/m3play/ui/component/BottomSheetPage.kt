@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
+import com.jay.m3play.ui.utils.ExpressiveMotion
 import com.jay.m3play.ui.utils.top
 
 val LocalBottomSheetPageState = compositionLocalOf { BottomSheetPageState() }
@@ -74,8 +75,8 @@ fun BottomSheetPage(
 
     AnimatedVisibility(
         visible = state.isVisible,
-        enter = fadeIn(),
-        exit = fadeOut(),
+        enter = fadeIn(ExpressiveMotion.defaultEffects()),
+        exit = fadeOut(ExpressiveMotion.fastEffects()),
     ) {
         BackHandler {
             state.dismiss()
@@ -98,8 +99,10 @@ fun BottomSheetPage(
 
     AnimatedVisibility(
         visible = state.isVisible,
-        enter = slideInVertically { it },
-        exit = slideOutVertically { it },
+        enter = slideInVertically(ExpressiveMotion.defaultSpatial()) { it } +
+            fadeIn(ExpressiveMotion.defaultEffects()),
+        exit = slideOutVertically(ExpressiveMotion.fastSpatial()) { it } +
+            fadeOut(ExpressiveMotion.fastEffects()),
         modifier = modifier,
     ) {
         Column(

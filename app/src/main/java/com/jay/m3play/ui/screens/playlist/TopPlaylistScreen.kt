@@ -241,7 +241,7 @@ fun TopPlaylistScreen(
                     if (!isSearching) {
                         item(key = "top_header") {
                             Column(modifier = Modifier.fillMaxWidth()) {
-                                Spacer(Modifier.height(56.dp))
+                                Spacer(Modifier.height(8.dp))
 
                                 Column(
                                     modifier = Modifier

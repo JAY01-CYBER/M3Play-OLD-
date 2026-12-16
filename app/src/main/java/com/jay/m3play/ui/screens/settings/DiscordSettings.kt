@@ -15,6 +15,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import com.jay.m3play.ui.utils.ExpressiveMotion
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -194,8 +195,8 @@ fun DiscordSettings(
         // Banner informativo mejorado
         AnimatedVisibility(
             visible = !infoDismissed,
-            enter = fadeIn(),
-            exit = fadeOut()
+            enter = fadeIn(ExpressiveMotion.defaultEffects()),
+            exit = fadeOut(ExpressiveMotion.fastEffects())
         ) {
             Card(
                 colors = CardDefaults.cardColors(
@@ -389,7 +390,7 @@ fun EnhancedRichPresence(
     // Animación para el gradiente
     val gradientAlpha by animateFloatAsState(
         targetValue = if (song != null) 0.15f else 0f,
-        animationSpec = tween(durationMillis = 600, easing = FastOutSlowInEasing),
+        animationSpec = ExpressiveMotion.slowEffects(),
         label = "gradientAlpha"
     )
 

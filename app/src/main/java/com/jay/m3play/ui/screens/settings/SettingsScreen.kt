@@ -23,6 +23,7 @@ import androidx.annotation.RequiresApi
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import com.jay.m3play.ui.utils.ExpressiveMotion
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -737,7 +738,9 @@ fun SettingsScreen(
 
                 AnimatedContent(
                     targetState = accountName.replace("@", "").takeIf { it.isNotBlank() } ?: "",
-                    transitionSpec = { fadeIn() togetherWith fadeOut() },
+                    transitionSpec = {
+                        fadeIn(ExpressiveMotion.defaultEffects()) togetherWith fadeOut(ExpressiveMotion.fastEffects())
+                    },
                     label = "username"
                 ) { name ->
                     Text(

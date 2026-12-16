@@ -235,7 +235,7 @@ fun OnlinePlaylistScreen(
                                         .fillMaxWidth()
                                         .animateItem(),
                                 ) {
-                                    Spacer(Modifier.height(56.dp))
+                                    Spacer(Modifier.height(8.dp))
 
                                     Column(
                                         modifier = Modifier

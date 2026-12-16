@@ -18,7 +18,10 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import com.jay.m3play.ui.utils.ExpressiveMotion
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
@@ -363,7 +366,15 @@ fun MiniPlayer(
                         mediaMetadata?.let { metadata ->
                             AnimatedContent(
                                 targetState = metadata.title,
-                                transitionSpec = { fadeIn() togetherWith fadeOut() },
+                                transitionSpec = {
+                                    (
+                                        fadeIn(ExpressiveMotion.defaultEffects()) +
+                                            slideInVertically(ExpressiveMotion.defaultSpatial()) { it / 8 }
+                                        ) togetherWith (
+                                        fadeOut(ExpressiveMotion.fastEffects()) +
+                                            slideOutVertically(ExpressiveMotion.fastSpatial()) { -it / 8 }
+                                        )
+                                },
                                 label = "",
                             ) { title ->
                                 Text(
@@ -380,7 +391,15 @@ fun MiniPlayer(
                             if (metadata.artists.any { it.name.isNotBlank() }) {
                                 AnimatedContent(
                                     targetState = metadata.artists.joinToString { it.name },
-                                    transitionSpec = { fadeIn() togetherWith fadeOut() },
+                                    transitionSpec = {
+                                    (
+                                        fadeIn(ExpressiveMotion.defaultEffects()) +
+                                            slideInVertically(ExpressiveMotion.defaultSpatial()) { it / 8 }
+                                        ) togetherWith (
+                                        fadeOut(ExpressiveMotion.fastEffects()) +
+                                            slideOutVertically(ExpressiveMotion.fastSpatial()) { -it / 8 }
+                                        )
+                                },
                                     label = "",
                                 ) { artists ->
                                     Text(

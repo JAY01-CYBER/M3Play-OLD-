@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import com.jay.m3play.ui.component.rememberPlayerSliderState
+import com.jay.m3play.ui.utils.ExpressiveMotion
 import android.content.res.Configuration
 import android.graphics.drawable.BitmapDrawable
 import android.text.format.Formatter
@@ -306,7 +307,7 @@ fun BottomSheetPlayer(
     // Animations for background effects
     val backgroundAlpha by animateFloatAsState(
         targetValue = if (state.isExpanded && playerBackground != PlayerBackgroundStyle.DEFAULT) 1f else 0f,
-        animationSpec = tween(durationMillis = 600, easing = FastOutSlowInEasing),
+        animationSpec = ExpressiveMotion.slowEffects(),
         label = "backgroundAlpha"
     )
 
@@ -686,7 +687,7 @@ fun BottomSheetPlayer(
                         AnimatedContent(
                             targetState = mediaMetadata?.thumbnailUrl,
                             transitionSpec = {
-                                fadeIn(tween(800)).togetherWith(fadeOut(tween(800)))
+                                fadeIn(ExpressiveMotion.slowEffects()).togetherWith(fadeOut(ExpressiveMotion.fastEffects()))
                             },
                             label = "blurBackground"
                         ) { thumbnailUrl ->
@@ -717,7 +718,7 @@ fun BottomSheetPlayer(
                         AnimatedContent(
                             targetState = gradientColors,
                             transitionSpec = {
-                                fadeIn(tween(800)).togetherWith(fadeOut(tween(800)))
+                                fadeIn(ExpressiveMotion.slowEffects()).togetherWith(fadeOut(ExpressiveMotion.fastEffects()))
                             },
                             label = "gradientBackground"
                         ) { colors ->
@@ -787,7 +788,10 @@ fun BottomSheetPlayer(
                 ) {
                     AnimatedContent(
                         targetState = mediaMetadata.title,
-                        transitionSpec = { fadeIn() togetherWith fadeOut() },
+                        transitionSpec = {
+                            fadeIn(ExpressiveMotion.defaultEffects()) togetherWith
+                                fadeOut(ExpressiveMotion.fastEffects())
+                        },
                         label = "",
                     ) { title ->
                         Text(
@@ -1143,7 +1147,7 @@ fun BottomSheetPlayer(
                         isBackPressed || isNextPressed -> 1.1f
                         else -> 1.3f
                     },
-                    animationSpec = spring(dampingRatio = 0.9f, stiffness = 380f),
+                    animationSpec = ExpressiveMotion.defaultSpatial(),
                     label = "playPauseWeight"
                 )
                 val backButtonWeight by animateFloatAsState(
@@ -1152,7 +1156,7 @@ fun BottomSheetPlayer(
                         isPlayPausePressed -> 0.35f
                         else -> 0.45f
                     },
-                    animationSpec = spring(dampingRatio = 0.9f, stiffness = 380f),
+                    animationSpec = ExpressiveMotion.defaultSpatial(),
                     label = "backButtonWeight"
                 )
                 val nextButtonWeight by animateFloatAsState(
@@ -1161,7 +1165,7 @@ fun BottomSheetPlayer(
                         isPlayPausePressed -> 0.35f
                         else -> 0.45f
                     },
-                    animationSpec = spring(dampingRatio = 0.9f, stiffness = 380f),
+                    animationSpec = ExpressiveMotion.defaultSpatial(),
                     label = "nextButtonWeight"
                 )
 
@@ -1305,7 +1309,7 @@ fun BottomSheetPlayer(
                             Color.Black.copy(
                                 alpha = animateFloatAsState(
                                     targetValue = if (state.isExpanded) 0.4f else 0f,
-                                    animationSpec = tween(durationMillis = 500),
+                                    animationSpec = ExpressiveMotion.defaultEffects(),
                                     label = "lyricsOverlay"
                                 ).value
                             )

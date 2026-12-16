@@ -9,30 +9,24 @@ package com.jay.m3play.ui.utils
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.navigation.NavBackStackEntry
 import com.jay.m3play.ui.screens.Screens
 
-/** Native push/pop depth with a steady parallax surface; no competing zoom animations. */
+/** Material 3 Expressive push, pop and sheet transitions. */
 object AppMotion {
-    const val OpenDuration = 420
-    const val CloseDuration = 340
-    val Easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
-
     fun sheetEnter(): EnterTransition =
-        slideInVertically(spring(dampingRatio = 0.95f, stiffness = 320f)) { it / 8 } +
-            fadeIn(tween(180))
+        slideInVertically(ExpressiveMotion.slowSpatial()) { it / 8 } +
+            fadeIn(ExpressiveMotion.defaultEffects())
 
     fun sheetExit(): ExitTransition =
-        slideOutVertically(tween(240, easing = Easing)) { it / 8 } + fadeOut(tween(200))
+        slideOutVertically(ExpressiveMotion.fastSpatial()) { it / 8 } +
+            fadeOut(ExpressiveMotion.fastEffects())
 }
 
 private val mainRoutes = Screens.MainScreens.map { it.route }.toSet()
@@ -47,46 +41,59 @@ private fun AnimatedContentTransitionScope<NavBackStackEntry>.isPeerChange(): Bo
 fun AnimatedContentTransitionScope<NavBackStackEntry>.screenEnterTransition(
     isBack: Boolean = false,
 ): EnterTransition {
-    if (isPeerChange()) return fadeIn(tween(220, delayMillis = 40))
+    if (isPeerChange()) {
+        return fadeIn(ExpressiveMotion.fastEffects())
+    }
 
-    // A restrained return motion: short glide, soft fade and subtle settling scale.
     if (isBack) {
         return slideIntoContainer(
             AnimatedContentTransitionScope.SlideDirection.End,
-            tween(AppMotion.CloseDuration, easing = AppMotion.Easing),
+            ExpressiveMotion.defaultSpatial(),
         ) { it / 7 } +
-            fadeIn(tween(AppMotion.CloseDuration, easing = AppMotion.Easing), initialAlpha = 0.82f) +
+            fadeIn(ExpressiveMotion.defaultEffects(), initialAlpha = 0.82f) +
             scaleIn(
-                initialScale = 0.985f,
-                animationSpec = tween(AppMotion.CloseDuration, easing = AppMotion.Easing),
+                initialScale = 0.92f,
+                animationSpec = ExpressiveMotion.defaultSpatial(),
             )
     }
 
     return slideIntoContainer(
         AnimatedContentTransitionScope.SlideDirection.Start,
-        tween(AppMotion.OpenDuration, easing = AppMotion.Easing),
-    ) { it } + fadeIn(tween(AppMotion.OpenDuration), initialAlpha = 1f)
+        ExpressiveMotion.defaultSpatial(),
+    ) { it / 2 } +
+        fadeIn(ExpressiveMotion.defaultEffects(), initialAlpha = 0.6f) +
+        scaleIn(
+            initialScale = 0.94f,
+            animationSpec = ExpressiveMotion.defaultSpatial(),
+        )
 }
 
 fun AnimatedContentTransitionScope<NavBackStackEntry>.screenExitTransition(
     isBack: Boolean = false,
 ): ExitTransition {
-    if (isPeerChange()) return fadeOut(tween(160))
+    if (isPeerChange()) {
+        return fadeOut(ExpressiveMotion.fastEffects())
+    }
 
     if (isBack) {
         return slideOutOfContainer(
             AnimatedContentTransitionScope.SlideDirection.End,
-            tween(AppMotion.CloseDuration, easing = AppMotion.Easing),
+            ExpressiveMotion.defaultSpatial(),
         ) { it / 7 } +
-            fadeOut(tween(AppMotion.CloseDuration, easing = AppMotion.Easing), targetAlpha = 0.9f) +
+            fadeOut(ExpressiveMotion.defaultEffects(), targetAlpha = 0.9f) +
             scaleOut(
-                targetScale = 0.99f,
-                animationSpec = tween(AppMotion.CloseDuration, easing = AppMotion.Easing),
+                targetScale = 0.96f,
+                animationSpec = ExpressiveMotion.defaultSpatial(),
             )
     }
 
     return slideOutOfContainer(
         AnimatedContentTransitionScope.SlideDirection.Start,
-        tween(AppMotion.OpenDuration, easing = AppMotion.Easing),
-    ) { it / 4 } + fadeOut(tween(AppMotion.OpenDuration), targetAlpha = 0.65f)
+        ExpressiveMotion.defaultSpatial(),
+    ) { it / 4 } +
+        fadeOut(ExpressiveMotion.fastEffects(), targetAlpha = 0.65f) +
+        scaleOut(
+            targetScale = 0.97f,
+            animationSpec = ExpressiveMotion.fastSpatial(),
+        )
 }

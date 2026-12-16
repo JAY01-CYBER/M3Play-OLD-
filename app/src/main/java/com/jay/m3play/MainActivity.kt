@@ -35,6 +35,8 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.Crossfade
@@ -86,7 +88,12 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.NavigationItemIconPosition
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ShortNavigationBar
+import androidx.compose.material3.ShortNavigationBarArrangement
+import androidx.compose.material3.ShortNavigationBarDefaults
+import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -114,6 +121,7 @@ import androidx.compose.ui.zIndex
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.BlendMode
@@ -194,13 +202,12 @@ import com.jay.m3play.playback.PlayerConnection
 import com.jay.m3play.playback.queues.YouTubeQueue
 import com.jay.m3play.ui.component.AvatarPreferenceManager
 import com.jay.m3play.ui.component.AvatarSelection
-import com.jay.m3play.ui.component.ExpressiveFloatingNavBar
-import com.jay.m3play.ui.component.ExpressiveFloatingNavItem
 import com.jay.m3play.ui.component.BottomSheetMenu
 import com.jay.m3play.ui.component.IconButton
 import com.jay.m3play.ui.component.LocalMenuState
 import com.jay.m3play.ui.component.LocaleManager
 import com.jay.m3play.ui.utils.AppMotion
+import com.jay.m3play.ui.utils.ExpressiveMotion
 import com.jay.m3play.ui.component.SwitchPreference
 import com.jay.m3play.ui.component.TopSearch
 import com.jay.m3play.ui.component.rememberBottomSheetState
@@ -634,10 +641,15 @@ class MainActivity : ComponentActivity() {
                                     val shouldShowBottomNav = true
 
                                     if (shouldShowBottomNav) {
-                                        // Material 3 Expressive floating navigation bar: a pill that
-                                        // floats above the content with equal-width destinations,
-                                        // animated indicator pills and visible labels for every tab.
-                                        ExpressiveFloatingNavBar(
+                                        // Official Material 3 Expressive short navigation bar.
+                                        // It floats in a pill, keeps all labels visible and morphs
+                                        // the active indicator with the expressive motion scheme.
+                                        val navIconPosition = if (configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+                                            NavigationItemIconPosition.Start
+                                        } else {
+                                            NavigationItemIconPosition.Top
+                                        }
+                                        Box(
                                             modifier = Modifier
                                                 .align(Alignment.BottomCenter)
                                                 .offset {
@@ -652,54 +664,71 @@ class MainActivity : ComponentActivity() {
                                                 .fillMaxWidth()
                                                 .padding(horizontal = 16.dp)
                                                 .padding(bottom = bottomInsetDp + 10.dp)
+                                                .shadow(8.dp, CircleShape)
+                                                .clip(CircleShape)
                                         ) {
-                                            navigationItems.forEach { screen ->
-                                                val isSelected = navBackStackEntry?.destination?.hierarchy?.any { it.route == screen.route } == true
-                                                ExpressiveFloatingNavItem(
-                                                    selected = isSelected,
-                                                    label = stringResource(screen.titleId),
-                                                    onClick = {
-                                                        val currentTapTime = System.currentTimeMillis()
-                                                        val timeSinceLastTap = currentTapTime - lastTapTime
-                                                        val isDoubleTap = screen.titleId == R.string.explore && lastTappedIcon == R.string.explore && timeSinceLastTap < 300L
-                                                        lastTapTime = currentTapTime
-                                                        lastTappedIcon = screen.titleId
+                                            ShortNavigationBar(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                                contentColor = MaterialTheme.colorScheme.onSurface,
+                                                windowInsets = WindowInsets(0, 0, 0, 0),
+                                                arrangement = ShortNavigationBarArrangement.EqualWeight,
+                                            ) {
+                                                navigationItems.forEach { screen ->
+                                                    val isSelected = navBackStackEntry?.destination?.hierarchy?.any { it.route == screen.route } == true
+                                                    ShortNavigationBarItem(
+                                                        selected = isSelected,
+                                                        onClick = {
+                                                            val currentTapTime = System.currentTimeMillis()
+                                                            val timeSinceLastTap = currentTapTime - lastTapTime
+                                                            val isDoubleTap = screen.titleId == R.string.explore && lastTappedIcon == R.string.explore && timeSinceLastTap < 300L
+                                                            lastTapTime = currentTapTime
+                                                            lastTappedIcon = screen.titleId
 
-                                                        if (screen.titleId == R.string.explore) {
-                                                            if (isDoubleTap) {
-                                                                onActiveChange(true)
-                                                                navigateToExplore = false
-                                                            } else {
-                                                                navigateToExplore = true
-                                                                coroutineScope.launch {
-                                                                    delay(300L)
-                                                                    if (navigateToExplore) {
-                                                                        try { navigateToScreen(navController, screen) } catch (e: Exception) {
-                                                                            Timber.tag("Navigation").e(e, "%s", "Error navigating to screen")
+                                                            if (screen.titleId == R.string.explore) {
+                                                                if (isDoubleTap) {
+                                                                    onActiveChange(true)
+                                                                    navigateToExplore = false
+                                                                } else {
+                                                                    navigateToExplore = true
+                                                                    coroutineScope.launch {
+                                                                        delay(300L)
+                                                                        if (navigateToExplore) {
+                                                                            try { navigateToScreen(navController, screen) } catch (e: Exception) {
+                                                                                Timber.tag("Navigation").e(e, "%s", "Error navigating to screen")
+                                                                            }
                                                                         }
                                                                     }
                                                                 }
-                                                            }
-                                                        } else if (isSelected) {
-                                                            navController.currentBackStackEntry?.savedStateHandle?.set("scrollToTop", true)
-                                                            coroutineScope.launch {
-                                                                try { searchBarScrollBehavior.state.resetHeightOffset() } catch (e: Exception) {
-                                                                    Timber.tag("ScrollBehavior").e(e, "%s", "Error resetting scroll")
+                                                            } else if (isSelected) {
+                                                                navController.currentBackStackEntry?.savedStateHandle?.set("scrollToTop", true)
+                                                                coroutineScope.launch {
+                                                                    try { searchBarScrollBehavior.state.resetHeightOffset() } catch (e: Exception) {
+                                                                        Timber.tag("ScrollBehavior").e(e, "%s", "Error resetting scroll")
+                                                                    }
+                                                                }
+                                                            } else {
+                                                                try { navigateToScreen(navController, screen) } catch (e: Exception) {
+                                                                    Timber.tag("Navigation").e(e, "%s", "Error navigating to screen")
                                                                 }
                                                             }
-                                                        } else {
-                                                            try { navigateToScreen(navController, screen) } catch (e: Exception) {
-                                                                Timber.tag("Navigation").e(e, "%s", "Error navigating to screen")
-                                                            }
-                                                        }
-                                                    },
-                                                    icon = {
-                                                        Icon(
-                                                            painter = painterResource(if (isSelected) screen.iconIdActive else screen.iconIdInactive),
-                                                            contentDescription = stringResource(screen.titleId)
-                                                        )
-                                                    }
-                                                )
+                                                        },
+                                                        icon = {
+                                                            Icon(
+                                                                painter = painterResource(if (isSelected) screen.iconIdActive else screen.iconIdInactive),
+                                                                contentDescription = stringResource(screen.titleId)
+                                                            )
+                                                        },
+                                                        label = {
+                                                            Text(
+                                                                text = stringResource(screen.titleId),
+                                                                maxLines = 1,
+                                                                overflow = TextOverflow.Ellipsis,
+                                                            )
+                                                        },
+                                                        iconPosition = navIconPosition,
+                                                    )
+                                                }
                                             }
                                         }
                                         Box(modifier = Modifier.background(insetBg).fillMaxWidth().align(Alignment.BottomCenter).height(bottomInsetDp))
@@ -713,25 +742,35 @@ class MainActivity : ComponentActivity() {
                             NavHost(
                                 navController = navController,
                                 startDestination = when (tabOpenedFromShortcut ?: defaultOpenTab) { NavigationTab.HOME -> Screens.Home; NavigationTab.EXPLORE -> Screens.Explore; NavigationTab.LIBRARY -> Screens.Library }.route,
-                                // Match ArchiveTune's NavHost transitions: top-level
-                                // destinations fade only; nested destinations use a
-                                // half-width horizontal parallax with a soft fade.
+                                // Material 3 Expressive NavHost transitions. Top-level tabs
+                                // use effects motion only; nested pages glide with spatial
+                                // spring motion and a soft scale settle.
                                 enterTransition = {
                                     if (initialState.destination.route in topLevelScreens &&
                                         targetState.destination.route in topLevelScreens
                                     ) {
-                                        fadeIn(tween(250))
+                                        fadeIn(ExpressiveMotion.fastEffects())
                                     } else {
-                                        fadeIn(tween(250)) + slideInHorizontally { it / 2 }
+                                        fadeIn(ExpressiveMotion.defaultEffects(), initialAlpha = 0.6f) +
+                                            slideInHorizontally(ExpressiveMotion.defaultSpatial()) { it / 2 } +
+                                            scaleIn(
+                                                initialScale = 0.94f,
+                                                animationSpec = ExpressiveMotion.defaultSpatial()
+                                            )
                                     }
                                 },
                                 exitTransition = {
                                     if (initialState.destination.route in topLevelScreens &&
                                         targetState.destination.route in topLevelScreens
                                     ) {
-                                        fadeOut(tween(200))
+                                        fadeOut(ExpressiveMotion.fastEffects())
                                     } else {
-                                        fadeOut(tween(200)) + slideOutHorizontally { -it / 2 }
+                                        fadeOut(ExpressiveMotion.fastEffects(), targetAlpha = 0.65f) +
+                                            slideOutHorizontally(ExpressiveMotion.defaultSpatial()) { -it / 2 } +
+                                            scaleOut(
+                                                targetScale = 0.97f,
+                                                animationSpec = ExpressiveMotion.fastSpatial()
+                                            )
                                     }
                                 },
                                 popEnterTransition = {
@@ -739,17 +778,23 @@ class MainActivity : ComponentActivity() {
                                             initialState.destination.route?.startsWith("search/") == true) &&
                                         targetState.destination.route in topLevelScreens
                                     ) {
-                                        fadeIn(tween(250))
+                                        fadeIn(ExpressiveMotion.fastEffects())
                                     } else {
-                                        fadeIn(tween(250)) + slideInHorizontally { -it / 2 }
+                                        fadeIn(ExpressiveMotion.defaultEffects(), initialAlpha = 0.7f) +
+                                            slideInHorizontally(ExpressiveMotion.defaultSpatial()) { -it / 2 } +
+                                            scaleIn(
+                                                initialScale = 0.96f,
+                                                animationSpec = ExpressiveMotion.defaultSpatial()
+                                            )
                                     }
                                 },
                                 popExitTransition = {
-                                    // Match ArchiveTune: during a pop/back gesture the
-                                    // outgoing page fades away without an extra slide.
-                                    // Sliding both entries caused the old gesture animation
-                                    // to peek through while the app's own back button looked fine.
-                                    fadeOut(tween(200))
+                                    fadeOut(ExpressiveMotion.fastEffects(), targetAlpha = 0.85f) +
+                                        slideOutHorizontally(ExpressiveMotion.fastSpatial()) { it / 4 } +
+                                        scaleOut(
+                                            targetScale = 0.97f,
+                                            animationSpec = ExpressiveMotion.fastSpatial()
+                                        )
                                 },
                                 modifier = Modifier
                                     .nestedScroll(if (navigationItems.fastAny { it.route == navBackStackEntry?.destination?.route } || navBackStackEntry?.destination?.route?.startsWith("search/") == true) searchBarScrollBehavior.nestedScrollConnection else topAppBarScrollBehavior.nestedScrollConnection)
