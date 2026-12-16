@@ -180,8 +180,9 @@ import com.jay.m3play.constants.DarkModeKey
 import com.jay.m3play.constants.DefaultOpenTabKey
 import com.jay.m3play.constants.DisableScreenshotKey
 import com.jay.m3play.constants.DynamicThemeKey
+import com.jay.m3play.constants.FloatingNavBarBottomGap
 import com.jay.m3play.constants.MiniPlayerHeight
-import com.jay.m3play.constants.NavigationBarAnimationSpec
+import com.jay.m3play.constants.MiniPlayerNavGap
 import com.jay.m3play.constants.NavigationBarHeight
 import com.jay.m3play.constants.PauseSearchHistoryKey
 import com.jay.m3play.constants.PlayerBackgroundStyle
@@ -210,6 +211,8 @@ import com.jay.m3play.ui.component.LocalMenuState
 import com.jay.m3play.ui.component.LocaleManager
 import com.jay.m3play.ui.utils.AppMotion
 import com.jay.m3play.ui.utils.ExpressiveMotion
+import com.jay.m3play.ui.utils.screenEnterTransition
+import com.jay.m3play.ui.utils.screenExitTransition
 import com.jay.m3play.ui.component.SwitchPreference
 import com.jay.m3play.ui.component.TopSearch
 import com.jay.m3play.ui.component.rememberBottomSheetState
@@ -477,21 +480,22 @@ class MainActivity : ComponentActivity() {
                         navigationItems.fastAny { it.route == navBackStackEntry?.destination?.route } && !active
                     }
 
-                    val navigationBarHeight by animateDpAsState(
-                        targetValue = if (shouldShowNavigationBar) NavigationBarHeight else 0.dp,
-                        animationSpec = NavigationBarAnimationSpec,
-                        label = "",
-                    )
+                    // Space reserved below the mini player for the floating navigation bar.
+                    val navBarSpace = if (shouldShowNavigationBar) {
+                        NavigationBarHeight + FloatingNavBarBottomGap + MiniPlayerNavGap
+                    } else {
+                        0.dp
+                    }
 
                     val playerBottomSheetState = rememberBottomSheetState(
                         dismissedBound = 0.dp,
-                        collapsedBound = bottomInset + (if (shouldShowNavigationBar) NavigationBarHeight + 8.dp else 0.dp) + MiniPlayerHeight,
+                        collapsedBound = bottomInset + navBarSpace + MiniPlayerHeight,
                         expandedBound = maxHeight,
                     )
 
                     val playerAwareWindowInsets = remember(bottomInset, shouldShowNavigationBar, playerBottomSheetState.isDismissed) {
                         var bottom = bottomInset
-                        if (shouldShowNavigationBar) bottom += NavigationBarHeight
+                        if (shouldShowNavigationBar) bottom += NavigationBarHeight + FloatingNavBarBottomGap + MiniPlayerNavGap
                         if (!playerBottomSheetState.isDismissed) bottom += MiniPlayerHeight
                         // Extra breathing room keeps the final Home feed row clear of the floating controls.
                         bottom += 24.dp
@@ -687,26 +691,28 @@ class MainActivity : ComponentActivity() {
                                                 },
                                             )
                                         }
-                                        Box(
-                                            modifier = Modifier
-                                                .align(Alignment.BottomCenter)
-                                                .offset {
-                                                    if (navigationBarHeight == 0.dp) {
-                                                        IntOffset(x = 0, y = (bottomInset + NavigationBarHeight).roundToPx())
-                                                    } else {
-                                                        val slideOffset = (bottomInset + NavigationBarHeight) * playerBottomSheetState.progress.coerceIn(0f, 1f)
-                                                        val hideOffset = (bottomInset + NavigationBarHeight) * (1 - navigationBarHeight / NavigationBarHeight)
-                                                        IntOffset(x = 0, y = (slideOffset + hideOffset).roundToPx())
-                                                    }
-                                                }
-                                                .fillMaxWidth()
-                                                .padding(horizontal = 16.dp)
-                                                .padding(bottom = bottomInsetDp + 10.dp)
+                                        // Hide the floating bar while the player is expanded or being dragged open.
+                                        val shouldShowNavBar = shouldShowNavigationBar &&
+                                            playerBottomSheetState.progress <= 0.01f
+                                        AnimatedVisibility(
+                                            visible = shouldShowNavBar,
+                                            enter = androidx.compose.animation.slideInVertically(ExpressiveMotion.defaultSpatial()) { it } +
+                                                fadeIn(ExpressiveMotion.fastEffects()),
+                                            exit = androidx.compose.animation.slideOutVertically(ExpressiveMotion.fastSpatial()) { it } +
+                                                fadeOut(ExpressiveMotion.fastEffects()),
+                                            modifier = Modifier.align(Alignment.BottomCenter),
                                         ) {
-                                            FloatingNavigationBar(
-                                                items = floatingNavItems,
-                                                modifier = Modifier.fillMaxWidth(),
-                                            )
+                                            Box(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(horizontal = 16.dp)
+                                                    .padding(bottom = bottomInsetDp + FloatingNavBarBottomGap)
+                                            ) {
+                                                FloatingNavigationBar(
+                                                    items = floatingNavItems,
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                )
+                                            }
                                         }
                                         Box(modifier = Modifier.background(insetBg).fillMaxWidth().align(Alignment.BottomCenter).height(bottomInsetDp))
                                     } else {
@@ -720,43 +726,12 @@ class MainActivity : ComponentActivity() {
                                 navController = navController,
                                 startDestination = when (tabOpenedFromShortcut ?: defaultOpenTab) { NavigationTab.HOME -> Screens.Home; NavigationTab.EXPLORE -> Screens.Explore; NavigationTab.LIBRARY -> Screens.Library }.route,
                                 // Smooth parallel push and pop motion. Pages glide a short
-                                // distance with a soft fade, so opening and going back feel
-                                // calm and responsive like One UI.
-                                enterTransition = {
-                                    if (initialState.destination.route in topLevelScreens &&
-                                        targetState.destination.route in topLevelScreens
-                                    ) {
-                                        fadeIn(ExpressiveMotion.fastEffects())
-                                    } else {
-                                        slideInHorizontally(ExpressiveMotion.defaultSpatial()) { it / 5 } +
-                                            fadeIn(ExpressiveMotion.defaultEffects(), initialAlpha = 0.7f)
-                                    }
-                                },
-                                exitTransition = {
-                                    if (initialState.destination.route in topLevelScreens &&
-                                        targetState.destination.route in topLevelScreens
-                                    ) {
-                                        fadeOut(ExpressiveMotion.fastEffects())
-                                    } else {
-                                        slideOutHorizontally(ExpressiveMotion.fastSpatial()) { -it / 10 } +
-                                            fadeOut(ExpressiveMotion.fastEffects(), targetAlpha = 0.85f)
-                                    }
-                                },
-                                popEnterTransition = {
-                                    if ((initialState.destination.route in topLevelScreens ||
-                                            initialState.destination.route?.startsWith("search/") == true) &&
-                                        targetState.destination.route in topLevelScreens
-                                    ) {
-                                        fadeIn(ExpressiveMotion.fastEffects())
-                                    } else {
-                                        slideInHorizontally(ExpressiveMotion.defaultSpatial()) { -it / 10 } +
-                                            fadeIn(ExpressiveMotion.defaultEffects(), initialAlpha = 0.75f)
-                                    }
-                                },
-                                popExitTransition = {
-                                    slideOutHorizontally(ExpressiveMotion.fastSpatial()) { it / 5 } +
-                                        fadeOut(ExpressiveMotion.fastEffects(), targetAlpha = 0.85f)
-                                },
+                                // distance, scale a little and fade softly, so opening and
+                                // going back feel calm and steady like One UI.
+                                enterTransition = { screenEnterTransition() },
+                                exitTransition = { screenExitTransition() },
+                                popEnterTransition = { screenEnterTransition(isBack = true) },
+                                popExitTransition = { screenExitTransition(isBack = true) },
                                 modifier = Modifier
                                     .nestedScroll(if (navigationItems.fastAny { it.route == navBackStackEntry?.destination?.route } || navBackStackEntry?.destination?.route?.startsWith("search/") == true) searchBarScrollBehavior.nestedScrollConnection else topAppBarScrollBehavior.nestedScrollConnection)
                             ) {
