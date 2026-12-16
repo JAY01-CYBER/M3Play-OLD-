@@ -9,6 +9,8 @@ package com.jay.m3play.ui.component
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.foundation.clickable
@@ -142,6 +144,10 @@ fun BottomSheet(
     }
 }
 
+private val SheetEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
+private val SheetMotionSpec: AnimationSpec<Dp> = tween(380, easing = SheetEasing)
+private val SheetFastSpec: AnimationSpec<Dp> = tween(260, easing = SheetEasing)
+
 @Stable
 class BottomSheetState(
     draggableState: DraggableState,
@@ -189,25 +195,25 @@ class BottomSheetState(
     }
 
     private fun collapse() {
-        collapse(ExpressiveMotion.defaultSpatial())
+        collapse(SheetMotionSpec)
     }
 
     private fun expand() {
-        expand(ExpressiveMotion.defaultSpatial())
+        expand(SheetMotionSpec)
     }
 
     fun collapseSoft() {
-        collapse(ExpressiveMotion.fastSpatial())
+        collapse(SheetFastSpec)
     }
 
     fun expandSoft() {
-        expand(ExpressiveMotion.defaultSpatial())
+        expand(SheetMotionSpec)
     }
 
     fun dismiss() {
         onAnchorChanged(dismissedAnchor)
         coroutineScope.launch {
-            animatable.animateTo(animatable.lowerBound!!, ExpressiveMotion.fastSpatial())
+            animatable.animateTo(animatable.lowerBound!!, SheetFastSpec)
         }
     }
 
@@ -333,7 +339,7 @@ fun rememberBottomSheetState(
 
         animatable.updateBounds(dismissedBound.coerceAtMost(expandedBound), expandedBound)
         coroutineScope.launch {
-            animatable.animateTo(initialValue, ExpressiveMotion.defaultSpatial())
+            animatable.animateTo(initialValue, SheetMotionSpec)
         }
 
         BottomSheetState(

@@ -18,8 +18,12 @@ const val CONTENT_TYPE_ARTIST = 3
 const val CONTENT_TYPE_ALBUM = 4
 const val CONTENT_TYPE_PLAYLIST = 5
 
-// Height of the Material 3 Expressive ShortNavigationBar container.
-val NavigationBarHeight = 64.dp
+// Height of the floating Material 3 Expressive navigation bar container.
+val NavigationBarHeight = 72.dp
+// Gap between the floating navigation bar and the bottom system inset.
+val FloatingNavBarBottomGap = 10.dp
+// Gap between the mini player card and the floating navigation bar.
+val MiniPlayerNavGap = 8.dp
 val MiniPlayerHeight = 80.dp
 val QueuePeekHeight = 64.dp
 val AppBarHeight = 64.dp
