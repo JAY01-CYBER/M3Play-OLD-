@@ -90,6 +90,8 @@ import com.jay.innertube.models.WatchEndpoint
 import com.jay.m3play.LocalDatabase
 import com.jay.m3play.LocalPlayerAwareWindowInsets
 import com.jay.m3play.LocalPlayerConnection
+import com.jay.m3play.ui.component.YtMusicCircleActionButton
+import com.jay.m3play.ui.component.YtMusicPlayButton
 import com.jay.m3play.ui.component.expressiveCollectionHeader
 import com.jay.m3play.R
 import com.jay.m3play.constants.AppBarHeight
@@ -218,104 +220,75 @@ fun ArtistScreen(
             item(key = "header") {
                 val thumbnail = artistPage.artist.thumbnail
                 val artistName = artistPage.artist.title
+                val subscribed = libraryArtist?.artist?.bookmarkedAt != null
 
-                Column(
-                    modifier = Modifier.fillMaxWidth().expressiveCollectionHeader()
-                ) {
-                    if (true) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .aspectRatio(1.15f)
-                                .clip(RoundedCornerShape(28.dp))
-                        ) {
-                            AsyncImage(
-                                model = thumbnail?.resize(1200, 1200),
-                                contentDescription = null,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .fadingEdge(
-                                        top = WindowInsets.systemBars
-                                            .asPaddingValues()
-                                            .calculateTopPadding() + AppBarHeight,
-                                        bottom = 80.dp,
-                                    ),
-                            )
-                        }
-                    }
-
-                    // Artist Name and Controls Section
-                    Column(
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    // Full-bleed artist banner, like YouTube Music
+                    Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp)
-                            .padding(top = 16.dp)
+                            .aspectRatio(1.1f)
                     ) {
-                        // Artist Name
-                        Text(
-                            text = artistName,
-                            style = MaterialTheme.typography.headlineLarge,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                            fontSize = 32.sp,
-                            modifier = Modifier.padding(bottom = 16.dp)
+                        AsyncImage(
+                            model = thumbnail?.resize(1200, 1200),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .fadingEdge(
+                                    top = WindowInsets.systemBars
+                                        .asPaddingValues()
+                                        .calculateTopPadding() + AppBarHeight,
+                                ),
                         )
-
-                        // Subscriber count badge
-                        artistPage.subscriberCountText?.let { subscribers ->
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier
-                                    .padding(bottom = 16.dp)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(MaterialTheme.colorScheme.secondaryContainer)
-                                    .padding(horizontal = 12.dp, vertical = 6.dp)
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.person),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp),
-                                    tint = MaterialTheme.colorScheme.onSecondaryContainer
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .fillMaxWidth()
+                                .height(120.dp)
+                                .background(
+                                    Brush.verticalGradient(
+                                        listOf(
+                                            Color.Transparent,
+                                            MaterialTheme.colorScheme.surface,
+                                        )
+                                    )
                                 )
-                                Spacer(modifier = Modifier.width(6.dp))
+                        )
+                    }
+
+                    // Left aligned name and subscribe, round actions on the right
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.Bottom,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = artistName,
+                                style = MaterialTheme.typography.headlineMedium,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+
+                            artistPage.subscriberCountText?.let { subscribers ->
+                                Spacer(Modifier.height(2.dp))
                                 Text(
                                     text = subscribers,
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                    fontWeight = FontWeight.Medium
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                             }
-                        }
 
-                        // Description
-                        val description = artistPage.description ?: buildString {
-                            append(artistName)
-                            append(" is a music artist.")
-                        }
+                            Spacer(Modifier.height(12.dp))
 
-                        Text(
-                            text = description,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Start,
-                            modifier = Modifier.padding(bottom = 16.dp),
-                            maxLines = 3,
-                            overflow = TextOverflow.Ellipsis
-                        )
-
-                        // Buttons Row
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 8.dp, bottom = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-                        ) {
-                            // Subscribe Button
-                            ToggleButton(
-                                checked = libraryArtist?.artist?.bookmarkedAt != null,
-                                onCheckedChange = {
+                            Button(
+                                onClick = {
                                     database.transaction {
                                         val artist = libraryArtist?.artist
                                         if (artist != null) {
@@ -334,106 +307,64 @@ fun ArtistScreen(
                                         }
                                     }
                                 },
-                                modifier = Modifier.weight(1f).semantics { role = Role.Button },
-                                shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
-                                colors = ToggleButtonDefaults.colors(
-                                    containerColor = if (libraryArtist?.artist?.bookmarkedAt != null)
+                                shape = CircleShape,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = if (subscribed) {
+                                        MaterialTheme.colorScheme.surfaceContainerHighest
+                                    } else {
                                         MaterialTheme.colorScheme.primary
-                                    else
-                                        MaterialTheme.colorScheme.surfaceVariant,
-                                    contentColor = if (libraryArtist?.artist?.bookmarkedAt != null)
+                                    },
+                                    contentColor = if (subscribed) {
+                                        MaterialTheme.colorScheme.onSurface
+                                    } else {
                                         MaterialTheme.colorScheme.onPrimary
-                                    else
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                                    },
+                                ),
+                                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
                             ) {
-                                Icon(
-                                    painter = painterResource(
-                                        if (libraryArtist?.artist?.bookmarkedAt != null)
-                                            R.drawable.subscribed
-                                        else
-                                            R.drawable.subscribe
-                                    ),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(20.dp),
-                                    tint = if (libraryArtist?.artist?.bookmarkedAt != null)
-                                        MaterialTheme.colorScheme.onPrimary
-                                    else
-                                        LocalContentColor.current
-                                )
-                                Spacer(Modifier.size(ToggleButtonDefaults.IconSpacing))
                                 Text(
                                     text = stringResource(
-                                        if (libraryArtist?.artist?.bookmarkedAt != null)
-                                            R.string.subscribed
-                                        else
-                                            R.string.subscribe
+                                        if (subscribed) R.string.subscribed else R.string.subscribe
                                     ),
-                                    style = MaterialTheme.typography.labelMedium
+                                    style = MaterialTheme.typography.labelLarge,
+                                )
+                            }
+                        }
+
+                        Spacer(Modifier.width(12.dp))
+
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            artistPage.artist.shuffleEndpoint?.let { playEndpoint ->
+                                YtMusicPlayButton(
+                                    playing = false,
+                                    onClick = {
+                                        playerConnection.playQueue(YouTubeQueue(playEndpoint))
+                                    },
+                                    contentDescription = stringResource(R.string.play),
                                 )
                             }
 
-                            // Radio Button
                             artistPage.artist.radioEndpoint?.let { radioEndpoint ->
-                                ToggleButton(
-                                    checked = false,
-                                    onCheckedChange = {
+                                YtMusicCircleActionButton(
+                                    onClick = {
                                         playerConnection.playQueue(YouTubeQueue(radioEndpoint))
                                     },
-                                    modifier = Modifier.weight(1f).semantics { role = Role.Button },
-                                    shapes = ButtonGroupDefaults.connectedMiddleButtonShapes(),
-                                    colors = ToggleButtonDefaults.colors(
-                                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
+                                    contentDescription = stringResource(R.string.radio),
                                 ) {
                                     Icon(
                                         painter = painterResource(R.drawable.radio),
-                                        contentDescription = null,
-                                        modifier = Modifier.size(20.dp),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                    Spacer(Modifier.size(ToggleButtonDefaults.IconSpacing))
-                                    Text(
-                                        text = stringResource(R.string.radio),
-                                        style = MaterialTheme.typography.labelMedium
-                                    )
-                                }
-                            }
-
-                            // Shuffle Button
-                            artistPage.artist.shuffleEndpoint?.let { shuffleEndpoint ->
-                                ToggleButton(
-                                    checked = false,
-                                    onCheckedChange = {
-                                        playerConnection.playQueue(YouTubeQueue(shuffleEndpoint))
-                                    },
-                                    modifier = Modifier.weight(1f).semantics { role = Role.Button },
-                                    shapes = if (artistPage.artist.radioEndpoint != null) {
-                                        ButtonGroupDefaults.connectedTrailingButtonShapes()
-                                    } else {
-                                        ButtonGroupDefaults.connectedTrailingButtonShapes()
-                                    },
-                                    colors = ToggleButtonDefaults.colors(
-                                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                ) {
-                                    Icon(
-                                        painter = painterResource(R.drawable.shuffle),
-                                        contentDescription = stringResource(R.string.shuffle),
-                                        modifier = Modifier.size(20.dp),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                    Spacer(Modifier.size(ToggleButtonDefaults.IconSpacing))
-                                    Text(
-                                        text = stringResource(R.string.shuffle),
-                                        style = MaterialTheme.typography.labelMedium
+                                        contentDescription = stringResource(R.string.radio),
+                                        modifier = Modifier.size(22.dp)
                                     )
                                 }
                             }
                         }
                     }
+
+                    Spacer(Modifier.height(16.dp))
                 }
             }
 
@@ -685,6 +616,34 @@ fun ArtistScreen(
                                 )
                             }
                         }
+                    }
+                }
+            }
+
+            artistPage.description?.takeIf { it.isNotBlank() }?.let { description ->
+                item(key = "about") {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 16.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.about),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            text = artistPage.artist.title,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = description,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
             }
