@@ -84,13 +84,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.ShortNavigationBar
-import androidx.compose.material3.ShortNavigationBarArrangement
-import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -199,6 +194,8 @@ import com.jay.m3play.playback.PlayerConnection
 import com.jay.m3play.playback.queues.YouTubeQueue
 import com.jay.m3play.ui.component.AvatarPreferenceManager
 import com.jay.m3play.ui.component.AvatarSelection
+import com.jay.m3play.ui.component.ExpressiveFloatingNavBar
+import com.jay.m3play.ui.component.ExpressiveFloatingNavItem
 import com.jay.m3play.ui.component.BottomSheetMenu
 import com.jay.m3play.ui.component.IconButton
 import com.jay.m3play.ui.component.LocalMenuState
@@ -637,10 +634,10 @@ class MainActivity : ComponentActivity() {
                                     val shouldShowBottomNav = true
 
                                     if (shouldShowBottomNav) {
-                                        // Material 3 Expressive ShortNavigationBar in a floating pill.
-                                        // The component supplies the expressive indicator, item
-                                        // colors and motion tokens from the theme.
-                                        ShortNavigationBar(
+                                        // Material 3 Expressive floating navigation bar: a pill that
+                                        // floats above the content with equal-width destinations,
+                                        // animated indicator pills and visible labels for every tab.
+                                        ExpressiveFloatingNavBar(
                                             modifier = Modifier
                                                 .align(Alignment.BottomCenter)
                                                 .offset {
@@ -653,17 +650,14 @@ class MainActivity : ComponentActivity() {
                                                     }
                                                 }
                                                 .fillMaxWidth()
-                                                .padding(horizontal = 12.dp)
-                                                .padding(bottom = bottomInsetDp + 8.dp),
-                                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                            contentColor = MaterialTheme.colorScheme.onSurface,
-                                            arrangement = ShortNavigationBarArrangement.EqualWeight,
-                                            windowInsets = WindowInsets(0, 0, 0, 0)
+                                                .padding(horizontal = 16.dp)
+                                                .padding(bottom = bottomInsetDp + 10.dp)
                                         ) {
                                             navigationItems.forEach { screen ->
                                                 val isSelected = navBackStackEntry?.destination?.hierarchy?.any { it.route == screen.route } == true
-                                                ShortNavigationBarItem(
+                                                ExpressiveFloatingNavItem(
                                                     selected = isSelected,
+                                                    label = stringResource(screen.titleId),
                                                     onClick = {
                                                         val currentTapTime = System.currentTimeMillis()
                                                         val timeSinceLastTap = currentTapTime - lastTapTime
@@ -703,12 +697,6 @@ class MainActivity : ComponentActivity() {
                                                         Icon(
                                                             painter = painterResource(if (isSelected) screen.iconIdActive else screen.iconIdInactive),
                                                             contentDescription = stringResource(screen.titleId)
-                                                        )
-                                                    },
-                                                    label = {
-                                                        Text(
-                                                            text = stringResource(screen.titleId),
-                                                            maxLines = 1
                                                         )
                                                     }
                                                 )
