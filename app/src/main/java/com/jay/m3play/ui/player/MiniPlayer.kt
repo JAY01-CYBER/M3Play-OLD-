@@ -57,9 +57,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -69,6 +71,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
@@ -179,6 +182,17 @@ fun MiniPlayer(
             MaterialShapes.Square
         }
     }.toShape()
+
+    val thumbnailScale = remember { Animatable(1f) }
+    var thumbnailScaleInitialized by remember { mutableStateOf(false) }
+    LaunchedEffect(isPlaying) {
+        if (thumbnailScaleInitialized) {
+            thumbnailScale.snapTo(0.9f)
+            thumbnailScale.animateTo(1f, ExpressiveMotion.defaultSpatial())
+        } else {
+            thumbnailScaleInitialized = true
+        }
+    }
 
     /**
      * Calculates the auto-swipe threshold based on swipe sensitivity.
@@ -301,6 +315,10 @@ fun MiniPlayer(
                             contentAlignment = Alignment.Center,
                             modifier = Modifier
                                 .size(40.dp)
+                                .graphicsLayer {
+                                    scaleX = thumbnailScale.value
+                                    scaleY = thumbnailScale.value
+                                }
                                 .clip(currentThumbnailShape)
                                 .border(
                                     width = 1.dp,

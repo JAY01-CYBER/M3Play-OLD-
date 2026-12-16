@@ -9,8 +9,8 @@ package com.jay.m3play.ui.component
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.foundation.clickable
@@ -66,6 +66,11 @@ fun BottomSheet(
     collapsedContent: @Composable BoxScope.() -> Unit,
     content: @Composable BoxScope.() -> Unit,
 ) {
+    val sheetCornerRadius by animateDpAsState(
+        targetValue = if (state.isExpanded) 0.dp else 24.dp,
+        animationSpec = ExpressiveMotion.slowSpatial(),
+        label = "sheetCornerRadius",
+    )
     Box(
         modifier = modifier
             .graphicsLayer {
@@ -105,8 +110,8 @@ fun BottomSheet(
             }
             .clip(
                 RoundedCornerShape(
-                    topStart = if (!state.isExpanded) 16.dp else 0.dp,
-                    topEnd = if (!state.isExpanded) 16.dp else 0.dp
+                    topStart = sheetCornerRadius,
+                    topEnd = sheetCornerRadius
                 )
             )
     ) {
@@ -144,9 +149,8 @@ fun BottomSheet(
     }
 }
 
-private val SheetEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
-private val SheetMotionSpec: AnimationSpec<Dp> = tween(380, easing = SheetEasing)
-private val SheetFastSpec: AnimationSpec<Dp> = tween(260, easing = SheetEasing)
+private val SheetMotionSpec: AnimationSpec<Dp> = spring(dampingRatio = 0.88f, stiffness = 320f)
+private val SheetFastSpec: AnimationSpec<Dp> = spring(dampingRatio = 0.92f, stiffness = 560f)
 
 @Stable
 class BottomSheetState(

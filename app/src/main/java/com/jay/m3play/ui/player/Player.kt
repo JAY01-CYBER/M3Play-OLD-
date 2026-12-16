@@ -21,6 +21,8 @@ import android.graphics.drawable.BitmapDrawable
 import android.text.format.Formatter
 import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
@@ -1243,24 +1245,39 @@ fun BottomSheetPlayer(
                         },
                     contentAlignment = Alignment.Center
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
-                    ) {
-                        Icon(
-                            painter = painterResource(
-                                if (isPlaying) R.drawable.pause else R.drawable.play
-                            ),
-                            contentDescription = null,
-                            tint = playPauseContentColor,
-                            modifier = Modifier.size(30.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = if (isPlaying) stringResource(R.string.media3_controls_pause_description) else stringResource(R.string.play),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = playPauseContentColor
-                        )
+                    AnimatedContent(
+                        targetState = isPlaying,
+                        transitionSpec = {
+                            (
+                                scaleIn(ExpressiveMotion.defaultSpatial(), initialScale = 0.72f) +
+                                    fadeIn(ExpressiveMotion.fastEffects())
+                                ) togetherWith (
+                                scaleOut(ExpressiveMotion.fastEffects(), targetScale = 0.72f) +
+                                    fadeOut(ExpressiveMotion.fastEffects())
+                                )
+                        },
+                        contentAlignment = Alignment.Center,
+                        label = "playPauseContent",
+                    ) { playing ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            Icon(
+                                painter = painterResource(
+                                    if (playing) R.drawable.pause else R.drawable.play
+                                ),
+                                contentDescription = null,
+                                tint = playPauseContentColor,
+                                modifier = Modifier.size(30.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = if (playing) stringResource(R.string.media3_controls_pause_description) else stringResource(R.string.play),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = playPauseContentColor
+                            )
+                        }
                     }
                 }
 
