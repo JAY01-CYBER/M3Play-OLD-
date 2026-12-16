@@ -6,42 +6,40 @@
 
 package com.jay.m3play.ui.component
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.foundation.background
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.jay.m3play.R
+import com.jay.m3play.ui.utils.ExpressiveMotion
 
 /**
  * Shared spacing for album, artist and playlist headers.
@@ -73,7 +71,9 @@ fun YtMusicActionRow(
 
 /**
  * Round tonal action used in YouTube Music style album, playlist and artist headers.
+ * Uses Material 3 Expressive press scale and color motion.
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun YtMusicCircleActionButton(
     onClick: () -> Unit,
@@ -84,13 +84,37 @@ fun YtMusicCircleActionButton(
     contentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     icon: @Composable () -> Unit,
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.88f else 1f,
+        animationSpec = ExpressiveMotion.fastSpatial(),
+        label = "actionPressScale",
+    )
+    val animatedContainerColor by animateColorAsState(
+        targetValue = containerColor,
+        animationSpec = ExpressiveMotion.fastEffects(),
+        label = "actionContainerColor",
+    )
+    val animatedContentColor by animateColorAsState(
+        targetValue = contentColor,
+        animationSpec = ExpressiveMotion.fastEffects(),
+        label = "actionContentColor",
+    )
+
     Surface(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.size(44.dp),
+        interactionSource = interactionSource,
+        modifier = modifier
+            .size(44.dp)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            },
         shape = CircleShape,
-        color = containerColor,
-        contentColor = contentColor,
+        color = animatedContainerColor,
+        contentColor = animatedContentColor,
     ) {
         Box(
             modifier = Modifier.fillMaxSize(),
@@ -103,7 +127,9 @@ fun YtMusicCircleActionButton(
 
 /**
  * Large filled play/pause control, centered in [YtMusicActionRow].
+ * The icon swaps with Material 3 Expressive fade and scale motion.
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun YtMusicPlayButton(
     playing: Boolean,
@@ -112,10 +138,24 @@ fun YtMusicPlayButton(
     contentDescription: String? = null,
     enabled: Boolean = true,
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.9f else 1f,
+        animationSpec = ExpressiveMotion.fastSpatial(),
+        label = "playPressScale",
+    )
+
     Surface(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.size(56.dp),
+        interactionSource = interactionSource,
+        modifier = modifier
+            .size(56.dp)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            },
         shape = CircleShape,
         color = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest,
         contentColor = if (enabled) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -124,120 +164,31 @@ fun YtMusicPlayButton(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(
-                painter = painterResource(if (playing) R.drawable.pause else R.drawable.play),
-                contentDescription = contentDescription,
-                modifier = Modifier.size(28.dp),
-            )
-        }
-    }
-}
-
-/**
- * Material 3 Expressive floating navigation bar.
- *
- * A pill-shaped surface that floats above the content. It holds equal-width
- * destinations, each with an animated indicator pill behind the icon and a
- * visible label, like the latest Material 3 Expressive navigation bar.
- */
-@Composable
-fun ExpressiveFloatingNavBar(
-    modifier: Modifier = Modifier,
-    content: @Composable RowScope.() -> Unit,
-) {
-    Surface(
-        modifier = modifier,
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        tonalElevation = 3.dp,
-        shadowElevation = 6.dp,
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(64.dp)
-                .padding(horizontal = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            content = content,
-        )
-    }
-}
-
-/**
- * One destination inside [ExpressiveFloatingNavBar].
- * The selected item gets a filled indicator pill and an emphasized label.
- */
-@Composable
-fun RowScope.ExpressiveFloatingNavItem(
-    selected: Boolean,
-    label: String,
-    onClick: () -> Unit,
-    icon: @Composable () -> Unit,
-) {
-    val indicatorColor by animateColorAsState(
-        targetValue = if (selected) {
-            MaterialTheme.colorScheme.secondaryContainer
-        } else {
-            Color.Transparent
-        },
-        label = "navIndicatorColor",
-    )
-    val iconColor by animateColorAsState(
-        targetValue = if (selected) {
-            MaterialTheme.colorScheme.onSecondaryContainer
-        } else {
-            MaterialTheme.colorScheme.onSurfaceVariant
-        },
-        label = "navIconColor",
-    )
-    val indicatorWidth by animateDpAsState(
-        targetValue = if (selected) 64.dp else 56.dp,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMediumLow,
-        ),
-        label = "navIndicatorWidth",
-    )
-
-    Box(
-        modifier = Modifier
-            .weight(1f)
-            .fillMaxHeight()
-            .clip(CircleShape)
-            .selectable(
-                selected = selected,
-                onClick = onClick,
-                role = Role.Tab,
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(width = indicatorWidth, height = 32.dp)
-                    .background(indicatorColor, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                CompositionLocalProvider(LocalContentColor provides iconColor) {
-                    icon()
-                }
-            }
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = label,
-                style = if (selected) {
-                    MaterialTheme.typography.labelMediumEmphasized
-                } else {
-                    MaterialTheme.typography.labelMedium
+            AnimatedContent(
+                targetState = playing,
+                transitionSpec = {
+                    (
+                        fadeIn(ExpressiveMotion.fastEffects()) +
+                            scaleIn(
+                                initialScale = 0.6f,
+                                animationSpec = ExpressiveMotion.fastSpatial(),
+                            )
+                        ) togetherWith (
+                        fadeOut(ExpressiveMotion.fastEffects()) +
+                            scaleOut(
+                                targetScale = 0.6f,
+                                animationSpec = ExpressiveMotion.fastSpatial(),
+                            )
+                        )
                 },
-                color = iconColor,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+                label = "playPauseIcon",
+            ) { isPlaying ->
+                Icon(
+                    painter = painterResource(if (isPlaying) R.drawable.pause else R.drawable.play),
+                    contentDescription = contentDescription,
+                    modifier = Modifier.size(28.dp),
+                )
+            }
         }
     }
 }

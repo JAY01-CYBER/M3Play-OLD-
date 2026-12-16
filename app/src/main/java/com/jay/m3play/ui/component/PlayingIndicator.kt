@@ -10,6 +10,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
+import com.jay.m3play.ui.utils.ExpressiveMotion
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -60,7 +61,7 @@ fun PlayingIndicator(
             animatables.forEach { animatable ->
                 launch {
                     while (true) {
-                        animatable.animateTo(Random.nextFloat() * 0.9f + 0.1f, tween(350))
+                        animatable.animateTo(Random.nextFloat() * 0.9f + 0.1f, ExpressiveMotion.defaultSpatial())
                         delay(100)
                     }
                 }
@@ -100,8 +101,8 @@ fun PlayingIndicatorBox(
 ) {
     AnimatedVisibility(
         visible = isActive,
-        enter = fadeIn(tween(500)),
-        exit = fadeOut(tween(500)),
+        enter = fadeIn(ExpressiveMotion.defaultEffects()),
+        exit = fadeOut(ExpressiveMotion.fastEffects()),
     ) {
         Box(
             contentAlignment = Alignment.Center,

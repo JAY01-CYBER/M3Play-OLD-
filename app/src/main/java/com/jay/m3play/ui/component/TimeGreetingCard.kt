@@ -11,7 +11,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInVertically
+import com.jay.m3play.ui.utils.ExpressiveMotion
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -112,10 +114,12 @@ fun TimeGreetingCard(
 
     AnimatedVisibility(
         visible = visible,
-        enter = fadeIn(animationSpec = tween(350)) + slideInVertically(
-            initialOffsetY = { it / 5 },
-            animationSpec = tween(420)
-        )
+        enter = fadeIn(animationSpec = ExpressiveMotion.defaultEffects()) +
+            slideInVertically(animationSpec = ExpressiveMotion.defaultSpatial()) { it / 5 } +
+            scaleIn(
+                initialScale = 0.94f,
+                animationSpec = ExpressiveMotion.defaultSpatial()
+            )
     ) {
         Card(
             modifier = modifier.fillMaxWidth(),

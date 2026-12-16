@@ -18,6 +18,7 @@ import androidx.compose.animation.shrinkOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import com.jay.m3play.ui.utils.ExpressiveMotion
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -103,7 +104,7 @@ fun <Int> ChoiceChipsRow(
     var expandIconDegree by remember { mutableFloatStateOf(0f) }
     val rotationAnimation by animateFloatAsState(
         targetValue = expandIconDegree,
-        animationSpec = tween(durationMillis = 400),
+        animationSpec = ExpressiveMotion.defaultEffects(),
         label = "",
     )
 
@@ -149,8 +150,8 @@ fun <Int> ChoiceChipsRow(
 
             AnimatedVisibility(
                 visible = expanded,
-                enter = expandIn() + fadeIn(),
-                exit = shrinkOut() + fadeOut(),
+                enter = expandIn(ExpressiveMotion.defaultSpatial()) + fadeIn(ExpressiveMotion.defaultEffects()),
+                exit = shrinkOut(ExpressiveMotion.fastSpatial()) + fadeOut(ExpressiveMotion.fastEffects()),
             ) {
                 DropdownMenu(
                     modifier = Modifier.padding(start = 12.dp),
@@ -176,7 +177,10 @@ fun <Int> ChoiceChipsRow(
 
         AnimatedContent(
             targetState = selectedOption,
-            transitionSpec = { slideInHorizontally() + fadeIn() togetherWith slideOutHorizontally() + fadeOut() },
+            transitionSpec = {
+                (slideInHorizontally(ExpressiveMotion.defaultSpatial()) + fadeIn(ExpressiveMotion.defaultEffects())) togetherWith
+                    (slideOutHorizontally(ExpressiveMotion.fastSpatial()) + fadeOut(ExpressiveMotion.fastEffects()))
+            },
             label = "",
         ) {
             Row(

@@ -16,6 +16,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import com.jay.m3play.ui.utils.ExpressiveMotion
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
@@ -112,14 +113,14 @@ fun VerticalFastScroller(
                 } else {
                     thumbColor
                 },
-                animationSpec = tween(300),
+                animationSpec = ExpressiveMotion.defaultEffects(),
                 label = "thumb_color"
             )
 
             // Animación de grosor del track
             val trackAlphaAnimated by animateFloatAsState(
                 targetValue = if (isThumbDragged) 0.5f else 0.3f,
-                animationSpec = tween(300),
+                animationSpec = ExpressiveMotion.fastEffects(),
                 label = "track_alpha"
             )
 
@@ -129,26 +130,20 @@ fun VerticalFastScroller(
                     hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
                     thumbScale.animateTo(
                         targetValue = 1.3f, // Más escala para mejor feedback
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioMediumBouncy,
-                            stiffness = Spring.StiffnessHigh
-                        )
+                        animationSpec = ExpressiveMotion.fastSpatial()
                     )
                     thumbElevation.animateTo(
                         targetValue = 12f, // Mayor elevación
-                        animationSpec = spring(stiffness = Spring.StiffnessHigh)
+                        animationSpec = ExpressiveMotion.fastSpatial()
                     )
                 } else {
                     thumbScale.animateTo(
                         targetValue = 1f,
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioMediumBouncy,
-                            stiffness = Spring.StiffnessMedium
-                        )
+                        animationSpec = ExpressiveMotion.defaultSpatial()
                     )
                     thumbElevation.animateTo(
                         targetValue = 3f, // Elevación base más pronunciada
-                        animationSpec = spring(stiffness = Spring.StiffnessMedium)
+                        animationSpec = ExpressiveMotion.defaultSpatial()
                     )
                 }
             }

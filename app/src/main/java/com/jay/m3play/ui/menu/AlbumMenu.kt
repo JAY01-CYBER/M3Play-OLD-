@@ -11,6 +11,7 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import com.jay.m3play.ui.utils.ExpressiveMotion
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -139,7 +140,7 @@ fun AlbumMenu(
 
     val rotationAnimation by animateFloatAsState(
         targetValue = refetchIconDegree,
-        animationSpec = tween(durationMillis = 800),
+        animationSpec = ExpressiveMotion.defaultSpatial(),
         label = "",
     )
 

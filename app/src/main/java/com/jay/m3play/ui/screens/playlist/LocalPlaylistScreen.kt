@@ -121,6 +121,7 @@ import com.jay.innertube.models.SongItem
 import com.jay.m3play.LocalDatabase
 import com.jay.m3play.LocalDownloadUtil
 import com.jay.m3play.LocalPlayerAwareWindowInsets
+import com.jay.m3play.ui.utils.ExpressiveMotion
 import com.jay.m3play.LocalPlayerConnection
 import com.jay.m3play.ui.component.YtMusicActionRow
 import com.jay.m3play.ui.component.YtMusicCircleActionButton
@@ -624,7 +625,7 @@ fun LocalPlaylistScreen(
 
                                 AnimatedVisibility(
                                     visible = isVisible,
-                                    exit = shrinkVertically(animationSpec = tween(300)) + fadeOut(animationSpec = tween(300))
+                                    exit = shrinkVertically(animationSpec = ExpressiveMotion.fastSpatial()) + fadeOut(animationSpec = ExpressiveMotion.fastEffects())
                                 ) {
                                     Column(
                                         modifier = Modifier.padding(horizontal = 8.dp)
@@ -777,7 +778,7 @@ fun LocalPlaylistScreen(
 
                                 AnimatedVisibility(
                                     visible = isVisible,
-                                    exit = shrinkVertically(animationSpec = tween(300)) + fadeOut(animationSpec = tween(300))
+                                    exit = shrinkVertically(animationSpec = ExpressiveMotion.fastSpatial()) + fadeOut(animationSpec = ExpressiveMotion.fastEffects())
                                 ) {
                                     Column(
                                         modifier = Modifier.padding(horizontal = 8.dp)
@@ -1124,7 +1125,7 @@ fun LocalPlaylistHeader(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.Start
     ) {
-        Spacer(Modifier.height(56.dp))
+        Spacer(Modifier.height(8.dp))
 
         Column(
             modifier = Modifier

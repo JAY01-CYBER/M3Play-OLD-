@@ -215,9 +215,11 @@ fun AlbumScreen(
                     var isDescriptionTruncated by remember { mutableStateOf(false) }
 
                     Column(
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .animateItem()
                     ) {
-                        Spacer(Modifier.height(56.dp))
+                        Spacer(Modifier.height(8.dp))
 
                         // Artist and release type above the cover, like YouTube Music
                         Column(
@@ -583,6 +585,7 @@ fun AlbumScreen(
                             isSelected = songWrapper.isSelected && selection,
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .animateItem()
                                 .combinedClickable(
                                     onClick = {
                                         if (!selection) {

@@ -26,6 +26,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import com.jay.m3play.ui.utils.ExpressiveMotion
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -638,8 +639,10 @@ fun Queue(
 
                 AnimatedVisibility(
                     visible = !selection,
-                    enter = fadeIn() + slideInVertically { it },
-                    exit = fadeOut() + slideOutVertically { it },
+                    enter = fadeIn(ExpressiveMotion.defaultEffects()) +
+                        slideInVertically(ExpressiveMotion.defaultSpatial()) { it },
+                    exit = fadeOut(ExpressiveMotion.fastEffects()) +
+                        slideOutVertically(ExpressiveMotion.fastSpatial()) { it },
                 ) {
                     Row {
                         IconButton(
@@ -676,8 +679,10 @@ fun Queue(
 
             AnimatedVisibility(
                 visible = selection,
-                enter = fadeIn() + expandVertically(),
-                exit = fadeOut() + shrinkVertically(),
+                enter = fadeIn(ExpressiveMotion.defaultEffects()) +
+                    expandVertically(ExpressiveMotion.defaultSpatial()),
+                exit = fadeOut(ExpressiveMotion.fastEffects()) +
+                    shrinkVertically(ExpressiveMotion.fastSpatial()),
             ) {
                 Row(
                     modifier =

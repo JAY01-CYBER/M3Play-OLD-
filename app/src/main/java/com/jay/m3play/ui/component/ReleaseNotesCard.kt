@@ -8,6 +8,7 @@ package com.jay.m3play.ui.component
 
 import androidx.compose.ui.res.painterResource
 import androidx.compose.animation.animateColorAsState
+import com.jay.m3play.ui.utils.ExpressiveMotion
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -85,7 +86,7 @@ fun ReleaseNotesCard() {
             MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.1f)
         else
             MaterialTheme.colorScheme.surfaceContainerLow,
-        animationSpec = tween(durationMillis = 300),
+        animationSpec = ExpressiveMotion.defaultEffects(),
         label = "containerColorAnimation"
     )
 

@@ -14,6 +14,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import android.annotation.SuppressLint
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandIn
 import androidx.compose.animation.fadeIn
@@ -88,6 +89,7 @@ import com.jay.innertube.models.ArtistItem
 import com.jay.innertube.models.PlaylistItem
 import com.jay.innertube.models.SongItem
 import com.jay.innertube.models.YTItem
+import com.jay.m3play.ui.utils.ExpressiveMotion
 import com.jay.m3play.ui.utils.resize
 import com.jay.m3play.LocalDatabase
 import com.jay.m3play.LocalDownloadUtil
@@ -124,13 +126,17 @@ inline fun ListItem(
     trailingContent: @Composable RowScope.() -> Unit = {},
     isActive: Boolean = false,
 ) {
+    val containerColor by animateColorAsState(
+        targetValue = if (isActive) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+        animationSpec = ExpressiveMotion.fastEffects(),
+        label = "listItemContainerColor",
+    )
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .padding(horizontal = 8.dp, vertical = 2.dp)
             .clip(MaterialTheme.shapes.small)
-            .background(if (isActive) MaterialTheme.colorScheme.secondaryContainer
-                else Color.Transparent)
+            .background(containerColor)
             .heightIn(min = ListItemHeight),
     ) {
         Box(
@@ -539,8 +545,8 @@ fun SongGridItem(
 
         AnimatedVisibility(
             visible = isActive,
-            enter = fadeIn(tween(500)),
-            exit = fadeOut(tween(500)),
+            enter = fadeIn(ExpressiveMotion.defaultEffects()),
+            exit = fadeOut(ExpressiveMotion.fastEffects()),
             modifier =
                 Modifier
                     .align(Alignment.Center),
@@ -614,8 +620,8 @@ fun SongSmallGridItem(
 
         AnimatedVisibility(
             visible = isActive,
-            enter = fadeIn(tween(500)),
-            exit = fadeOut(tween(500)),
+            enter = fadeIn(ExpressiveMotion.defaultEffects()),
+            exit = fadeOut(ExpressiveMotion.fastEffects()),
         ) {
             Box(
                 contentAlignment = Alignment.Center,
@@ -984,8 +990,8 @@ fun AlbumGridItem(
 
         AnimatedVisibility(
             visible = isActive,
-            enter = fadeIn(tween(500)),
-            exit = fadeOut(tween(500)),
+            enter = fadeIn(ExpressiveMotion.defaultEffects()),
+            exit = fadeOut(ExpressiveMotion.fastEffects()),
         ) {
             Box(
                 contentAlignment = Alignment.Center,
@@ -1072,8 +1078,8 @@ fun AlbumSmallGridItem(
 
             AnimatedVisibility(
                 visible = isActive,
-                enter = fadeIn(tween(500)),
-                exit = fadeOut(tween(500)),
+                enter = fadeIn(ExpressiveMotion.defaultEffects()),
+                exit = fadeOut(ExpressiveMotion.fastEffects()),
             ) {
                 Box(
                     contentAlignment = Alignment.Center,
@@ -1723,8 +1729,8 @@ fun YouTubeGridItem(
 
             androidx.compose.animation.AnimatedVisibility(
                 visible = isActive,
-                enter = fadeIn(tween(500)),
-                exit = fadeOut(tween(500)),
+                enter = fadeIn(ExpressiveMotion.defaultEffects()),
+                exit = fadeOut(ExpressiveMotion.fastEffects()),
             ) {
                 Box(
                     contentAlignment = Alignment.Center,
@@ -1841,8 +1847,8 @@ fun YouTubeSmallGridItem(
         if (item is SongItem) {
             AnimatedVisibility(
                 visible = isActive,
-                enter = fadeIn(tween(500)),
-                exit = fadeOut(tween(500)),
+                enter = fadeIn(ExpressiveMotion.defaultEffects()),
+                exit = fadeOut(ExpressiveMotion.fastEffects()),
             ) {
                 Box(
                     contentAlignment = Alignment.Center,
@@ -1933,8 +1939,8 @@ fun LocalSongsGrid(
 
             AnimatedVisibility(
                 visible = isActive,
-                enter = fadeIn(tween(500)),
-                exit = fadeOut(tween(500)),
+                enter = fadeIn(ExpressiveMotion.defaultEffects()),
+                exit = fadeOut(ExpressiveMotion.fastEffects()),
             ) {
                 Box(
                     contentAlignment = Alignment.Center,
@@ -2023,8 +2029,8 @@ fun LocalArtistsGrid(
 
             AnimatedVisibility(
                 visible = isActive,
-                enter = fadeIn(tween(500)),
-                exit = fadeOut(tween(500)),
+                enter = fadeIn(ExpressiveMotion.defaultEffects()),
+                exit = fadeOut(ExpressiveMotion.fastEffects()),
             ) {
                 Box(
                     contentAlignment = Alignment.Center,
@@ -2082,8 +2088,8 @@ fun LocalAlbumsGrid(
 
         AnimatedVisibility(
             visible = isActive,
-            enter = fadeIn(tween(500)),
-            exit = fadeOut(tween(500)),
+            enter = fadeIn(ExpressiveMotion.defaultEffects()),
+            exit = fadeOut(ExpressiveMotion.fastEffects()),
         ) {
             Box(
                 contentAlignment = Alignment.Center,

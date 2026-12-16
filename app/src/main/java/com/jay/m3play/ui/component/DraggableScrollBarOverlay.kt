@@ -9,6 +9,7 @@ package com.jay.m3play.ui.component
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
+import com.jay.m3play.ui.utils.ExpressiveMotion
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -208,10 +209,7 @@ fun DraggableScrollbar(
                     if (totalContentItems < 30) {
                         animatedThumbY.animateTo(
                             targetValue = targetThumbY,
-                            animationSpec = spring(
-                                stiffness = 100f,
-                                dampingRatio = 1.2f
-                            )
+                            animationSpec = ExpressiveMotion.defaultSpatial()
                         )
                     } else {
                         animatedThumbY.snapTo(targetThumbY)
@@ -220,10 +218,7 @@ fun DraggableScrollbar(
                 else -> {
                     animatedThumbY.animateTo(
                         targetValue = targetThumbY,
-                        animationSpec = spring(
-                            stiffness = if (totalContentItems < 30) 80f else 150f,
-                            dampingRatio = if (totalContentItems < 30) 1.5f else 0.9f
-                        )
+                        animationSpec = ExpressiveMotion.defaultSpatial()
                     )
                 }
             }

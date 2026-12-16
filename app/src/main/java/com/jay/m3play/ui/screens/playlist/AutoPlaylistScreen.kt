@@ -334,7 +334,7 @@ fun AutoPlaylistScreen(
                         if (!isSearching) {
                             item(key = "playlist_header") {
                                 Column(modifier = Modifier.fillMaxWidth()) {
-                                    Spacer(Modifier.height(56.dp))
+                                    Spacer(Modifier.height(8.dp))
 
                                     Column(
                                         modifier = Modifier

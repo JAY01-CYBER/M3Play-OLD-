@@ -17,6 +17,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import com.jay.m3play.ui.utils.ExpressiveMotion
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
@@ -879,8 +880,10 @@ private fun CustomizationCard(
 
             AnimatedVisibility(
                 visible = isExpanded,
-                enter = slideInVertically() + fadeIn(),
-                exit = slideOutVertically() + fadeOut()
+                enter = slideInVertically(ExpressiveMotion.defaultSpatial()) { it / 4 } +
+                    fadeIn(ExpressiveMotion.defaultEffects()),
+                exit = slideOutVertically(ExpressiveMotion.fastSpatial()) { it / 4 } +
+                    fadeOut(ExpressiveMotion.fastEffects())
             ) {
                 Column(modifier = Modifier.padding(top = 16.dp), content = content)
             }
@@ -946,7 +949,7 @@ fun BottomSheetColorCustomizationItem(
 ) {
     val scale by animateFloatAsState(
         targetValue = if (isSelected) 1.1f else 1f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+        animationSpec = ExpressiveMotion.defaultSpatial(),
         label = "scale"
     )
 

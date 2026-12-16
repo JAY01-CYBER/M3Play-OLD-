@@ -7,10 +7,9 @@
 package com.jay.m3play.constants
 
 
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.jay.m3play.ui.utils.ExpressiveMotion
 
 const val CONTENT_TYPE_HEADER = 0
 const val CONTENT_TYPE_LIST = 1
@@ -38,4 +37,5 @@ val ThumbnailCornerRadiusV2 = 6.dp
 val ThumbnailCornerRadiusVariant = 25.dp
 val PlayerHorizontalPadding = 32.dp
 
-val NavigationBarAnimationSpec = spring<Dp>(stiffness = Spring.StiffnessMediumLow)
+val NavigationBarAnimationSpec: androidx.compose.animation.core.FiniteAnimationSpec<Dp> =
+    ExpressiveMotion.defaultSpatial()

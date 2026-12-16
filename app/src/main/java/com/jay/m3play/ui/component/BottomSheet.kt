@@ -10,7 +10,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.AnimationVector1D
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.DraggableState
@@ -47,7 +46,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
-import com.jay.m3play.constants.NavigationBarAnimationSpec
+import com.jay.m3play.ui.utils.ExpressiveMotion
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlin.math.pow
@@ -190,25 +189,25 @@ class BottomSheetState(
     }
 
     private fun collapse() {
-        collapse(spring(dampingRatio = 0.95f, stiffness = 320f))
+        collapse(ExpressiveMotion.defaultSpatial())
     }
 
     private fun expand() {
-        expand(spring(dampingRatio = 0.95f, stiffness = 320f))
+        expand(ExpressiveMotion.defaultSpatial())
     }
 
     fun collapseSoft() {
-        collapse(spring(dampingRatio = 1f, stiffness = 380f))
+        collapse(ExpressiveMotion.fastSpatial())
     }
 
     fun expandSoft() {
-        expand(spring(dampingRatio = 0.95f, stiffness = 320f))
+        expand(ExpressiveMotion.defaultSpatial())
     }
 
     fun dismiss() {
         onAnchorChanged(dismissedAnchor)
         coroutineScope.launch {
-            animatable.animateTo(animatable.lowerBound!!)
+            animatable.animateTo(animatable.lowerBound!!, ExpressiveMotion.fastSpatial())
         }
     }
 
@@ -334,7 +333,7 @@ fun rememberBottomSheetState(
 
         animatable.updateBounds(dismissedBound.coerceAtMost(expandedBound), expandedBound)
         coroutineScope.launch {
-            animatable.animateTo(initialValue, NavigationBarAnimationSpec)
+            animatable.animateTo(initialValue, ExpressiveMotion.defaultSpatial())
         }
 
         BottomSheetState(

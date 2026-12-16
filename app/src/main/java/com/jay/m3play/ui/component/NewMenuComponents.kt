@@ -7,6 +7,7 @@ package com.jay.m3play.ui.component
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
+import com.jay.m3play.ui.utils.ExpressiveMotion
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -50,13 +51,13 @@ fun NewActionButton(
 ) {
     val animatedBackground by animateColorAsState(
         targetValue = if (enabled) backgroundColor else backgroundColor.copy(alpha = 0.5f),
-        animationSpec = tween(200),
+        animationSpec = ExpressiveMotion.fastEffects(),
         label = "background"
     )
 
     val animatedContent by animateColorAsState(
         targetValue = if (enabled) contentColor else contentColor.copy(alpha = 0.5f),
-        animationSpec = tween(200),
+        animationSpec = ExpressiveMotion.fastEffects(),
         label = "content"
     )
 
@@ -230,13 +231,13 @@ fun NewIconButton(
 ) {
     val animatedBackground by animateColorAsState(
         targetValue = if (enabled) backgroundColor else backgroundColor.copy(alpha = 0.5f),
-        animationSpec = tween(200),
+        animationSpec = ExpressiveMotion.fastEffects(),
         label = "background"
     )
 
     val animatedContent by animateColorAsState(
         targetValue = if (enabled) contentColor else contentColor.copy(alpha = 0.5f),
-        animationSpec = tween(200),
+        animationSpec = ExpressiveMotion.fastEffects(),
         label = "content"
     )
 

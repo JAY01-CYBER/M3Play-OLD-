@@ -65,6 +65,7 @@ import com.jay.m3play.models.MediaMetadata
 import com.jay.m3play.ui.menu.LyricsMenu
 import com.jay.m3play.ui.theme.PlayerColorExtractor
 import com.jay.m3play.ui.utils.AppMotion
+import com.jay.m3play.ui.utils.ExpressiveMotion
 import com.jay.m3play.utils.makeTimeString
 import com.jay.m3play.utils.rememberEnumPreference
 import com.jay.m3play.utils.rememberPreference
@@ -318,7 +319,7 @@ fun Lyrics(
                             showTranslation = true,
                             showPhonetic = true,
                             itemSpacing = 16.dp,
-                            scrollAnimationSpec = tween(650, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+                            scrollAnimationSpec = ExpressiveMotion.defaultSpatial(),
                             autoScrollResumeDelayMillis = 2500L,
                         )
                         if (list.isManualScrolling) FilledTonalButton(
