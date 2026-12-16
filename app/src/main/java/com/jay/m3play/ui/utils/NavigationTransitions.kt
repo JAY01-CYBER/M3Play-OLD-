@@ -11,9 +11,9 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.navigation.NavBackStackEntry
 import com.jay.m3play.ui.screens.Screens
@@ -46,26 +46,12 @@ fun AnimatedContentTransitionScope<NavBackStackEntry>.screenEnterTransition(
     }
 
     if (isBack) {
-        return slideIntoContainer(
-            AnimatedContentTransitionScope.SlideDirection.End,
-            ExpressiveMotion.defaultSpatial(),
-        ) { it / 7 } +
-            fadeIn(ExpressiveMotion.defaultEffects(), initialAlpha = 0.82f) +
-            scaleIn(
-                initialScale = 0.92f,
-                animationSpec = ExpressiveMotion.defaultSpatial(),
-            )
+        return slideInHorizontally(ExpressiveMotion.defaultSpatial()) { -it / 10 } +
+            fadeIn(ExpressiveMotion.defaultEffects(), initialAlpha = 0.75f)
     }
 
-    return slideIntoContainer(
-        AnimatedContentTransitionScope.SlideDirection.Start,
-        ExpressiveMotion.defaultSpatial(),
-    ) { it / 2 } +
-        fadeIn(ExpressiveMotion.defaultEffects(), initialAlpha = 0.6f) +
-        scaleIn(
-            initialScale = 0.94f,
-            animationSpec = ExpressiveMotion.defaultSpatial(),
-        )
+    return slideInHorizontally(ExpressiveMotion.defaultSpatial()) { it / 5 } +
+        fadeIn(ExpressiveMotion.defaultEffects(), initialAlpha = 0.7f)
 }
 
 fun AnimatedContentTransitionScope<NavBackStackEntry>.screenExitTransition(
@@ -76,24 +62,10 @@ fun AnimatedContentTransitionScope<NavBackStackEntry>.screenExitTransition(
     }
 
     if (isBack) {
-        return slideOutOfContainer(
-            AnimatedContentTransitionScope.SlideDirection.End,
-            ExpressiveMotion.defaultSpatial(),
-        ) { it / 7 } +
-            fadeOut(ExpressiveMotion.defaultEffects(), targetAlpha = 0.9f) +
-            scaleOut(
-                targetScale = 0.96f,
-                animationSpec = ExpressiveMotion.defaultSpatial(),
-            )
+        return slideOutHorizontally(ExpressiveMotion.fastSpatial()) { it / 5 } +
+            fadeOut(ExpressiveMotion.fastEffects(), targetAlpha = 0.85f)
     }
 
-    return slideOutOfContainer(
-        AnimatedContentTransitionScope.SlideDirection.Start,
-        ExpressiveMotion.defaultSpatial(),
-    ) { it / 4 } +
-        fadeOut(ExpressiveMotion.fastEffects(), targetAlpha = 0.65f) +
-        scaleOut(
-            targetScale = 0.97f,
-            animationSpec = ExpressiveMotion.fastSpatial(),
-        )
+    return slideOutHorizontally(ExpressiveMotion.fastSpatial()) { -it / 10 } +
+        fadeOut(ExpressiveMotion.fastEffects(), targetAlpha = 0.85f)
 }
