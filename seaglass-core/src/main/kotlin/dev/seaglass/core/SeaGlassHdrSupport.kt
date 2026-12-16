@@ -1,3 +1,9 @@
+/*
+ * This file is part of M3 Play.
+ * License information: see LICENSE in the repository root.
+ * Copyright and authorship: see Git history and any notices below.
+ */
+
 package dev.seaglass.core
 
 import android.app.Activity

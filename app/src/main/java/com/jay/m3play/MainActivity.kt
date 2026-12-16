@@ -743,10 +743,16 @@ class MainActivity : ComponentActivity() {
                         // Material 3 Expressive small app bar, rendered as a sibling over app content.
                         val isSearchRoute = navBackStackEntry?.destination?.route?.startsWith("search/") == true
                         val isPlayerExpanded = !playerBottomSheetState.isDismissed && playerBottomSheetState.progress > 0.05f
-                        if ((shouldShowTopBar || active || isSearchRoute) && !isPlayerExpanded) {
+                        AnimatedVisibility(
+                            visible = (shouldShowTopBar || active || isSearchRoute) && !isPlayerExpanded,
+                            modifier = Modifier.align(Alignment.TopCenter),
+                            enter = fadeIn(ExpressiveMotion.fastEffects()) +
+                                androidx.compose.animation.slideInVertically(ExpressiveMotion.defaultSpatial()) { -it / 5 },
+                            exit = fadeOut(ExpressiveMotion.fastEffects()) +
+                                androidx.compose.animation.slideOutVertically(ExpressiveMotion.fastSpatial()) { -it / 6 },
+                        ) {
                             Box(
                                 modifier = Modifier
-                                    .align(Alignment.TopCenter)
                                     .fillMaxSize()
                                     .zIndex(3f)
                             ) {

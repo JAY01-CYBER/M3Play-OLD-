@@ -6,24 +6,48 @@
 
 package com.jay.m3play.ui.utils
 
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.Easing
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MotionScheme
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 
 /**
- * Shared Material 3 Expressive motion specs.
+ * Shared motion specs for the whole app.
  *
- * Spatial specs use springs for size, position and shape changes.
- * Effects specs use fast, non-spatial easing for color and alpha changes.
+ * Spatial specs use softly damped springs so movement settles smoothly without
+ * springy overshoot. Effects specs use short, eased tweens for colour and alpha.
  */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 object ExpressiveMotion {
-    private val scheme = MotionScheme.expressive()
+    /** Enters decelerate gently into rest. */
+    val EmphasizedDecelerate: Easing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
 
-    fun <T> defaultSpatial(): FiniteAnimationSpec<T> = scheme.defaultSpatialSpec()
-    fun <T> fastSpatial(): FiniteAnimationSpec<T> = scheme.fastSpatialSpec()
-    fun <T> slowSpatial(): FiniteAnimationSpec<T> = scheme.slowSpatialSpec()
-    fun <T> defaultEffects(): FiniteAnimationSpec<T> = scheme.defaultEffectsSpec()
-    fun <T> fastEffects(): FiniteAnimationSpec<T> = scheme.fastEffectsSpec()
-    fun <T> slowEffects(): FiniteAnimationSpec<T> = scheme.slowEffectsSpec()
+    /** Exits ease in softly before leaving. */
+    val EmphasizedAccelerate: Easing = CubicBezierEasing(0.3f, 0.0f, 0.8f, 0.15f)
+
+    /** Long, fluid glide used for shared-axis and sheet movement. */
+    val FluidEasing: Easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
+
+    fun <T> defaultSpatial(): FiniteAnimationSpec<T> =
+        spring(dampingRatio = 0.9f, stiffness = 420f)
+
+    fun <T> fastSpatial(): FiniteAnimationSpec<T> =
+        spring(dampingRatio = 0.92f, stiffness = 720f)
+
+    fun <T> slowSpatial(): FiniteAnimationSpec<T> =
+        spring(dampingRatio = 0.9f, stiffness = 260f)
+
+    /** Snappy but controlled response for press feedback. */
+    fun <T> pressSpatial(): FiniteAnimationSpec<T> =
+        spring(dampingRatio = 0.78f, stiffness = 900f)
+
+    fun <T> defaultEffects(): FiniteAnimationSpec<T> =
+        tween(durationMillis = 220, easing = FastOutSlowInEasing)
+
+    fun <T> fastEffects(): FiniteAnimationSpec<T> =
+        tween(durationMillis = 140, easing = FastOutSlowInEasing)
+
+    fun <T> slowEffects(): FiniteAnimationSpec<T> =
+        tween(durationMillis = 320, easing = FastOutSlowInEasing)
 }
