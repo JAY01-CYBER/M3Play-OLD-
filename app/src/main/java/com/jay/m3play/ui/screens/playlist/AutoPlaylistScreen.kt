@@ -700,7 +700,8 @@ fun AutoPlaylistScreen(
                         if (!isSearching && !selection) {
                             navController.backToMain()
                         }
-                    }
+                    },
+                    animatePress = false,
                 ) {
                     Icon(
                         painter = painterResource(

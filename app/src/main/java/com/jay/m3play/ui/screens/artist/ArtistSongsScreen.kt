@@ -318,6 +318,7 @@ fun ArtistSongsScreen(
                             navController.backToMain()
                         }
                     },
+                    animatePress = false,
                 ) {
                     Icon(
                         painterResource(

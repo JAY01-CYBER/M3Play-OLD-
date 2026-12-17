@@ -732,6 +732,8 @@ class MainActivity : ComponentActivity() {
                                 exitTransition = { screenExitTransition() },
                                 popEnterTransition = { screenEnterTransition(isBack = true) },
                                 popExitTransition = { screenExitTransition(isBack = true) },
+                                predictivePopEnterTransition = { screenEnterTransition(isBack = true) },
+                                predictivePopExitTransition = { screenExitTransition(isBack = true) },
                                 modifier = Modifier
                                     .nestedScroll(if (navigationItems.fastAny { it.route == navBackStackEntry?.destination?.route } || navBackStackEntry?.destination?.route?.startsWith("search/") == true) searchBarScrollBehavior.nestedScrollConnection else topAppBarScrollBehavior.nestedScrollConnection)
                             ) {

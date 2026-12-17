@@ -954,7 +954,8 @@ fun LocalPlaylistScreen(
                         if (!isSearching && !selection) {
                             navController.backToMain()
                         }
-                    }
+                    },
+                    animatePress = false,
                 ) {
                     Icon(
                         painter = painterResource(

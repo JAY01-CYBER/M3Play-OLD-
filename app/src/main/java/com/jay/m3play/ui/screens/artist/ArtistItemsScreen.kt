@@ -296,6 +296,7 @@ fun ArtistItemsScreen(
             IconButton(
                 onClick = navController::navigateUp,
                 onLongClick = navController::backToMain,
+                animatePress = false,
             ) {
                 Icon(
                     painterResource(R.drawable.arrow_back),
