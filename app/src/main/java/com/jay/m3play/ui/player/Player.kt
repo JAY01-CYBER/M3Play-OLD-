@@ -689,7 +689,7 @@ fun BottomSheetPlayer(
                         AnimatedContent(
                             targetState = mediaMetadata?.thumbnailUrl,
                             transitionSpec = {
-                                fadeIn(ExpressiveMotion.slowEffects()).togetherWith(fadeOut(ExpressiveMotion.fastEffects()))
+                                fadeIn(tween(800)).togetherWith(fadeOut(tween(800)))
                             },
                             label = "blurBackground"
                         ) { thumbnailUrl ->
@@ -720,7 +720,7 @@ fun BottomSheetPlayer(
                         AnimatedContent(
                             targetState = gradientColors,
                             transitionSpec = {
-                                fadeIn(ExpressiveMotion.slowEffects()).togetherWith(fadeOut(ExpressiveMotion.fastEffects()))
+                                fadeIn(tween(800)).togetherWith(fadeOut(tween(800)))
                             },
                             label = "gradientBackground"
                         ) { colors ->
@@ -1142,14 +1142,15 @@ fun BottomSheetPlayer(
                 val isBackPressed by backInteractionSource.collectIsPressedAsState()
                 val isNextPressed by nextInteractionSource.collectIsPressedAsState()
 
-                // Pesos animados con spring animation
+                // Glossy-Dsp spring weights for the player controls.
+                val controlWeightSpec = spring<Float>(dampingRatio = 0.6f, stiffness = 500f)
                 val playPauseWeight by animateFloatAsState(
                     targetValue = when {
                         isPlayPausePressed -> 1.9f
                         isBackPressed || isNextPressed -> 1.1f
                         else -> 1.3f
                     },
-                    animationSpec = ExpressiveMotion.defaultSpatial(),
+                    animationSpec = controlWeightSpec,
                     label = "playPauseWeight"
                 )
                 val backButtonWeight by animateFloatAsState(
@@ -1158,7 +1159,7 @@ fun BottomSheetPlayer(
                         isPlayPausePressed -> 0.35f
                         else -> 0.45f
                     },
-                    animationSpec = ExpressiveMotion.defaultSpatial(),
+                    animationSpec = controlWeightSpec,
                     label = "backButtonWeight"
                 )
                 val nextButtonWeight by animateFloatAsState(
@@ -1167,7 +1168,7 @@ fun BottomSheetPlayer(
                         isPlayPausePressed -> 0.35f
                         else -> 0.45f
                     },
-                    animationSpec = ExpressiveMotion.defaultSpatial(),
+                    animationSpec = controlWeightSpec,
                     label = "nextButtonWeight"
                 )
 

@@ -6,13 +6,14 @@
 
 package com.jay.m3play.ui.component
 
-import androidx.activity.compose.BackHandler
+import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.VectorConverter
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.DraggableState
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -23,7 +24,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
@@ -35,7 +35,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -45,17 +44,20 @@ import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.input.pointer.util.addPointerInputChange
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
-import com.jay.m3play.ui.utils.ExpressiveMotion
+import com.jay.m3play.constants.BottomSheetAnimationSpec
+import com.jay.m3play.constants.BottomSheetSoftAnimationSpec
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlin.math.pow
 
 /**
  * Bottom Sheet
- * Modified from [ViMusic](https://github.com/vfsfitvnm/ViMusic)
+ * Modified from [ViMusic](https://github.com/vfsfitvnm/ViMusic).
+ * Motion matches Glossy-Dsp: hardware accelerated layer translation, spring
+ * settle and predictive back gesture.
  */
 @Composable
 fun BottomSheet(
@@ -66,11 +68,6 @@ fun BottomSheet(
     collapsedContent: @Composable BoxScope.() -> Unit,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val sheetCornerRadius by animateDpAsState(
-        targetValue = if (state.isExpanded) 0.dp else 24.dp,
-        animationSpec = ExpressiveMotion.slowSpatial(),
-        label = "sheetCornerRadius",
-    )
     Box(
         modifier = modifier
             .graphicsLayer {
@@ -83,11 +80,12 @@ fun BottomSheet(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .offset {
+            // Layer translation keeps sheet motion on the render thread for high refresh screens.
+            .graphicsLayer {
                 val y = (state.expandedBound - state.value)
-                    .roundToPx()
-                    .coerceAtLeast(0)
-                IntOffset(x = 0, y = y)
+                    .toPx()
+                    .coerceAtLeast(0f)
+                translationY = y
             }
             .pointerInput(state) {
                 val velocityTracker = VelocityTracker()
@@ -108,15 +106,27 @@ fun BottomSheet(
                     }
                 )
             }
-            .clip(
-                RoundedCornerShape(
-                    topStart = sheetCornerRadius,
-                    topEnd = sheetCornerRadius
-                )
-            )
+            .graphicsLayer {
+                val cornerRadius = if (!state.isExpanded) 16.dp.toPx() else 0f
+                shape = RoundedCornerShape(topStart = cornerRadius, topEnd = cornerRadius)
+                clip = true
+            }
     ) {
         if (!state.isCollapsed && !state.isDismissed) {
-            BackHandler(onBack = state::collapseSoft)
+            PredictiveBackHandler { progress ->
+                val initialValue = state.value
+                try {
+                    val range = initialValue - state.collapsedBound
+                    progress.collect { event ->
+                        state.snapToAndWait(
+                            initialValue - range * event.progress.coerceIn(0f, 1f)
+                        )
+                    }
+                    state.collapseSoft()
+                } catch (_: CancellationException) {
+                    state.expandSoft()
+                }
+            }
         }
 
         if (!state.isCollapsed) {
@@ -124,7 +134,7 @@ fun BottomSheet(
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer {
-                        alpha = ((state.progress - 0.25f) * 4).coerceIn(0f, 1f)
+                        alpha = ((state.progress - 0.15f) * 4).coerceIn(0f, 1f)
                     },
                 content = content
             )
@@ -148,9 +158,6 @@ fun BottomSheet(
         }
     }
 }
-
-private val SheetMotionSpec: AnimationSpec<Dp> = spring(dampingRatio = 0.88f, stiffness = 320f)
-private val SheetFastSpec: AnimationSpec<Dp> = spring(dampingRatio = 0.92f, stiffness = 560f)
 
 @Stable
 class BottomSheetState(
@@ -199,32 +206,41 @@ class BottomSheetState(
     }
 
     private fun collapse() {
-        collapse(SheetMotionSpec)
+        collapse(SpringSpec())
     }
 
     private fun expand() {
-        expand(SheetMotionSpec)
+        expand(SpringSpec())
     }
 
     fun collapseSoft() {
-        collapse(SheetFastSpec)
+        collapse(BottomSheetSoftAnimationSpec)
     }
 
     fun expandSoft() {
-        expand(SheetMotionSpec)
+        expand(BottomSheetSoftAnimationSpec)
     }
 
     fun dismiss() {
         onAnchorChanged(dismissedAnchor)
         coroutineScope.launch {
-            animatable.animateTo(animatable.lowerBound!!, SheetFastSpec)
+            animatable.animateTo(animatable.lowerBound!!)
         }
+    }
+
+    suspend fun dismissAndWait() {
+        onAnchorChanged(dismissedAnchor)
+        animatable.animateTo(animatable.lowerBound!!)
     }
 
     fun snapTo(value: Dp) {
         coroutineScope.launch {
             animatable.snapTo(value)
         }
+    }
+
+    suspend fun snapToAndWait(value: Dp) {
+        animatable.snapTo(value)
     }
 
     fun performFling(velocity: Float, onDismiss: (() -> Unit)?) {
@@ -343,7 +359,7 @@ fun rememberBottomSheetState(
 
         animatable.updateBounds(dismissedBound.coerceAtMost(expandedBound), expandedBound)
         coroutineScope.launch {
-            animatable.animateTo(initialValue, SheetMotionSpec)
+            animatable.animateTo(initialValue, BottomSheetAnimationSpec)
         }
 
         BottomSheetState(

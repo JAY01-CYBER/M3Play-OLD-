@@ -26,6 +26,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -188,11 +190,23 @@ fun MiniPlayer(
     LaunchedEffect(isPlaying) {
         if (thumbnailScaleInitialized) {
             thumbnailScale.snapTo(0.9f)
-            thumbnailScale.animateTo(1f, ExpressiveMotion.defaultSpatial())
+            thumbnailScale.animateTo(1f, animationSpec)
         } else {
             thumbnailScaleInitialized = true
         }
     }
+
+    // Glossy-Dsp press response for the mini player play control.
+    val playInteractionSource = remember { MutableInteractionSource() }
+    val isPlayPressed by playInteractionSource.collectIsPressedAsState()
+    val playScale by animateFloatAsState(
+        targetValue = if (isPlayPressed) 0.85f else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessLow
+        ),
+        label = "miniPlayerPlayScale",
+    )
 
     /**
      * Calculates the auto-swipe threshold based on swipe sensitivity.
@@ -222,7 +236,9 @@ fun MiniPlayer(
                     }
                 )
                 .height(64.dp)
-                .offset { IntOffset(offsetXAnimatable.value.roundToInt(), 0) },
+                .graphicsLayer {
+                    translationX = offsetXAnimatable.value
+                },
             tonalElevation = 3.dp,
             shadowElevation = 6.dp,
             shape = RoundedCornerShape(32.dp),
@@ -316,8 +332,8 @@ fun MiniPlayer(
                             modifier = Modifier
                                 .size(40.dp)
                                 .graphicsLayer {
-                                    scaleX = thumbnailScale.value
-                                    scaleY = thumbnailScale.value
+                                    scaleX = thumbnailScale.value * playScale
+                                    scaleY = thumbnailScale.value * playScale
                                 }
                                 .clip(currentThumbnailShape)
                                 .border(
@@ -325,7 +341,10 @@ fun MiniPlayer(
                                     color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
                                     shape = currentThumbnailShape
                                 )
-                                .clickable {
+                                .clickable(
+                                    interactionSource = playInteractionSource,
+                                    indication = null,
+                                ) {
                                     if (playbackState == Player.STATE_ENDED) {
                                         playerConnection.player.seekTo(0, 0)
                                         playerConnection.player.playWhenReady = true
