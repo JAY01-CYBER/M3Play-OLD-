@@ -374,7 +374,7 @@ fun CachePlaylistScreen(
                     if (!isSearching && !selection) {
                         navController.backToMain()
                     }
-                }) {
+                }, animatePress = false) {
                     Icon(
                         painter = painterResource(
                             if (selection) R.drawable.close else R.drawable.arrow_back

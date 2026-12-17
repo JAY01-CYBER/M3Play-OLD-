@@ -83,13 +83,14 @@ fun IconButton(
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    animatePress: Boolean = true,
     colors: IconButtonColors = IconButtonDefaults.iconButtonColors(),
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     content: @Composable () -> Unit,
 ) {
     val pressed by interactionSource.collectIsPressedAsState()
     val pressScale by animateFloatAsState(
-        targetValue = if (pressed && enabled) 0.92f else 1f,
+        targetValue = if (animatePress && pressed && enabled) 0.92f else 1f,
         animationSpec = ExpressiveMotion.pressSpatial(),
         label = "iconButtonPressScale",
     )

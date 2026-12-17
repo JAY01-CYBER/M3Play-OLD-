@@ -571,7 +571,8 @@ fun TopPlaylistScreen(
                         if (!isSearching) {
                             navController.backToMain()
                         }
-                    }
+                    },
+                    animatePress = false,
                 ) {
                     Icon(
                         painter = painterResource(
