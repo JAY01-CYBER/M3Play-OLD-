@@ -14,18 +14,23 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -33,18 +38,29 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.jay.m3play.R
+import com.jay.m3play.constants.NavigationBarHeight
 import com.jay.m3play.ui.utils.ExpressiveMotion
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /** One item shown in the floating [FloatingNavigationBar]. */
 data class FloatingNavItem(
@@ -56,109 +72,154 @@ data class FloatingNavItem(
 )
 
 /**
- * Floating Material 3 Expressive navigation bar.
- * All items are always visible. The selected item gets a tonal pill indicator,
- * and the icon and item scale smoothly with the expressive motion scheme.
+ * Floating Material 3 navigation bar with Glossy-Dsp physics.
+ * All items stay visible. The tonal pill indicator slides between tabs with a
+ * spring, follows the finger while dragging, and squashes and stretches with
+ * velocity. Tapping a tab still triggers the normal navigation action.
  */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun FloatingNavigationBar(
     items: List<FloatingNavItem>,
     modifier: Modifier = Modifier,
 ) {
+    val selectedIndex = items.indexOfFirst { it.selected }
+    var lastSelectedIndex by remember { mutableIntStateOf(selectedIndex.coerceAtLeast(0)) }
+    LaunchedEffect(selectedIndex) {
+        if (selectedIndex >= 0) lastSelectedIndex = selectedIndex
+    }
+
+    val animationScope = rememberCoroutineScope()
+    val currentItems by rememberUpdatedState(items)
+    val draggedFlag = remember { booleanArrayOf(false) }
+    val totalDragDistance = remember { floatArrayOf(0f) }
+
     Surface(
-        modifier = modifier.height(72.dp),
+        modifier = modifier.height(NavigationBarHeight),
         shape = CircleShape,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         contentColor = MaterialTheme.colorScheme.onSurface,
         shadowElevation = 6.dp,
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
+        BoxWithConstraints(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.CenterStart,
         ) {
-            items.forEach { item ->
-                FloatingNavBarItem(
-                    item = item,
-                    modifier = Modifier.weight(1f),
+            val tabCount = items.size.coerceAtLeast(1)
+            val tabWidth = maxWidth / tabCount
+            val tabWidthPx = with(LocalDensity.current) { tabWidth.toPx() }
+
+            val dampedDrag = remember(animationScope, items.size, tabWidthPx) {
+                DampedDragAnimation(
+                    animationScope = animationScope,
+                    initialValue = lastSelectedIndex.coerceIn(0, tabCount - 1).toFloat(),
+                    valueRange = 0f..(tabCount - 1).toFloat(),
+                    visibilityThreshold = 0.001f,
+                    initialScale = 1f,
+                    pressedScale = 1.15f,
+                    onDragStarted = {
+                        draggedFlag[0] = false
+                        totalDragDistance[0] = 0f
+                    },
+                    onDragStopped = {
+                        if (draggedFlag[0]) {
+                            val target = targetValue.roundToInt().coerceIn(0, currentItems.lastIndex)
+                            animateToValue(target.toFloat())
+                            currentItems.getOrNull(target)?.onClick?.invoke()
+                        }
+                    },
+                    onDrag = { _, dragAmount ->
+                        totalDragDistance[0] += abs(dragAmount.x)
+                        // Small touch threshold keeps plain taps from acting like drags.
+                        if (totalDragDistance[0] > 8f) draggedFlag[0] = true
+                        updateValue(
+                            (targetValue + dragAmount.x / tabWidthPx)
+                                .coerceIn(0f, (tabCount - 1).toFloat())
+                        )
+                    },
                 )
             }
-        }
-    }
-}
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun RowScope.FloatingNavBarItem(
-    item: FloatingNavItem,
-    modifier: Modifier = Modifier,
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    val pressScale by animateFloatAsState(
-        targetValue = if (pressed) 0.94f else 1f,
-        animationSpec = ExpressiveMotion.fastSpatial(),
-        label = "navItemPressScale",
-    )
-    val iconScale by animateFloatAsState(
-        targetValue = if (item.selected) 1.06f else 1f,
-        animationSpec = ExpressiveMotion.defaultSpatial(),
-        label = "navItemIconScale",
-    )
-    val containerColor by animateColorAsState(
-        targetValue = if (item.selected) {
-            MaterialTheme.colorScheme.secondaryContainer
-        } else {
-            Color.Transparent
-        },
-        animationSpec = ExpressiveMotion.defaultEffects(),
-        label = "navItemContainer",
-    )
-    val contentColor by animateColorAsState(
-        targetValue = if (item.selected) {
-            MaterialTheme.colorScheme.onSecondaryContainer
-        } else {
-            MaterialTheme.colorScheme.onSurfaceVariant
-        },
-        animationSpec = ExpressiveMotion.defaultEffects(),
-        label = "navItemContent",
-    )
+            LaunchedEffect(lastSelectedIndex, dampedDrag) {
+                dampedDrag.animateToValue(lastSelectedIndex.toFloat())
+            }
 
-    Surface(
-        selected = item.selected,
-        onClick = item.onClick,
-        interactionSource = interactionSource,
-        shape = CircleShape,
-        color = containerColor,
-        contentColor = contentColor,
-        modifier = modifier
-            .fillMaxSize()
-            .graphicsLayer {
-                scaleX = pressScale
-                scaleY = pressScale
-            },
-    ) {
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Icon(
-                painter = if (item.selected) item.iconActive else item.iconInactive,
-                contentDescription = null,
+            val indicatorOpacity by animateFloatAsState(
+                targetValue = if (selectedIndex >= 0) 1f else 0f,
+                label = "navIndicatorOpacity",
+            )
+
+            // Sliding pill indicator with squash and stretch.
+            Box(
                 modifier = Modifier
-                    .size(24.dp)
                     .graphicsLayer {
-                        scaleX = iconScale
-                        scaleY = iconScale
-                    },
+                        translationX = dampedDrag.value * tabWidthPx
+                        scaleX = dampedDrag.scaleX
+                        scaleY = dampedDrag.scaleY
+
+                        val velocity = dampedDrag.velocity / 10f
+                        scaleX /= 1f - (velocity * 0.75f).coerceIn(-0.2f, 0.2f)
+                        scaleY *= 1f - (velocity * 0.25f).coerceIn(-0.2f, 0.2f)
+                        alpha = indicatorOpacity
+                    }
+                    .width(tabWidth)
+                    .height(60.dp)
+                    .padding(horizontal = 6.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.secondaryContainer)
             )
-            Text(
-                text = item.title,
-                style = MaterialTheme.typography.labelMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .then(dampedDrag.modifier),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                items.forEachIndexed { position, item ->
+                    val isSelected = selectedIndex == position
+                    val contentColor = if (isSelected) {
+                        MaterialTheme.colorScheme.onSecondaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                    val animatedColor by animateColorAsState(
+                        targetValue = contentColor,
+                        animationSpec = ExpressiveMotion.defaultEffects(),
+                        label = "navItemColor",
+                    )
+
+                    Column(
+                        modifier = Modifier
+                            .width(tabWidth)
+                            .fillMaxHeight()
+                            .clickable(
+                                interactionSource = null,
+                                indication = null,
+                                role = Role.Tab,
+                                onClick = {
+                                    if (!draggedFlag[0]) {
+                                        currentItems.getOrNull(position)?.onClick?.invoke()
+                                    }
+                                },
+                            ),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Icon(
+                            painter = if (isSelected) item.iconActive else item.iconInactive,
+                            contentDescription = null,
+                            tint = animatedColor,
+                            modifier = Modifier.size(24.dp),
+                        )
+                        Text(
+                            text = item.title,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = animatedColor,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
         }
     }
 }

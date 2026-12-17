@@ -9,10 +9,13 @@ package com.jay.m3play.ui.utils
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
@@ -21,7 +24,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.navigation.NavBackStackEntry
 import com.jay.m3play.ui.screens.Screens
 
-/** Shared screen and sheet transitions tuned for calm, fluid motion. */
+/** Shared screen and sheet transitions. */
 object AppMotion {
     fun sheetEnter(): EnterTransition =
         slideInVertically(tween(420, easing = ExpressiveMotion.EmphasizedDecelerate)) { it / 10 } +
@@ -32,78 +35,75 @@ object AppMotion {
             fadeOut(tween(220, easing = ExpressiveMotion.EmphasizedAccelerate))
 }
 
-private val pushEnterSpec = tween<IntOffset>(400, easing = ExpressiveMotion.EmphasizedDecelerate)
-private val pushExitSpec = tween<IntOffset>(360, easing = ExpressiveMotion.EmphasizedDecelerate)
-private val popEnterSpec = tween<IntOffset>(400, easing = ExpressiveMotion.EmphasizedDecelerate)
-private val popExitSpec = tween<IntOffset>(340, easing = ExpressiveMotion.EmphasizedAccelerate)
-private val fadeInSpec = tween<Float>(280, easing = ExpressiveMotion.EmphasizedDecelerate)
-private val fadeOutSpec = tween<Float>(240, easing = ExpressiveMotion.EmphasizedAccelerate)
-private val scaleEnterSpec = tween<Float>(400, easing = ExpressiveMotion.FluidEasing)
-private val peerEnterSpec = tween<IntOffset>(340, easing = ExpressiveMotion.FluidEasing)
-private val peerExitSpec = tween<IntOffset>(280, easing = ExpressiveMotion.EmphasizedAccelerate)
+// Glossy-Dsp screen motion curves.
+private val EmphasizedDecelerate = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1.0f)
+private val EmphasizedAccelerate = CubicBezierEasing(0.3f, 0.0f, 0.8f, 0.15f)
 
-private val mainRoutes = Screens.MainScreens.map { it.route }
-private val mainRouteSet = mainRoutes.toSet()
+// Same durations, offsets and curves as Glossy-Dsp.
+private val enterSpec = tween<Float>(durationMillis = 360, easing = EmphasizedDecelerate)
+private val enterSlideSpec = tween<IntOffset>(durationMillis = 360, easing = EmphasizedDecelerate)
+private val exitSpec = tween<Float>(durationMillis = 280, easing = FastOutLinearInEasing)
+private val exitSlideSpec = tween<IntOffset>(durationMillis = 300, easing = EmphasizedAccelerate)
 
-private fun AnimatedContentTransitionScope<NavBackStackEntry>.isMainPeerChange(): Boolean {
-    val from = initialState.destination.route
-    val to = targetState.destination.route
-    return from in mainRouteSet && to in mainRouteSet
-}
+private val routeIndexMap =
+    Screens.MainScreens.mapIndexed { index, screen -> screen.route to index }.toMap()
 
-private fun AnimatedContentTransitionScope<NavBackStackEntry>.isSearchPeerChange(): Boolean {
-    val from = initialState.destination.route
-    val to = targetState.destination.route
-    return from?.startsWith("search/") == true && to?.startsWith("search/") == true
-}
-
-private fun AnimatedContentTransitionScope<NavBackStackEntry>.tabIsMovingForward(): Boolean {
-    val fromIndex = mainRoutes.indexOf(initialState.destination.route)
-    val toIndex = mainRoutes.indexOf(targetState.destination.route)
-    return toIndex > fromIndex
-}
+private fun routeIndex(route: String?): Int = routeIndexMap[route] ?: -1
 
 fun AnimatedContentTransitionScope<NavBackStackEntry>.screenEnterTransition(
     isBack: Boolean = false,
 ): EnterTransition {
-    if (isMainPeerChange()) {
-        val forward = tabIsMovingForward()
-        return slideInHorizontally(peerEnterSpec) { if (forward) it / 7 else -it / 7 } +
-            fadeIn(tween(240, easing = ExpressiveMotion.EmphasizedDecelerate), initialAlpha = 0.35f)
-    }
-
-    if (isSearchPeerChange()) {
-        return fadeIn(tween(220, easing = ExpressiveMotion.EmphasizedDecelerate))
-    }
+    val currentRouteIndex = routeIndex(targetState.destination.route)
+    val previousRouteIndex = routeIndex(initialState.destination.route)
 
     if (isBack) {
-        return slideInHorizontally(popEnterSpec) { -it / 6 } +
-            fadeIn(fadeInSpec, initialAlpha = 0.6f)
+        return if (previousRouteIndex != -1 && previousRouteIndex < currentRouteIndex) {
+            slideInHorizontally(enterSlideSpec) { it / 5 } +
+                fadeIn(enterSpec) +
+                scaleIn(initialScale = 0.96f, animationSpec = enterSpec)
+        } else {
+            slideInHorizontally(enterSlideSpec) { -it / 5 } +
+                fadeIn(enterSpec) +
+                scaleIn(initialScale = 0.96f, animationSpec = enterSpec)
+        }
     }
 
-    return slideInHorizontally(pushEnterSpec) { it / 4 } +
-        scaleIn(scaleEnterSpec, initialScale = 0.96f) +
-        fadeIn(fadeInSpec, initialAlpha = 0.5f)
+    return if (currentRouteIndex == -1 || currentRouteIndex > previousRouteIndex) {
+        slideInHorizontally(enterSlideSpec) { it / 5 } +
+            fadeIn(enterSpec) +
+            scaleIn(initialScale = 0.96f, animationSpec = enterSpec)
+    } else {
+        slideInHorizontally(enterSlideSpec) { -it / 5 } +
+            fadeIn(enterSpec) +
+            scaleIn(initialScale = 0.96f, animationSpec = enterSpec)
+    }
 }
 
 fun AnimatedContentTransitionScope<NavBackStackEntry>.screenExitTransition(
     isBack: Boolean = false,
 ): ExitTransition {
-    if (isMainPeerChange()) {
-        val forward = tabIsMovingForward()
-        return slideOutHorizontally(peerExitSpec) { if (forward) -it / 10 else it / 10 } +
-            fadeOut(tween(200, easing = ExpressiveMotion.EmphasizedAccelerate))
-    }
-
-    if (isSearchPeerChange()) {
-        return fadeOut(tween(180, easing = ExpressiveMotion.EmphasizedAccelerate))
-    }
+    val currentRouteIndex = routeIndex(initialState.destination.route)
+    val targetRouteIndex = routeIndex(targetState.destination.route)
 
     if (isBack) {
-        return slideOutHorizontally(popExitSpec) { it / 3 } +
-            fadeOut(fadeOutSpec, targetAlpha = 0f)
+        return if (currentRouteIndex != -1 && currentRouteIndex < targetRouteIndex) {
+            slideOutHorizontally(exitSlideSpec) { -it / 5 } +
+                fadeOut(exitSpec) +
+                scaleOut(targetScale = 0.96f, animationSpec = exitSpec)
+        } else {
+            slideOutHorizontally(exitSlideSpec) { it / 5 } +
+                fadeOut(exitSpec) +
+                scaleOut(targetScale = 0.96f, animationSpec = exitSpec)
+        }
     }
 
-    return slideOutHorizontally(pushExitSpec) { -it / 8 } +
-        fadeOut(fadeOutSpec, targetAlpha = 0f)
+    return if (targetRouteIndex == -1 || targetRouteIndex > currentRouteIndex) {
+        slideOutHorizontally(exitSlideSpec) { -it / 5 } +
+            fadeOut(exitSpec) +
+            scaleOut(targetScale = 0.96f, animationSpec = exitSpec)
+    } else {
+        slideOutHorizontally(exitSlideSpec) { it / 5 } +
+            fadeOut(exitSpec) +
+            scaleOut(targetScale = 0.96f, animationSpec = exitSpec)
+    }
 }
