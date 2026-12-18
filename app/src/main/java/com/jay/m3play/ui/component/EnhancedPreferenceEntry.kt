@@ -36,77 +36,70 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.jay.m3play.R
+import com.jay.m3play.ui.theme.StageRadius
+import com.jay.m3play.ui.theme.stagePalette
 
-/** Enhanced version of PreferenceEntry with icon and improved design */
+/** Midnight Stage preference row: expressive icon tile, semibold title, subtitle and chevron. */
 @Composable
 fun EnhancedPreferenceEntry(
     title: String,
     icon: Int,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
-    iconTint: Color = MaterialTheme.colorScheme.primary,
+    iconTint: Color = MaterialTheme.colorScheme.onSecondaryContainer,
     enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
+    val palette = stagePalette()
     Surface(
         modifier = modifier.fillMaxWidth(),
         color = Color.Transparent,
         enabled = enabled,
+        shape = RoundedCornerShape(18.dp),
         onClick = onClick
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
                 modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(
-                        Brush.radialGradient(
-                            colors = listOf(
-                                iconTint.copy(alpha = 0.2f),
-                                iconTint.copy(alpha = 0.05f)
-                            )
-                        )
-                    ),
+                    .size(42.dp)
+                    .clip(RoundedCornerShape(StageRadius.tile))
+                    .background(MaterialTheme.colorScheme.secondaryContainer),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     painter = painterResource(icon),
                     contentDescription = null,
-                    tint = iconTint,
-                    modifier = Modifier.size(24.dp)
+                    tint = if (iconTint == MaterialTheme.colorScheme.onSecondaryContainer) iconTint else iconTint,
+                    modifier = Modifier.size(22.dp)
                 )
             }
 
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .padding(start = 16.dp)
+                    .padding(start = 14.dp)
             ) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(
-                        alpha = 0.6f
-                    )
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = if (enabled) palette.textPrimary else palette.textPrimary.copy(alpha = 0.5f)
                 )
                 if (subtitle != null) {
                     Text(
                         text = subtitle,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = if (enabled) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurfaceVariant.copy(
-                            alpha = 0.6f
-                        )
+                        color = if (enabled) palette.textSecondary else palette.textSecondary.copy(alpha = 0.5f)
                     )
                 }
             }
@@ -114,15 +107,13 @@ fun EnhancedPreferenceEntry(
             Icon(
                 painter = painterResource(R.drawable.chevron_right),
                 contentDescription = null,
-                tint = if (enabled) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurfaceVariant.copy(
-                    alpha = .6f
-                )
+                tint = palette.textSecondary.copy(alpha = if (enabled) 0.75f else 0.4f)
             )
         }
     }
 }
 
-/** Enhanced version of ListPreference with icon and improved design */
+/** Enhanced version of ListPreference with expressive dialog rows. */
 @Composable
 fun <T> EnhancedListPreference(
     title: String,
@@ -147,7 +138,15 @@ fun <T> EnhancedListPreference(
     if (showDialog) {
         AlertDialog(
             onDismissRequest = { showDialog = false },
-            title = { Text(title) },
+            shape = RoundedCornerShape(StageRadius.card),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            title = {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.SemiBold
+                )
+            },
             text = {
                 Column(
                     modifier = Modifier.animateContentSize()
@@ -157,14 +156,18 @@ fun <T> EnhancedListPreference(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(8.dp))
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(
+                                    if (isSelected) MaterialTheme.colorScheme.secondaryContainer
+                                    else Color.Transparent
+                                )
                                 .clickable {
                                     onValueSelected(value)
                                     showDialog = false
                                 }
-                                .padding(vertical = 12.dp, horizontal = 16.dp),
+                                .padding(vertical = 10.dp, horizontal = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(16.dp)
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             RadioButton(
                                 selected = isSelected,
@@ -176,12 +179,14 @@ fun <T> EnhancedListPreference(
                             Text(
                                 text = valueText(value),
                                 style = MaterialTheme.typography.bodyLarge,
-                                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                                color = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer
+                                else MaterialTheme.colorScheme.onSurface
                             )
                         }
                         if (value != values.last()) {
                             HorizontalDivider(
-                                modifier = Modifier.padding(horizontal = 16.dp),
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp),
                                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                             )
                         }

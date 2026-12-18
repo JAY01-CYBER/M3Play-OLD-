@@ -203,10 +203,14 @@ fun OnlinePlaylistScreen(
         .asPaddingValues()
     val wrappedSongs = filteredSongs.map { item -> ItemWrapper(item) }.toMutableList()
 
-    Box(
-        modifier = Modifier.fillMaxSize(),
+    com.jay.m3play.ui.theme.ArtworkExpressiveTheme(
+        model = playlist?.thumbnail,
     ) {
-        StageScreenBackdrop()
+        val artworkPalette = stagePalette()
+        Box(
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            StageScreenBackdrop(seedColor = artworkPalette.accentGlow)
 
         VerticalFastScroller(
             listState = lazyListState,
@@ -677,5 +681,6 @@ fun OnlinePlaylistScreen(
                     .windowInsetsPadding(LocalPlayerAwareWindowInsets.current.union(WindowInsets.ime))
                     .align(Alignment.BottomCenter),
         )
+        }
     }
 }

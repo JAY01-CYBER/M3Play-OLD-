@@ -479,8 +479,12 @@ fun LocalPlaylistScreen(
 
     var dismissJob: Job? by remember { mutableStateOf(null) }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        StageScreenBackdrop()
+    com.jay.m3play.ui.theme.ArtworkExpressiveTheme(
+        model = playlist?.thumbnails?.firstOrNull() ?: songs.firstOrNull()?.song?.song?.thumbnailUrl,
+    ) {
+        val artworkPalette = stagePalette()
+        Box(modifier = Modifier.fillMaxSize()) {
+            StageScreenBackdrop(seedColor = artworkPalette.accentGlow)
 
         LazyColumn(
             state = lazyListState,
@@ -1057,6 +1061,7 @@ fun LocalPlaylistScreen(
                 .windowInsetsPadding(LocalPlayerAwareWindowInsets.current.union(WindowInsets.ime))
                 .align(Alignment.BottomCenter),
         )
+        }
     }
 }
 

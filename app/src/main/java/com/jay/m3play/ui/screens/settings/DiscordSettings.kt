@@ -177,15 +177,17 @@ fun DiscordSettings(
         )
     }
 
-    Column(
-        Modifier
-            .windowInsetsPadding(
-                LocalPlayerAwareWindowInsets.current.only(
-                    WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom
+    Box(modifier = Modifier.fillMaxSize()) {
+        com.jay.m3play.ui.component.StageScreenBackdrop(modifier = Modifier.matchParentSize())
+        Column(
+            Modifier
+                .windowInsetsPadding(
+                    LocalPlayerAwareWindowInsets.current.only(
+                        WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom
+                    )
                 )
-            )
-            .verticalScroll(rememberScrollState())
-    ) {
+                .verticalScroll(rememberScrollState())
+        ) {
         Spacer(
             Modifier.windowInsetsPadding(
                 LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Top)
@@ -359,20 +361,11 @@ fun DiscordSettings(
 
         Spacer(Modifier.height(16.dp))
     }
+    }
 
-    TopAppBar(
-        title = { Text(stringResource(R.string.discord_integration)) },
-        navigationIcon = {
-            IconButton(
-                onClick = navController::navigateUp,
-                onLongClick = navController::backToMain,
-            ) {
-                Icon(
-                    painterResource(R.drawable.arrow_back),
-                    contentDescription = null,
-                )
-            }
-        },
+    com.jay.m3play.ui.component.SettingsTopAppBar(
+        title = stringResource(R.string.discord_integration),
+        navController = navController,
         scrollBehavior = scrollBehavior
     )
 }

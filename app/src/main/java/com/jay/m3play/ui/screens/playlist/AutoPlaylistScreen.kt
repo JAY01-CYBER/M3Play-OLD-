@@ -323,8 +323,12 @@ fun AutoPlaylistScreen(
     )
     val (sortDescending, onSortDescendingChange) = rememberPreference(SongSortDescendingKey, true)
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        StageScreenBackdrop()
+    com.jay.m3play.ui.theme.ArtworkExpressiveTheme(
+        model = songs?.firstOrNull()?.song?.thumbnailUrl,
+    ) {
+        val artworkPalette = stagePalette()
+        Box(modifier = Modifier.fillMaxSize()) {
+            StageScreenBackdrop(seedColor = artworkPalette.accentGlow)
 
         VerticalFastScroller(
             listState = state,
@@ -729,5 +733,6 @@ fun AutoPlaylistScreen(
             colors = stageTopBarColors(transparent = transparentAppBar && !selection && !isSearching),
             scrollBehavior = scrollBehavior
         )
+    }
     }
 }

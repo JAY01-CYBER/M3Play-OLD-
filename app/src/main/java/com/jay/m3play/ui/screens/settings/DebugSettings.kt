@@ -91,30 +91,40 @@ fun DebugSettings(navController: NavController) {
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text("Debug & Logs", fontWeight = FontWeight.Bold)
-                        Text(
-                            "${filteredLogs.size} visible / ${logs.size} total",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                },
-                navigationIcon = {
-                    IconButton(
-                        onClick = navController::navigateUp,
-                        onLongClick = navController::backToMain,
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.arrow_back),
+    val debugPalette = com.jay.m3play.ui.theme.stagePalette()
+    Box(modifier = Modifier.fillMaxSize()) {
+        com.jay.m3play.ui.component.StageScreenBackdrop(modifier = Modifier.matchParentSize())
+        Scaffold(
+            containerColor = androidx.compose.ui.graphics.Color.Transparent,
+            topBar = {
+                TopAppBar(
+                    title = {
+                        Column {
+                            Text(
+                                "Debug & Logs",
+                                fontWeight = FontWeight.Bold,
+                                color = debugPalette.heading
+                            )
+                            Text(
+                                "${filteredLogs.size} visible / ${logs.size} total",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = debugPalette.textSecondary,
+                            )
+                        }
+                    },
+                    colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
+                        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                        scrolledContainerColor = debugPalette.glass
+                    ),
+                    navigationIcon = {
+                        com.jay.m3play.ui.component.StageTopBarButton(
+                            onClick = navController::navigateUp,
+                            icon = painterResource(R.drawable.arrow_back),
                             contentDescription = "Back",
+                            modifier = Modifier.padding(start = 12.dp),
+                            onLongClick = navController::backToMain,
                         )
-                    }
-                },
+                    },
                 actions = {
                     Box {
                         FilledTonalButton(onClick = { filterMenuExpanded = true }) {
@@ -230,6 +240,7 @@ fun DebugSettings(navController: NavController) {
             }
 
             Spacer(Modifier.height(12.dp))
+        }
         }
     }
 }

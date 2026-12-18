@@ -16,9 +16,9 @@ import androidx.compose.ui.unit.dp
 /**
  * Midnight Stage design tokens for the album, playlist and settings surfaces.
  *
- * One warm amber accent on calm neutrals, artwork-first composition and generous
- * 24dp radii. The dark palette is the cinematic stage; light themes reuse the
- * same system on warm ivory neutrals with a darker amber for readable contrast.
+ * Structure stays constant (24dp radii, generous spacing, glass chrome) while every
+ * colour role comes from the active Material 3 Expressive scheme, so the stage picks
+ * up the palette derived from album artwork instead of a fixed accent.
  */
 @Immutable
 data class StagePalette(
@@ -37,42 +37,27 @@ data class StagePalette(
     val glassBorder: Color,
 )
 
-private val MidnightStagePalette = StagePalette(
-    isDark = true,
-    background = Color(0xFF0B0D12),
-    surface = Color(0xFF12151D),
-    surfaceRaised = Color(0xFF1B1F2B),
-    outline = Color(0xFF2A3040),
-    textPrimary = Color(0xFFF2F4F8),
-    textSecondary = Color(0xFFA8AFBF),
-    heading = Color(0xFFFFFFFF),
-    accent = Color(0xFFFFC53D),
-    onAccent = Color(0xFF1A1200),
-    accentGlow = Color(0xFFFFC53D),
-    glass = Color(0xCC1B1F2B),
-    glassBorder = Color(0x2EFFFFFF),
-)
-
-private val DaylightStagePalette = StagePalette(
-    isDark = false,
-    background = Color(0xFFF8F5EF),
-    surface = Color(0xFFFFFFFF),
-    surfaceRaised = Color(0xFFF0EBE2),
-    outline = Color(0xFFE2DACB),
-    textPrimary = Color(0xFF17181C),
-    textSecondary = Color(0xFF5B5F6B),
-    heading = Color(0xFF111216),
-    accent = Color(0xFF8F5D00),
-    onAccent = Color(0xFFFFFFFF),
-    accentGlow = Color(0xFFFFC53D),
-    glass = Color(0xE6FFFFFF),
-    glassBorder = Color(0x1F000000),
-)
-
-/** Resolves the stage palette from the active app theme so light, dark and dynamic color all work. */
+/** Resolves the stage palette from the active Material 3 Expressive colour scheme. */
 @Composable
-fun stagePalette(): StagePalette =
-    if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) MidnightStagePalette else DaylightStagePalette
+fun stagePalette(): StagePalette {
+    val scheme = MaterialTheme.colorScheme
+    val isDark = scheme.surface.luminance() < 0.5f
+    return StagePalette(
+        isDark = isDark,
+        background = scheme.surface,
+        surface = scheme.surfaceContainerLow,
+        surfaceRaised = scheme.surfaceContainerHigh,
+        outline = scheme.outlineVariant,
+        textPrimary = scheme.onSurface,
+        textSecondary = scheme.onSurfaceVariant,
+        heading = scheme.onSurface,
+        accent = scheme.primary,
+        onAccent = scheme.onPrimary,
+        accentGlow = scheme.primary,
+        glass = scheme.surfaceContainerHigh.copy(alpha = if (isDark) 0.82f else 0.88f),
+        glassBorder = scheme.outlineVariant.copy(alpha = if (isDark) 0.55f else 0.7f),
+    )
+}
 
 object StageSpacing {
     val xs = 4.dp

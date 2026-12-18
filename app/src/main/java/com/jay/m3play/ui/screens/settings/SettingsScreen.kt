@@ -106,10 +106,11 @@ import com.jay.m3play.ui.component.ChangelogScreen
 import com.jay.m3play.ui.component.IconButton
 import com.jay.m3play.ui.component.SettingsCategory
 import com.jay.m3play.ui.component.SettingsCategoryItem
+import com.jay.m3play.ui.component.SettingsTopAppBar
 import com.jay.m3play.ui.component.StageEyebrow
-import com.jay.m3play.ui.component.StageHeroBackdrop
 import com.jay.m3play.ui.component.StageHeroSection
 import com.jay.m3play.ui.component.StageMeta
+import com.jay.m3play.ui.component.StageScreenBackdrop
 import com.jay.m3play.ui.component.StageTitle
 import com.jay.m3play.ui.theme.StageRadius
 import com.jay.m3play.ui.theme.StageSpacing
@@ -535,12 +536,11 @@ fun SettingsScreen(
     var showTranslateDialog by remember { mutableStateOf(false) }
     var showChangelogSheet by remember { mutableStateOf(false) }
 
+    val palette = stagePalette()
     Box(modifier = Modifier.fillMaxSize()) {
-        StageHeroBackdrop(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(560.dp)
-                .align(Alignment.TopCenter)
+        StageScreenBackdrop(
+            modifier = Modifier.matchParentSize(),
+            seedColor = palette.accentGlow
         )
         Column(
             Modifier
@@ -563,7 +563,6 @@ fun SettingsScreen(
             "SAPISID" in parseCookieString(innerTubeCookie)
         }
 
-        val palette = stagePalette()
         StageHeroSection(seedColor = palette.accentGlow) {
             Spacer(Modifier.height(StageSpacing.md))
             StageEyebrow(text = if (isLoggedIn) "Profile" else "Welcome")
@@ -582,9 +581,9 @@ fun SettingsScreen(
                             .background(
                                 Brush.linearGradient(
                                     colors = listOf(
-                                        palette.accent,
-                                        palette.accent.copy(alpha = 0.5f),
-                                        MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
+                                        MaterialTheme.colorScheme.primary,
+                                        MaterialTheme.colorScheme.secondary,
+                                        MaterialTheme.colorScheme.tertiary
                                     )
                                 )
                             )
@@ -917,7 +916,7 @@ fun SettingsScreen(
         ModalBottomSheet(
             onDismissRequest = { showChangelogSheet = false },
             sheetState = rememberBottomSheetState(initialValue = androidx.compose.material3.SheetValue.Hidden, enabledValues = setOf(androidx.compose.material3.SheetValue.Hidden, androidx.compose.material3.SheetValue.Expanded)),
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             contentColor = MaterialTheme.colorScheme.onSurface,
         ) {
             Column(
@@ -932,23 +931,9 @@ fun SettingsScreen(
         }
     }
 
-    TopAppBar(
-        title = { Text(stringResource(R.string.settings)) },
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
-        ),
-        navigationIcon = {
-            IconButton(
-                onClick = navController::navigateUp,
-                onLongClick = navController::backToMain,
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.arrow_back),
-                    contentDescription = null,
-                )
-            }
-        },
+    SettingsTopAppBar(
+        title = stringResource(R.string.settings),
+        navController = navController,
         scrollBehavior = scrollBehavior
     )
 }

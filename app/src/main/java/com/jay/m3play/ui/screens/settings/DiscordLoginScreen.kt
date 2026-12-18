@@ -155,18 +155,25 @@ fun DiscordLoginScreen(navController: NavController) {
         }
     )
 
+    val loginPalette = com.jay.m3play.ui.theme.stagePalette()
     TopAppBar(
-        title = { Text(stringResource(R.string.action_login)) },
+        title = {
+            Text(
+                stringResource(R.string.action_login),
+                color = loginPalette.heading
+            )
+        },
+        colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
+            containerColor = androidx.compose.ui.graphics.Color.Transparent,
+            scrolledContainerColor = loginPalette.glass
+        ),
         navigationIcon = {
-            IconButton(
+            com.jay.m3play.ui.component.StageTopBarButton(
                 onClick = navController::navigateUp,
+                icon = painterResource(R.drawable.arrow_back),
+                contentDescription = null,
                 onLongClick = navController::backToMain
-            ) {
-                Icon(
-                    painterResource(R.drawable.arrow_back),
-                    contentDescription = null
-                )
-            }
+            )
         }
     )
 

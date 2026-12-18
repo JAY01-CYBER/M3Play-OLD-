@@ -74,31 +74,32 @@ import com.jay.m3play.ui.theme.StageRadius
 import com.jay.m3play.ui.theme.StageSpacing
 import com.jay.m3play.ui.theme.stagePalette
 
-/** Full-bleed stage wash: warm amber top light, a center spotlight and a cool rim glow. */
+/** Soft stage wash around the hero: fades in from the top so it never cuts against the app bar. */
 @Composable
 fun StageHeroBackdrop(
     modifier: Modifier = Modifier,
     seedColor: Color? = null,
 ) {
     val palette = stagePalette()
-    val primary = MaterialTheme.colorScheme.primary
+    val rim = MaterialTheme.colorScheme.tertiary
     val glow = seedColor ?: palette.accentGlow
-    val washAlpha = if (palette.isDark) 0.20f else 0.15f
-    val glowAlpha = if (palette.isDark) 0.24f else 0.16f
-    val rimAlpha = if (palette.isDark) 0.14f else 0.08f
+    val washAlpha = if (palette.isDark) 0.22f else 0.15f
+    val glowAlpha = if (palette.isDark) 0.28f else 0.18f
+    val rimAlpha = if (palette.isDark) 0.16f else 0.09f
     Box(
         modifier = modifier
             .fillMaxWidth()
             .drawBehind {
                 drawRect(
                     brush = Brush.verticalGradient(
-                        0f to palette.accentGlow.copy(alpha = washAlpha),
-                        0.42f to glow.copy(alpha = washAlpha * 0.35f),
+                        0f to Color.Transparent,
+                        0.12f to glow.copy(alpha = washAlpha),
+                        0.52f to glow.copy(alpha = washAlpha * 0.32f),
                         1f to Color.Transparent
                     )
                 )
                 val spotlightCenter = Offset(size.width * 0.5f, size.height * 0.44f)
-                val spotlightRadius = size.width * 0.74f
+                val spotlightRadius = size.width * 0.78f
                 drawCircle(
                     brush = Brush.radialGradient(
                         colors = listOf(glow.copy(alpha = glowAlpha), Color.Transparent),
@@ -108,11 +109,11 @@ fun StageHeroBackdrop(
                     radius = spotlightRadius,
                     center = spotlightCenter
                 )
-                val rimCenter = Offset(size.width * 0.94f, size.height * 0.10f)
-                val rimRadius = size.width * 0.56f
+                val rimCenter = Offset(size.width * 0.94f, size.height * 0.14f)
+                val rimRadius = size.width * 0.58f
                 drawCircle(
                     brush = Brush.radialGradient(
-                        colors = listOf(primary.copy(alpha = rimAlpha), Color.Transparent),
+                        colors = listOf(rim.copy(alpha = rimAlpha), Color.Transparent),
                         center = rimCenter,
                         radius = rimRadius
                     ),
@@ -566,7 +567,10 @@ fun StageSectionLabel(
     )
 }
 
-/** Full-screen midnight backdrop that sits behind detail screens so the hero glow melts into the list. */
+/**
+ * Full-screen backdrop behind detail screens. The top wash starts at the very top edge
+ * (behind the status bar and app bar) so the expressive colour flows seamlessly into the hero.
+ */
 @Composable
 fun StageScreenBackdrop(
     modifier: Modifier = Modifier,
@@ -574,6 +578,7 @@ fun StageScreenBackdrop(
 ) {
     val palette = stagePalette()
     val glow = seedColor ?: palette.accentGlow
+    val secondary = MaterialTheme.colorScheme.tertiary
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -581,19 +586,19 @@ fun StageScreenBackdrop(
                 Brush.verticalGradient(
                     colors = listOf(
                         palette.background,
-                        palette.background,
-                        palette.surface.copy(alpha = if (palette.isDark) 0.55f else 0.4f),
+                        palette.surface.copy(alpha = if (palette.isDark) 0.75f else 0.55f),
                         palette.background
                     )
                 )
             )
             .drawBehind {
-                val radius = size.width * 0.95f
+                val radius = size.width * 1.05f
                 val topCenter = Offset(size.width * 0.5f, 0f)
                 drawCircle(
                     brush = Brush.radialGradient(
                         colors = listOf(
-                            glow.copy(alpha = if (palette.isDark) 0.12f else 0.08f),
+                            glow.copy(alpha = if (palette.isDark) 0.24f else 0.16f),
+                            glow.copy(alpha = if (palette.isDark) 0.08f else 0.05f),
                             Color.Transparent
                         ),
                         center = topCenter,
@@ -601,6 +606,20 @@ fun StageScreenBackdrop(
                     ),
                     radius = radius,
                     center = topCenter
+                )
+                val accentCenter = Offset(size.width * 0.02f, size.height * 0.16f)
+                val accentRadius = size.width * 0.72f
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            secondary.copy(alpha = if (palette.isDark) 0.12f else 0.07f),
+                            Color.Transparent
+                        ),
+                        center = accentCenter,
+                        radius = accentRadius
+                    ),
+                    radius = accentRadius,
+                    center = accentCenter
                 )
             }
     )

@@ -24,13 +24,16 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -41,8 +44,9 @@ import com.jay.m3play.ui.theme.StageSpacing
 import com.jay.m3play.ui.theme.stagePalette
 
 /**
- * Midnight Stage settings group: an uppercase section kicker over a 24dp rounded
- * card with amber icon tiles and chevrons for navigable rows.
+ * Midnight Stage settings group: an uppercase section kicker over a 24dp rounded card.
+ * Icon tiles rotate through the Material 3 Expressive primary, secondary and tertiary
+ * containers so groups carry the album-art palette without shouting.
  */
 @Composable
 fun SettingsCategory(
@@ -59,7 +63,7 @@ fun SettingsCategory(
         title?.let {
             StageEyebrow(
                 text = it,
-                color = palette.textSecondary,
+                color = palette.accent,
                 modifier = Modifier.padding(
                     start = StageSpacing.xs,
                     top = StageSpacing.xl,
@@ -73,12 +77,20 @@ fun SettingsCategory(
                 .fillMaxWidth()
                 .animateContentSize()
                 .clip(cardShape)
-                .background(palette.surface)
-                .border(1.dp, palette.outline.copy(alpha = 0.75f), cardShape)
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            palette.surfaceRaised.copy(alpha = if (palette.isDark) 0.55f else 0.45f),
+                            palette.surface
+                        )
+                    )
+                )
+                .border(1.dp, palette.outline.copy(alpha = 0.65f), cardShape)
         ) {
             items.forEachIndexed { index, item ->
                 SettingsItemRow(
                     item = item,
+                    accentIndex = index,
                     showDivider = index < items.size - 1
                 )
             }
@@ -101,7 +113,7 @@ fun SettingsGeneralCategory(
         title?.let {
             StageEyebrow(
                 text = it,
-                color = palette.textSecondary,
+                color = palette.accent,
                 modifier = Modifier.padding(
                     start = StageSpacing.xs,
                     top = StageSpacing.xl,
@@ -115,19 +127,26 @@ fun SettingsGeneralCategory(
                 .fillMaxWidth()
                 .animateContentSize()
                 .clip(cardShape)
-                .background(palette.surface)
-                .border(1.dp, palette.outline.copy(alpha = 0.75f), cardShape)
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            palette.surfaceRaised.copy(alpha = if (palette.isDark) 0.55f else 0.45f),
+                            palette.surface
+                        )
+                    )
+                )
+                .border(1.dp, palette.outline.copy(alpha = 0.65f), cardShape)
         ) {
             items.forEachIndexed { index, item ->
                 item()
                 if (index < items.size - 1) {
                     HorizontalDivider(
                         modifier = Modifier.padding(
-                            start = 68.dp,
+                            start = 70.dp,
                             end = StageSpacing.lg
                         ),
                         thickness = 1.dp,
-                        color = palette.outline.copy(alpha = 0.55f)
+                        color = palette.outline.copy(alpha = 0.5f)
                     )
                 }
             }
@@ -135,18 +154,30 @@ fun SettingsGeneralCategory(
     }
 }
 
-/** Individual settings row: amber icon tile, title, optional description and chevron. */
+/** Individual settings row: expressive icon tile, title, optional description and chevron. */
 @Composable
 private fun SettingsItemRow(
     item: SettingsCategoryItem,
+    accentIndex: Int,
     showDivider: Boolean
 ) {
     val palette = stagePalette()
+    val scheme = MaterialTheme.colorScheme
+    val tiles = listOf(
+        scheme.primaryContainer to scheme.onPrimaryContainer,
+        scheme.secondaryContainer to scheme.onSecondaryContainer,
+        scheme.tertiaryContainer to scheme.onTertiaryContainer
+    )
+    val (tileColor, tileContent) = if (item.isHighlighted) {
+        palette.accent to palette.onAccent
+    } else {
+        tiles[accentIndex % tiles.size]
+    }
     Column {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 64.dp)
+                .heightIn(min = 68.dp)
                 .clickable(
                     enabled = item.onClick != null,
                     onClick = { item.onClick?.invoke() }
@@ -157,28 +188,21 @@ private fun SettingsItemRow(
             item.icon?.let { icon ->
                 Box(
                     modifier = Modifier
-                        .size(40.dp)
+                        .size(42.dp)
                         .clip(RoundedCornerShape(StageRadius.tile))
-                        .background(
-                            if (item.isHighlighted) {
-                                palette.accent
-                            } else {
-                                palette.accent.copy(alpha = if (palette.isDark) 0.16f else 0.12f)
-                            }
-                        ),
+                        .background(tileColor),
                     contentAlignment = Alignment.Center
                 ) {
-                    val iconTint = if (item.isHighlighted) palette.onAccent else palette.accent
                     if (item.showBadge) {
                         BadgedBox(
                             badge = {
-                                Badge(containerColor = MaterialTheme.colorScheme.error)
+                                Badge(containerColor = scheme.error)
                             }
                         ) {
                             Icon(
                                 painter = icon,
                                 contentDescription = null,
-                                tint = iconTint,
+                                tint = tileContent,
                                 modifier = Modifier.size(22.dp)
                             )
                         }
@@ -186,7 +210,7 @@ private fun SettingsItemRow(
                         Icon(
                             painter = icon,
                             contentDescription = null,
-                            tint = iconTint,
+                            tint = tileContent,
                             modifier = Modifier.size(22.dp)
                         )
                     }
@@ -197,14 +221,18 @@ private fun SettingsItemRow(
 
             Column(modifier = Modifier.weight(1f)) {
                 ProvideTextStyle(
-                    MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium)
+                    MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
                 ) {
                     item.title()
                 }
 
                 item.description?.let { desc ->
                     Spacer(modifier = Modifier.size(2.dp))
-                    desc()
+                    CompositionLocalProvider(LocalContentColor provides palette.textSecondary) {
+                        ProvideTextStyle(MaterialTheme.typography.bodyMedium) {
+                            desc()
+                        }
+                    }
                 }
             }
 
@@ -217,7 +245,7 @@ private fun SettingsItemRow(
                 Icon(
                     painter = painterResource(R.drawable.chevron_right),
                     contentDescription = null,
-                    tint = palette.textSecondary.copy(alpha = 0.8f),
+                    tint = palette.textSecondary.copy(alpha = 0.75f),
                     modifier = Modifier.size(20.dp)
                 )
             }
@@ -226,11 +254,11 @@ private fun SettingsItemRow(
         if (showDivider) {
             HorizontalDivider(
                 modifier = Modifier.padding(
-                    start = if (item.icon != null) 68.dp else 14.dp,
-                    end = 14.dp
+                    start = if (item.icon != null) 70.dp else 14.dp,
+                    end = StageSpacing.lg
                 ),
                 thickness = 1.dp,
-                color = palette.outline.copy(alpha = 0.55f)
+                color = palette.outline.copy(alpha = 0.5f)
             )
         }
     }

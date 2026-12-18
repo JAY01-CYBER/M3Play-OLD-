@@ -232,10 +232,14 @@ fun TopPlaylistScreen(
 
     val state = rememberLazyListState()
 
-    Box(
-        modifier = Modifier.fillMaxSize(),
+    com.jay.m3play.ui.theme.ArtworkExpressiveTheme(
+        model = songs?.firstOrNull()?.song?.thumbnailUrl,
     ) {
-        StageScreenBackdrop()
+        val artworkPalette = stagePalette()
+        Box(
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            StageScreenBackdrop(seedColor = artworkPalette.accentGlow)
 
         LazyColumn(
             state = state,
@@ -598,5 +602,6 @@ fun TopPlaylistScreen(
                 }
             }
         )
+        }
     }
 }

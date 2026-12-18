@@ -361,13 +361,18 @@ private fun MinimalVisitorDataCard(
     onResetClick: () -> Unit,
     onInfoClick: () -> Unit
 ) {
+    val palette = com.jay.m3play.ui.theme.stagePalette()
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(com.jay.m3play.ui.theme.StageRadius.card),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+            containerColor = palette.surface
+        ),
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp,
+            palette.outline.copy(alpha = 0.65f)
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {

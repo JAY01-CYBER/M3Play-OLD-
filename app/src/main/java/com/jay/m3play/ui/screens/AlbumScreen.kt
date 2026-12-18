@@ -208,8 +208,13 @@ fun AlbumScreen(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        StageScreenBackdrop()
+    com.jay.m3play.ui.theme.ArtworkExpressiveTheme(
+        model = albumWithSongs?.album?.thumbnailUrl,
+        initialSeed = albumWithSongs?.album?.themeColor?.let { Color(it) },
+    ) {
+        val artworkPalette = stagePalette()
+        Box(modifier = Modifier.fillMaxSize()) {
+            StageScreenBackdrop(seedColor = artworkPalette.accentGlow)
 
         LazyColumn(
             state = lazyListState,
@@ -726,6 +731,7 @@ fun AlbumScreen(
             colors = stageTopBarColors(transparent = transparentAppBar && !selection),
             scrollBehavior = scrollBehavior
         )
+    }
     }
 }
 

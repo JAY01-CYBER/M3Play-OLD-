@@ -20,7 +20,13 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import com.jay.m3play.ui.theme.Typography
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.SaverScope
@@ -28,14 +34,23 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.graphics.drawable.toBitmapOrNull
 import androidx.palette.graphics.Palette
+import coil3.asDrawable
+import coil3.imageLoader
+import coil3.request.ImageRequest
+import coil3.request.allowHardware
 import com.jay.m3play.constants.PlayerBackgroundStyle
 import com.google.material.color.dynamiccolor.DynamicScheme
 import com.google.material.color.hct.Hct
 import com.google.material.color.scheme.SchemeExpressive
 import com.google.material.color.score.Score
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 val DefaultThemeColor = Color(0xFF4285F4)
+
+val LocalPureBlack = staticCompositionLocalOf { false }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -68,11 +83,73 @@ fun OpenTuneTheme(
         MotionScheme.standard()
     }
 
+    CompositionLocalProvider(LocalPureBlack provides pureBlack) {
+        MaterialExpressiveTheme(
+            colorScheme = colorScheme,
+            typography = Typography,
+            shapes = AppShapes,
+            motionScheme = motionScheme,
+            content = content
+        )
+    }
+}
+
+/** Extracts the Material You seed colour from cover art without blocking composition. */
+@Composable
+fun rememberArtworkSeedColor(model: Any?, initial: Color? = null): Color? {
+    val context = LocalContext.current
+    var seed by remember(model, initial) { mutableStateOf(initial) }
+    LaunchedEffect(model) {
+        if (model == null) return@LaunchedEffect
+        val extracted = withContext(Dispatchers.IO) {
+            runCatching {
+                val result = context.imageLoader.execute(
+                    ImageRequest.Builder(context)
+                        .data(model)
+                        .size(96)
+                        .allowHardware(false)
+                        .build()
+                )
+                result.image
+                    ?.asDrawable(context.resources)
+                    ?.toBitmapOrNull()
+                    ?.extractThemeColor()
+            }.getOrNull()
+        }
+        if (extracted != null) seed = extracted
+    }
+    return seed
+}
+
+/**
+ * Rebuilds the Material 3 Expressive colour scheme from the screen's own cover art,
+ * so album and playlist screens take their colour from the artwork they show.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun ArtworkExpressiveTheme(
+    model: Any?,
+    initialSeed: Color? = null,
+    content: @Composable () -> Unit,
+) {
+    val parentScheme = MaterialTheme.colorScheme
+    val isDark = parentScheme.surface.luminance() < 0.5f
+    val pureBlack = LocalPureBlack.current
+    val seed = rememberArtworkSeedColor(model, initialSeed)
+    val scheme = remember(seed, isDark, pureBlack, parentScheme) {
+        if (seed == null) {
+            parentScheme
+        } else {
+            SchemeExpressive(Hct.fromInt(seed.toArgb()), isDark, 0.0)
+                .toColorScheme()
+                .pureBlack(pureBlack, isDark)
+        }
+    }
     MaterialExpressiveTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        shapes = AppShapes,
-        motionScheme = motionScheme,
+        colorScheme = scheme,
+        typography = MaterialTheme.typography,
+        shapes = MaterialTheme.shapes,
+        motionScheme = MotionScheme.expressive(),
         content = content
     )
 }

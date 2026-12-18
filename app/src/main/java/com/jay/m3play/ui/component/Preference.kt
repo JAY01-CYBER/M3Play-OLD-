@@ -68,44 +68,50 @@ fun PreferenceEntry(
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     val hapticsEnabled by rememberPreference(HapticsEnabledKey, defaultValue = true)
+    val palette = com.jay.m3play.ui.theme.stagePalette()
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(18.dp))
             .clickable(
-    enabled = isEnabled && onClick != null,
-    onClick = {
-        if (hapticsEnabled) Haptics.click(haptic, context)
-        onClick?.invoke()
-    },
+                enabled = isEnabled && onClick != null,
+                onClick = {
+                    if (hapticsEnabled) Haptics.click(haptic, context)
+                    onClick?.invoke()
+                }
             )
             .alpha(if (isEnabled) 1f else 0.5f)
-            .padding(horizontal = 20.dp, vertical = 16.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Icon with background
         if (icon != null) {
             Box(
                 modifier = Modifier
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(
-                        MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
-                    ),
+                    .size(42.dp)
+                    .clip(RoundedCornerShape(com.jay.m3play.ui.theme.StageRadius.tile))
+                    .background(MaterialTheme.colorScheme.secondaryContainer),
                 contentAlignment = Alignment.Center
             ) {
-                icon()
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.material3.LocalContentColor provides
+                        MaterialTheme.colorScheme.onSecondaryContainer
+                ) {
+                    icon()
+                }
             }
 
-            Spacer(Modifier.width(16.dp))
+            Spacer(Modifier.width(14.dp))
         }
 
-        // Title, description and content
         Column(
             verticalArrangement = Arrangement.Center,
             modifier = Modifier.weight(1f),
         ) {
-            ProvideTextStyle(MaterialTheme.typography.titleMedium) {
+            ProvideTextStyle(
+                MaterialTheme.typography.titleMedium.copy(
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
+                )
+            ) {
                 title()
             }
 
@@ -114,14 +120,13 @@ fun PreferenceEntry(
                 Text(
                     text = description,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = palette.textSecondary,
                 )
             }
 
             content?.invoke()
         }
 
-        // Trailing content
         if (trailingContent != null) {
             Spacer(Modifier.width(8.dp))
             trailingContent()
@@ -149,25 +154,36 @@ fun <T> ListPreference(
             onDismiss = { showDialog = false },
         ) {
             items(values) { value ->
+                val isSelected = value == selectedValue
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
+                        .padding(vertical = 3.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(
+                            if (isSelected) MaterialTheme.colorScheme.secondaryContainer
+                            else androidx.compose.ui.graphics.Color.Transparent
+                        )
                         .clickable {
                             showDialog = false
                             onValueSelected(value)
                         }
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
                 ) {
                     RadioButton(
-                        selected = value == selectedValue,
+                        selected = isSelected,
                         onClick = null,
                     )
 
                     Text(
                         text = valueText(value),
                         style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.padding(start = 16.dp),
+                        fontWeight = if (isSelected) androidx.compose.ui.text.font.FontWeight.SemiBold
+                        else androidx.compose.ui.text.font.FontWeight.Normal,
+                        color = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer
+                        else MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(start = 12.dp),
                     )
                 }
             }
@@ -227,6 +243,16 @@ fun SwitchPreference(
                 checked = checked,
                 onCheckedChange = onCheckedChange,
                 enabled = isEnabled,
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                    checkedTrackColor = MaterialTheme.colorScheme.primary,
+                    checkedIconColor = MaterialTheme.colorScheme.primary,
+                    checkedBorderColor = MaterialTheme.colorScheme.primary,
+                    uncheckedThumbColor = MaterialTheme.colorScheme.outline,
+                    uncheckedTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    uncheckedBorderColor = MaterialTheme.colorScheme.outline,
+                    uncheckedIconColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                ),
                 thumbContent = {
                     Icon(
                         painter = painterResource(
@@ -365,10 +391,9 @@ fun PreferenceGroupTitle(
     title: String,
     modifier: Modifier = Modifier,
 ) {
-    Text(
+    StageEyebrow(
         text = title,
-        style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.primary,
-        modifier = modifier.padding(start = 16.dp, bottom = 8.dp, top = 8.dp),
+        modifier = modifier.padding(start = 28.dp, bottom = 10.dp, top = 24.dp),
     )
 }

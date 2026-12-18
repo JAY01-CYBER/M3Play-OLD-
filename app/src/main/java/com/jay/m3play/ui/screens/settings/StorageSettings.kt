@@ -74,6 +74,7 @@ import com.jay.m3play.db.entities.Song
 import com.jay.m3play.extensions.tryOrNull
 import com.jay.m3play.ui.component.IconButton
 import com.jay.m3play.ui.component.ListPreference
+import com.jay.m3play.ui.component.SettingsPage
 import com.jay.m3play.ui.utils.backToMain
 import com.jay.m3play.ui.utils.formatFileSize
 import com.jay.m3play.utils.rememberPreference
@@ -140,13 +141,15 @@ fun StorageSettings(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    SettingsPage(
+        title = stringResource(R.string.storage),
+        navController = navController,
+        scrollBehavior = scrollBehavior,
+        verticalArrangement = Arrangement.spacedBy(com.jay.m3play.ui.theme.StageSpacing.lg)
+    ) {
         Column(
-            modifier = Modifier
-                .windowInsetsPadding(LocalPlayerAwareWindowInsets.current)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            modifier = Modifier.padding(horizontal = com.jay.m3play.ui.theme.StageSpacing.xl),
+            verticalArrangement = Arrangement.spacedBy(com.jay.m3play.ui.theme.StageSpacing.lg)
         ) {
             // Descargas
             StorageCard(
@@ -233,21 +236,6 @@ fun StorageSettings(
                 }
             )
         }
-
-        TopAppBar(
-            title = { Text(stringResource(R.string.storage)) },
-            navigationIcon = {
-                IconButton(
-                    onClick = navController::navigateUp,
-                    onLongClick = navController::backToMain,
-                ) {
-                    Icon(
-                        painterResource(R.drawable.arrow_back),
-                        contentDescription = null,
-                    )
-                }
-            },
-        )
     }
 
     // Bottom Sheet para gestionar canciones en caché
@@ -271,11 +259,16 @@ private fun StorageCard(
     onManageClick: (() -> Unit)?,
     extraContent: (@Composable () -> Unit)? = null
 ) {
+    val palette = com.jay.m3play.ui.theme.stagePalette()
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(com.jay.m3play.ui.theme.StageRadius.card),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+            containerColor = palette.surface
+        ),
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp,
+            palette.outline.copy(alpha = 0.65f)
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
@@ -283,23 +276,22 @@ private fun StorageCard(
             modifier = Modifier.padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Header con icono y título
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Box(
                     modifier = Modifier
-                        .size(40.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)),
+                        .size(42.dp)
+                        .clip(RoundedCornerShape(com.jay.m3play.ui.theme.StageRadius.tile))
+                        .background(MaterialTheme.colorScheme.secondaryContainer),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         painter = painterResource(icon),
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(24.dp)
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.size(22.dp)
                     )
                 }
 
@@ -588,11 +580,16 @@ private fun CachedSongItem(
     songInfo: CachedSongInfo,
     onDeleteClick: () -> Unit
 ) {
+    val palette = com.jay.m3play.ui.theme.stagePalette()
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+            containerColor = palette.surface
+        ),
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp,
+            palette.outline.copy(alpha = 0.65f)
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
