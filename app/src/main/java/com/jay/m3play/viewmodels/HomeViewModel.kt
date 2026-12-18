@@ -18,6 +18,7 @@ import com.jay.innertube.models.SongItem
 import com.jay.innertube.models.WatchEndpoint
 import com.jay.innertube.models.YTItem
 import com.jay.innertube.pages.ExplorePage
+import com.jay.innertube.pages.HomePage
 import com.jay.m3play.constants.InnerTubeCookieKey
 import com.jay.m3play.constants.toLocalDateTime
 import com.jay.m3play.db.MusicDatabase
@@ -54,8 +55,32 @@ class HomeViewModel @Inject constructor(
     // MEJORA 1: Estado de randomización
     val isRandomizing = MutableStateFlow(false)
 
-    private val homePager = HomeFeedPager { token -> YouTube.home(continuation = token) }
+    private var homeParams: String? = null
+    private val homePager = HomeFeedPager { token ->
+        YouTube.home(
+            continuation = token,
+            params = if (token == null) homeParams else null
+        )
+    }
     internal val homeFeed = homePager.state
+
+    /** Selected home feed chip, or null for the default home feed. */
+    val selectedHomeChip = MutableStateFlow<String?>(null)
+
+    fun selectHomeChip(chip: HomePage.Chip?) {
+        val isDeselect = chip == null || chip.title == selectedHomeChip.value
+        homeParams = if (isDeselect) null else chip?.endpoint?.params
+        selectedHomeChip.value = if (isDeselect) null else chip?.title
+        viewModelScope.launch(Dispatchers.IO) {
+            isRefreshing.value = true
+            try {
+                homePager.refresh(clear = true)
+                updateRemoteItems()
+            } finally {
+                isRefreshing.value = false
+            }
+        }
+    }
 
     fun loadMore() {
         viewModelScope.launch(Dispatchers.IO) { homePager.loadMore(); updateRemoteItems() }
@@ -69,6 +94,7 @@ class HomeViewModel @Inject constructor(
     }
 
     val quickPicks = MutableStateFlow<List<Song>?>(null)
+    val recap = MutableStateFlow<List<Song>?>(null)
     val forgottenFavorites = MutableStateFlow<List<Song>?>(null)
     val keepListening = MutableStateFlow<List<LocalItem>?>(null)
     val similarRecommendations = MutableStateFlow<List<SimilarRecommendation>?>(null)
@@ -99,6 +125,12 @@ class HomeViewModel @Inject constructor(
                 .first().shuffled().take(20)
 
             val fromTimeStamp = (System.currentTimeMillis() - 86400000 * 7 * 2).toLocalDateTime()
+
+            recap.value = database.mostPlayedSongs(
+                (System.currentTimeMillis() - 86400000L * 30).toLocalDateTime(),
+                limit = 20,
+            ).first().takeIf { it.isNotEmpty() }
+
             val keepListeningSongs = database.mostPlayedSongs(fromTimeStamp, limit = 15, offset = 5)
                 .first().shuffled().take(10)
             val keepListeningAlbums = database.mostPlayedAlbums(fromTimeStamp, limit = 8, offset = 2)
@@ -110,7 +142,7 @@ class HomeViewModel @Inject constructor(
                 (keepListeningSongs + keepListeningAlbums + keepListeningArtists).shuffled()
 
             allLocalItems.value =
-                (quickPicks.value.orEmpty() + forgottenFavorites.value.orEmpty() + keepListening.value.orEmpty())
+                (quickPicks.value.orEmpty() + recap.value.orEmpty() + forgottenFavorites.value.orEmpty() + keepListening.value.orEmpty())
                     .filter { it is Song || it is Album }
 
             if (YouTube.cookie != null) {

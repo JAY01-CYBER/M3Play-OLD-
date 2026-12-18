@@ -11,10 +11,12 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -69,6 +71,8 @@ import com.jay.m3play.ui.component.AlbumGridItem
 import com.jay.m3play.ui.component.AlbumListItem
 import com.jay.m3play.ui.component.ArtistGridItem
 import com.jay.m3play.ui.component.ArtistListItem
+import com.jay.m3play.ui.component.ExpressiveQuickAccessCard
+import com.jay.m3play.ui.component.ExpressiveSectionTitle
 import com.jay.m3play.ui.component.LocalMenuState
 import com.jay.m3play.ui.component.PlaylistGridItem
 import com.jay.m3play.ui.component.PlaylistListItem
@@ -209,7 +213,7 @@ fun LibraryMixScreen(
     val headerContent = @Composable {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(start = 16.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
         ) {
             SortHeader(
                 sortType = sortType,
@@ -227,10 +231,11 @@ fun LibraryMixScreen(
 
             Spacer(Modifier.weight(1f))
 
-            IconButton(
+            androidx.compose.material3.FilledTonalIconButton(
                 onClick = {
                     viewType = viewType.toggle()
                 },
+                shape = androidx.compose.foundation.shape.CircleShape,
                 modifier = Modifier.padding(start = 6.dp, end = 6.dp),
             ) {
                 Icon(
@@ -271,73 +276,18 @@ fun LibraryMixScreen(
                     }
 
                     item(
-                        key = "likedPlaylist",
-                        contentType = { CONTENT_TYPE_PLAYLIST },
+                        key = "quickAccess",
+                        contentType = CONTENT_TYPE_HEADER,
                     ) {
-                        PlaylistListItem(
-                            playlist = likedPlaylist,
-                            autoPlaylist = true,
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .clickable {
-                                        navController.navigate("auto_playlist/liked")
-                                    }
-                                    .animateItem(),
+                        QuickAccessGrid(
+                            onLiked = { navController.navigate("auto_playlist/liked") },
+                            onDownloaded = { navController.navigate("auto_playlist/downloaded") },
+                            onTop = { navController.navigate("top_playlist/$topSize") },
+                            onCached = { navController.navigate("cache_playlist/cached") },
                         )
                     }
 
-                    item(
-                        key = "downloadedPlaylist",
-                        contentType = { CONTENT_TYPE_PLAYLIST },
-                    ) {
-                        PlaylistListItem(
-                            playlist = downloadPlaylist,
-                            autoPlaylist = true,
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .clickable {
-                                        navController.navigate("auto_playlist/downloaded")
-                                    }
-                                    .animateItem(),
-                        )
-                    }
-
-                    item(
-                        key = "TopPlaylist",
-                        contentType = { CONTENT_TYPE_PLAYLIST },
-                    ) {
-                        PlaylistListItem(
-                            playlist = topPlaylist,
-                            autoPlaylist = true,
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .clickable {
-                                        navController.navigate("top_playlist/$topSize")
-                                    }
-                                    .animateItem(),
-                        )
-                    }
-                    item(
-                        key = "cachePlaylist",
-                        contentType = { CONTENT_TYPE_PLAYLIST },
-                    ) {
-                        PlaylistListItem(
-                            playlist = cachePlaylist,
-                            autoPlaylist = true,
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .clickable {
-                                        navController.navigate("cache_playlist/cached")
-                                    }
-                                    .animateItem(),
-                        )
-                    }
-
-                    items(
+                                        items(
                         items = allItems,
                         key = { it.id },
                         contentType = { CONTENT_TYPE_PLAYLIST },
@@ -505,90 +455,19 @@ fun LibraryMixScreen(
                     }
 
                     item(
-                        key = "likedPlaylist",
-                        contentType = { CONTENT_TYPE_PLAYLIST },
+                        key = "quickAccess",
+                        span = { GridItemSpan(maxLineSpan) },
+                        contentType = CONTENT_TYPE_HEADER,
                     ) {
-                        PlaylistGridItem(
-                            playlist = likedPlaylist,
-                            fillMaxWidth = true,
-                            autoPlaylist = true,
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .combinedClickable(
-                                        onClick = {
-                                            navController.navigate("auto_playlist/liked")
-                                        },
-                                    )
-                                    .animateItem(),
-                            context = context 
+                        QuickAccessGrid(
+                            onLiked = { navController.navigate("auto_playlist/liked") },
+                            onDownloaded = { navController.navigate("auto_playlist/downloaded") },
+                            onTop = { navController.navigate("top_playlist/$topSize") },
+                            onCached = { navController.navigate("cache_playlist/cached") },
                         )
                     }
 
-                    item(
-                        key = "downloadedPlaylist",
-                        contentType = { CONTENT_TYPE_PLAYLIST },
-                    ) {
-                        PlaylistGridItem(
-                            playlist = downloadPlaylist,
-                            fillMaxWidth = true,
-                            autoPlaylist = true,
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .combinedClickable(
-                                        onClick = {
-                                            navController.navigate("auto_playlist/downloaded")
-                                        },
-                                    )
-                                    .animateItem(),
-                            context = context 
-                        )
-                    }
-
-                    item(
-                        key = "TopPlaylist",
-                        contentType = { CONTENT_TYPE_PLAYLIST },
-                    ) {
-                        PlaylistGridItem(
-                            playlist = topPlaylist,
-                            fillMaxWidth = true,
-                            autoPlaylist = true,
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .combinedClickable(
-                                        onClick = {
-                                            navController.navigate("top_playlist/$topSize")
-                                        },
-                                    )
-                                    .animateItem(),
-                            context = context 
-                        )
-                    }
-                    
-                    item(
-                        key = "cachePlaylist",
-                        contentType = { CONTENT_TYPE_PLAYLIST },
-                    ) {
-                        PlaylistGridItem(
-                            playlist = cachePlaylist,
-                            fillMaxWidth = true,
-                            autoPlaylist = true,
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .combinedClickable(
-                                        onClick = {
-                                            navController.navigate("cache_playlist/cached")
-                                        },
-                                    )
-                                    .animateItem(),
-                            context = context 
-                        )
-                    }
-
-                    items(
+                                        items(
                         items = allItems,
                         key = { it.id },
                         contentType = { CONTENT_TYPE_PLAYLIST },
@@ -680,6 +559,63 @@ fun LibraryMixScreen(
                         }
                     }
                 }
+        }
+    }
+}
+
+@Composable
+private fun QuickAccessGrid(
+    onLiked: () -> Unit,
+    onDownloaded: () -> Unit,
+    onTop: () -> Unit,
+    onCached: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        ExpressiveSectionTitle(
+            title = stringResource(R.string.filter_library),
+            modifier = Modifier.padding(start = 4.dp, top = 0.dp, bottom = 2.dp),
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            ExpressiveQuickAccessCard(
+                title = stringResource(R.string.liked),
+                iconRes = R.drawable.favorite,
+                containerColor = colors.primaryContainer,
+                contentColor = colors.onPrimaryContainer,
+                onClick = onLiked,
+                modifier = Modifier.weight(1f),
+            )
+            ExpressiveQuickAccessCard(
+                title = stringResource(R.string.offline),
+                iconRes = R.drawable.offline,
+                containerColor = colors.secondaryContainer,
+                contentColor = colors.onSecondaryContainer,
+                onClick = onDownloaded,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            ExpressiveQuickAccessCard(
+                title = stringResource(R.string.my_top),
+                iconRes = R.drawable.trending_up,
+                containerColor = colors.tertiaryContainer,
+                contentColor = colors.onTertiaryContainer,
+                onClick = onTop,
+                modifier = Modifier.weight(1f),
+            )
+            ExpressiveQuickAccessCard(
+                title = stringResource(R.string.cached_playlist),
+                iconRes = R.drawable.cached,
+                containerColor = colors.surfaceContainerHighest,
+                contentColor = colors.onSurfaceVariant,
+                onClick = onCached,
+                modifier = Modifier.weight(1f),
+            )
         }
     }
 }

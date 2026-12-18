@@ -11,12 +11,15 @@ import android.annotation.SuppressLint
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.FlingBehavior
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
@@ -33,27 +36,30 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.Text
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults.Indicator
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.snapshotFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -73,10 +79,10 @@ import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.jay.innertube.models.AlbumItem
-import com.jay.innertube.models.PodcastItem
-import com.jay.innertube.models.EpisodeItem
 import com.jay.innertube.models.ArtistItem
+import com.jay.innertube.models.EpisodeItem
 import com.jay.innertube.models.PlaylistItem
+import com.jay.innertube.models.PodcastItem
 import com.jay.innertube.models.SongItem
 import com.jay.innertube.models.WatchEndpoint
 import com.jay.innertube.models.YTItem
@@ -86,7 +92,7 @@ import com.jay.m3play.LocalPlayerAwareWindowInsets
 import com.jay.m3play.LocalPlayerConnection
 import com.jay.m3play.R
 import com.jay.m3play.constants.AccountNameKey
-import com.jay.m3play.constants.GridThumbnailHeight
+import com.jay.m3play.constants.HapticsEnabledKey
 import com.jay.m3play.constants.InnerTubeCookieKey
 import com.jay.m3play.constants.ListItemHeight
 import com.jay.m3play.constants.ListThumbnailSize
@@ -105,14 +111,15 @@ import com.jay.m3play.playback.queues.YouTubeAlbumRadio
 import com.jay.m3play.playback.queues.YouTubeQueue
 import com.jay.m3play.ui.component.AlbumGridItem
 import com.jay.m3play.ui.component.ArtistGridItem
-import com.jay.m3play.ui.component.ChipsRow
 import com.jay.m3play.ui.component.HideOnScrollFAB
 import com.jay.m3play.ui.component.LocalMenuState
 import com.jay.m3play.ui.component.NavigationTitle
 import com.jay.m3play.ui.component.PlaylistGridItem
 import com.jay.m3play.ui.component.SongGridItem
 import com.jay.m3play.ui.component.SongListItem
+import com.jay.m3play.ui.component.TimeGreetingCard
 import com.jay.m3play.ui.component.YouTubeGridItem
+import com.jay.m3play.ui.component.YouTubeListItem
 import com.jay.m3play.ui.component.shimmer.GridItemPlaceHolder
 import com.jay.m3play.ui.component.shimmer.ShimmerHost
 import com.jay.m3play.ui.component.shimmer.TextPlaceholder
@@ -124,17 +131,16 @@ import com.jay.m3play.ui.menu.YouTubeArtistMenu
 import com.jay.m3play.ui.menu.YouTubePlaylistMenu
 import com.jay.m3play.ui.menu.YouTubeSongMenu
 import com.jay.m3play.ui.utils.SnapLayoutInfoProvider
-import com.jay.m3play.utils.rememberPreference
-import com.jay.m3play.constants.HapticsEnabledKey
 import com.jay.m3play.utils.Haptics
+import com.jay.m3play.utils.rememberPreference
 import com.jay.m3play.viewmodels.HomeViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.min
 import kotlin.random.Random
-import com.jay.m3play.ui.component.TimeGreetingCard
 
 @SuppressLint("UnusedBoxWithConstraintsScope")
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class, androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
@@ -155,6 +161,7 @@ fun HomeScreen(
     val mediaMetadata by playerConnection.mediaMetadata.collectAsStateWithLifecycle()
 
     val quickPicks by viewModel.quickPicks.collectAsStateWithLifecycle()
+    val recap by viewModel.recap.collectAsStateWithLifecycle()
     val forgottenFavorites by viewModel.forgottenFavorites.collectAsStateWithLifecycle()
     val keepListening by viewModel.keepListening.collectAsStateWithLifecycle()
     val similarRecommendations by viewModel.similarRecommendations.collectAsStateWithLifecycle()
@@ -162,6 +169,7 @@ fun HomeScreen(
     val localPlaylists by viewModel.localPlaylists.collectAsStateWithLifecycle()
     val homeFeed by viewModel.homeFeed.collectAsStateWithLifecycle()
     val homePage = homeFeed.page
+    val selectedHomeChip by viewModel.selectedHomeChip.collectAsStateWithLifecycle()
     val explorePage by viewModel.explorePage.collectAsStateWithLifecycle()
 
     val allLocalItems by viewModel.allLocalItems.collectAsStateWithLifecycle()
@@ -172,7 +180,9 @@ fun HomeScreen(
     val pullRefreshState = rememberPullToRefreshState()
 
     val quickPicksLazyGridState = rememberLazyGridState()
+    val recapLazyGridState = rememberLazyGridState()
     val forgottenFavoritesLazyGridState = rememberLazyGridState()
+    val remoteGridStates = remember { mutableMapOf<String, LazyGridState>() }
 
     val accountName by rememberPreference(AccountNameKey, "")
     val accountImageUrl by viewModel.accountImageUrl.collectAsStateWithLifecycle()
@@ -278,6 +288,55 @@ fun HomeScreen(
         }
     }
 
+    val onYtItemClick: (YTItem) -> Unit = { item ->
+        if (hapticsEnabled) Haptics.click(haptic, context)
+        when (item) {
+            is SongItem -> playerConnection.playQueue(
+                YouTubeQueue(
+                    item.endpoint ?: WatchEndpoint(videoId = item.id),
+                    item.toMediaMetadata()
+                )
+            )
+
+            is AlbumItem -> navController.navigate("album/${item.id}")
+            is ArtistItem -> navController.navigate("artist/${item.id}")
+            is PlaylistItem -> navController.navigate("online_playlist/${item.id}")
+            else -> Unit
+        }
+    }
+
+    val onYtItemLongClick: (YTItem) -> Unit = { item ->
+        if (hapticsEnabled) Haptics.longPress(haptic, context)
+        menuState.show {
+            when (item) {
+                is SongItem -> YouTubeSongMenu(
+                    song = item,
+                    navController = navController,
+                    onDismiss = menuState::dismiss
+                )
+
+                is AlbumItem -> YouTubeAlbumMenu(
+                    albumItem = item,
+                    navController = navController,
+                    onDismiss = menuState::dismiss
+                )
+
+                is ArtistItem -> YouTubeArtistMenu(
+                    artist = item,
+                    onDismiss = menuState::dismiss
+                )
+
+                is PlaylistItem -> YouTubePlaylistMenu(
+                    playlist = item,
+                    coroutineScope = scope,
+                    onDismiss = menuState::dismiss
+                )
+
+                else -> Unit
+            }
+        }
+    }
+
     val ytGridItem: @Composable (YTItem) -> Unit = { item ->
         YouTubeGridItem(
             item = item,
@@ -285,56 +344,10 @@ fun HomeScreen(
             isPlaying = isPlaying,
             coroutineScope = scope,
             thumbnailRatio = if (item is SongItem) 16f / 9f else 1f,
-            modifier = Modifier
-                .combinedClickable(
-                    onClick = {
-                        if (hapticsEnabled) Haptics.click(haptic, context)
-                        when (item) {
-                            is SongItem -> playerConnection.playQueue(
-                                YouTubeQueue(
-                                    item.endpoint ?: WatchEndpoint(
-                                        videoId = item.id
-                                    ), item.toMediaMetadata()
-                                )
-                            )
-
-                            is AlbumItem -> navController.navigate("album/${item.id}")
-                            is ArtistItem -> navController.navigate("artist/${item.id}")
-                            is PlaylistItem -> navController.navigate("online_playlist/${item.id}")
-                            else -> Unit
-                        }
-                    },
-                    onLongClick = {
-                        if (hapticsEnabled) Haptics.longPress(haptic, context)
-                        menuState.show {
-                            when (item) {
-                                is SongItem -> YouTubeSongMenu(
-                                    song = item,
-                                    navController = navController,
-                                    onDismiss = menuState::dismiss
-                                )
-
-                                is AlbumItem -> YouTubeAlbumMenu(
-                                    albumItem = item,
-                                    navController = navController,
-                                    onDismiss = menuState::dismiss
-                                )
-
-                                is ArtistItem -> YouTubeArtistMenu(
-                                    artist = item,
-                                    onDismiss = menuState::dismiss
-                                )
-
-                                is PlaylistItem -> YouTubePlaylistMenu(
-                                    playlist = item,
-                                    coroutineScope = scope,
-                                    onDismiss = menuState::dismiss
-                                )
-                                else -> Unit
-                            }
-                        }
-                    }
-                )
+            modifier = Modifier.combinedClickable(
+                onClick = { onYtItemClick(item) },
+                onLongClick = { onYtItemLongClick(item) }
+            )
         )
     }
 
@@ -357,7 +370,6 @@ fun HomeScreen(
         }
     }
 
-    // MEJORA 1: Usar PullToRefreshBox en lugar de modifier
     PullToRefreshBox(
         state = pullRefreshState,
         isRefreshing = isRefreshing,
@@ -378,9 +390,20 @@ fun HomeScreen(
         ) {
             val horizontalLazyGridItemWidthFactor = if (maxWidth * 0.475f >= 320.dp) 0.475f else 0.9f
             val horizontalLazyGridItemWidth = maxWidth * horizontalLazyGridItemWidthFactor
+            val compactRows = 4
+            val compactGridHeight = ListItemHeight * compactRows
+
             val quickPicksSnapLayoutInfoProvider = remember(quickPicksLazyGridState) {
                 SnapLayoutInfoProvider(
                     lazyGridState = quickPicksLazyGridState,
+                    positionInLayout = { layoutSize, itemSize ->
+                        (layoutSize * horizontalLazyGridItemWidthFactor / 2f - itemSize / 2f)
+                    }
+                )
+            }
+            val recapSnapLayoutInfoProvider = remember(recapLazyGridState) {
+                SnapLayoutInfoProvider(
+                    lazyGridState = recapLazyGridState,
                     positionInLayout = { layoutSize, itemSize ->
                         (layoutSize * horizontalLazyGridItemWidthFactor / 2f - itemSize / 2f)
                     }
@@ -395,18 +418,101 @@ fun HomeScreen(
                 )
             }
 
+            val quickPicksFlingBehavior = rememberSnapFlingBehavior(quickPicksSnapLayoutInfoProvider)
+            val recapFlingBehavior = rememberSnapFlingBehavior(recapSnapLayoutInfoProvider)
+            val forgottenFavoritesFlingBehavior = rememberSnapFlingBehavior(forgottenFavoritesSnapLayoutInfoProvider)
+
+            val localSongCompactGrid: @Composable (
+                title: String,
+                songs: List<Song>,
+                gridState: LazyGridState,
+                flingBehavior: FlingBehavior,
+                modifier: Modifier,
+            ) -> Unit = { title, songs, gridState, snapFlingBehavior, modifier ->
+                val rows = min(compactRows, songs.size)
+                val uniqueSongs = songs.distinctBy { it.id }
+                LazyHorizontalGrid(
+                    state = gridState,
+                    rows = GridCells.Fixed(rows),
+                    flingBehavior = snapFlingBehavior,
+                    contentPadding = WindowInsets.systemBars
+                        .only(WindowInsetsSides.Horizontal)
+                        .asPaddingValues(),
+                    modifier = modifier
+                        .fillMaxWidth()
+                        .height(ListItemHeight * rows)
+                ) {
+                    items(
+                        items = uniqueSongs,
+                        key = { it.id }
+                    ) { originalSong ->
+                        val song by database.song(originalSong.id)
+                            .collectAsStateWithLifecycle(initialValue = originalSong)
+
+                        SongListItem(
+                            song = song!!,
+                            showInLibraryIcon = true,
+                            isActive = song!!.id == mediaMetadata?.id,
+                            isPlaying = isPlaying,
+                            trailingContent = {
+                                IconButton(
+                                    onClick = {
+                                        if (hapticsEnabled) Haptics.click(haptic, context)
+                                        menuState.show {
+                                            SongMenu(
+                                                originalSong = song!!,
+                                                navController = navController,
+                                                onDismiss = menuState::dismiss
+                                            )
+                                        }
+                                    }
+                                ) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.more_vert),
+                                        contentDescription = null
+                                    )
+                                }
+                            },
+                            modifier = Modifier
+                                .width(horizontalLazyGridItemWidth)
+                                .combinedClickable(
+                                    onClick = {
+                                        if (hapticsEnabled) Haptics.click(haptic, context)
+                                        if (song!!.id == mediaMetadata?.id) {
+                                            playerConnection.player.togglePlayPause()
+                                        } else {
+                                            playerConnection.playQueue(YouTubeQueue.radio(song!!.toMediaMetadata()))
+                                        }
+                                    },
+                                    onLongClick = {
+                                        if (hapticsEnabled) Haptics.longPress(haptic, context)
+                                        menuState.show {
+                                            SongMenu(
+                                                originalSong = song!!,
+                                                navController = navController,
+                                                onDismiss = menuState::dismiss
+                                            )
+                                        }
+                                    }
+                                )
+                        )
+                    }
+                }
+            }
+
             LazyColumn(
                 state = lazylistState,
                 contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues()
             ) {
                 item {
-                 TimeGreetingCard(
-                  onSearchClick = onOpenSearch,
-             modifier = Modifier
-            .padding(horizontal = 16.dp, vertical = 12.dp)
-            .animateItem()
-    )
+                    TimeGreetingCard(
+                        onSearchClick = onOpenSearch,
+                        modifier = Modifier
+                            .padding(horizontal = 16.dp, vertical = 10.dp)
+                            .animateItem()
+                    )
                 }
+
                 item {
                     Row(
                         modifier = Modifier
@@ -414,7 +520,7 @@ fun HomeScreen(
                             .fillMaxWidth()
                             .animateItem()
                     ) {
-                        ChipsRow(
+                        com.jay.m3play.ui.component.ChipsRow(
                             chips = listOfNotNull(
                                 Pair("history", stringResource(R.string.history)),
                                 Pair("stats", stringResource(R.string.stats)),
@@ -440,9 +546,40 @@ fun HomeScreen(
                     }
                 }
 
+                // Server home feed chips (Mood, Workout, Energize, ...) like YouTube Music.
+                homePage?.chips?.takeIf { it.isNotEmpty() }?.let { chips ->
+                    item(key = "home_chips") {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState())
+                                .padding(horizontal = 12.dp, vertical = 4.dp)
+                                .animateItem(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            chips.forEach { chip ->
+                                val selected = selectedHomeChip == chip.title
+                                FilterChip(
+                                    selected = selected,
+                                    onClick = { viewModel.selectHomeChip(chip) },
+                                    label = { Text(chip.title) },
+                                    shape = CircleShape,
+                                    border = null,
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                        selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    ),
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // Quick picks (local library based, like YouTube Music)
                 quickPicks?.takeIf { it.isNotEmpty() }?.let { quickPicks ->
                     item {
-                        // MEJORA 2: Añadir botón Play All
                         val quickPicksTitle = stringResource(R.string.quick_picks)
                         NavigationTitle(
                             title = quickPicksTitle,
@@ -459,79 +596,46 @@ fun HomeScreen(
                     }
 
                     item {
-                        LazyHorizontalGrid(
-                            state = quickPicksLazyGridState,
-                            rows = GridCells.Fixed(4),
-                            flingBehavior = rememberSnapFlingBehavior(quickPicksSnapLayoutInfoProvider),
-                            contentPadding = WindowInsets.systemBars
-                                .only(WindowInsetsSides.Horizontal)
-                                .asPaddingValues(),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(ListItemHeight * 4)
-                                .animateItem()
-                        ) {
-                            items(
-                                // MEJORA 4: Prevenir duplicados
-                                items = quickPicks.distinctBy { it.id },
-                                key = { it.id }
-                            ) { originalSong ->
-                                // fetch song from database to keep updated
-                                val song by database.song(originalSong.id)
-                                    .collectAsStateWithLifecycle(initialValue = originalSong)
-
-                                SongListItem(
-                                    song = song!!,
-                                    showInLibraryIcon = true,
-                                    isActive = song!!.id == mediaMetadata?.id,
-                                    isPlaying = isPlaying,
-                                    trailingContent = {
-                                        IconButton(
-                                            onClick = {
-                                                if (hapticsEnabled) Haptics.click(haptic, context)
-                                                menuState.show {
-                                                    SongMenu(
-                                                        originalSong = song!!,
-                                                        navController = navController,
-                                                        onDismiss = menuState::dismiss
-                                                    )
-                                                }
-                                            }
-                                        ) {
-                                            Icon(
-                                                painter = painterResource(R.drawable.more_vert),
-                                                contentDescription = null
-                                            )
-                                        }
-                                    },
-                                    modifier = Modifier
-                                        .width(horizontalLazyGridItemWidth)
-                                        .combinedClickable(
-                                            onClick = {
-                                                if (hapticsEnabled) Haptics.click(haptic, context)
-                                                if (song!!.id == mediaMetadata?.id) {
-                                                    playerConnection.player.togglePlayPause()
-                                                } else {
-                                                    playerConnection.playQueue(YouTubeQueue.radio(song!!.toMediaMetadata()))
-                                                }
-                                            },
-                                            onLongClick = {
-                                                if (hapticsEnabled) Haptics.longPress(haptic, context)
-                                                menuState.show {
-                                                    SongMenu(
-                                                        originalSong = song!!,
-                                                        navController = navController,
-                                                        onDismiss = menuState::dismiss
-                                                    )
-                                                }
-                                            }
-                                        )
-                                )
-                            }
-                        }
+                        localSongCompactGrid(
+                            stringResource(R.string.quick_picks),
+                            quickPicks,
+                            quickPicksLazyGridState,
+                            quickPicksFlingBehavior,
+                            Modifier.animateItem()
+                        )
                     }
                 }
 
+                // Recap (most played songs in the last 30 days)
+                recap?.takeIf { it.isNotEmpty() }?.let { recap ->
+                    item {
+                        val recapTitle = stringResource(R.string.recap)
+                        NavigationTitle(
+                            title = recapTitle,
+                            modifier = Modifier.animateItem(),
+                            onPlayAllClick = {
+                                playerConnection.playQueue(
+                                    ListQueue(
+                                        title = recapTitle,
+                                        items = recap.distinctBy { it.id }.map { it.toMediaItem() }
+                                    )
+                                )
+                            }
+                        )
+                    }
+
+                    item {
+                        localSongCompactGrid(
+                            stringResource(R.string.recap),
+                            recap,
+                            recapLazyGridState,
+                            recapFlingBehavior,
+                            Modifier.animateItem()
+                        )
+                    }
+                }
+
+                // Listen again
                 keepListening?.takeIf { it.isNotEmpty() }?.let { keepListening ->
                     item {
                         NavigationTitle(
@@ -560,6 +664,106 @@ fun HomeScreen(
                     }
                 }
 
+                // YouTube Music home feed sections (Quick picks, Recap, Mixed for you, ...)
+                homePage?.sections?.forEachIndexed { sectionIndex, section ->
+                    val isSongSection = section.items.isNotEmpty() && section.items.all { it is SongItem }
+                    item(key = "section_title_${sectionIndex}_${section.title}") {
+                        NavigationTitle(
+                            title = section.title,
+                            label = section.label,
+                            thumbnail = section.thumbnail?.let { thumbnailUrl ->
+                                {
+                                    val shape =
+                                        if (section.endpoint?.isArtistEndpoint == true) CircleShape else RoundedCornerShape(
+                                            ThumbnailCornerRadius
+                                        )
+                                    AsyncImage(
+                                        model = thumbnailUrl,
+                                        contentDescription = null,
+                                        modifier = Modifier
+                                            .size(ListThumbnailSize)
+                                            .clip(shape)
+                                    )
+                                }
+                            },
+                            onClick = section.endpoint?.let { endpoint ->
+                                {
+                                    navController.navigate(
+                                        "youtube_browse/${endpoint.browseId}?params=${java.net.URLEncoder.encode(endpoint.params.orEmpty(), "UTF-8")}"
+                                    )
+                                }
+                            },
+                            onPlayAllClick = if (isSongSection) {
+                                {
+                                    playerConnection.playQueue(
+                                        ListQueue(
+                                            title = section.title,
+                                            items = section.items.filterIsInstance<SongItem>()
+                                                .map { it.toMediaMetadata().toMediaItem() }
+                                        )
+                                    )
+                                }
+                            } else null,
+                            modifier = Modifier.animateItem()
+                        )
+                    }
+
+                    item(key = "section_items_${sectionIndex}_${section.title}") {
+                        if (isSongSection) {
+                            // Compact 2-column song list like YouTube Music Quick picks.
+                            val rows = min(compactRows, section.items.size)
+                            val gridState = remoteGridStates.getOrPut("${sectionIndex}_${section.title}") { LazyGridState() }
+                            LazyHorizontalGrid(
+                                state = gridState,
+                                rows = GridCells.Fixed(rows),
+                                contentPadding = WindowInsets.systemBars
+                                    .only(WindowInsetsSides.Horizontal)
+                                    .asPaddingValues(),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(ListItemHeight * rows)
+                                    .animateItem()
+                            ) {
+                                items(
+                                    items = section.items.distinctBy { it.id },
+                                    key = { it.id }
+                                ) { item ->
+                                    YouTubeListItem(
+                                        item = item,
+                                        isActive = item.id == mediaMetadata?.id,
+                                        isPlaying = isPlaying,
+                                        trailingContent = {
+                                            IconButton(onClick = { onYtItemLongClick(item) }) {
+                                                Icon(
+                                                    painter = painterResource(R.drawable.more_vert),
+                                                    contentDescription = null
+                                                )
+                                            }
+                                        },
+                                        modifier = Modifier
+                                            .width(horizontalLazyGridItemWidth)
+                                            .combinedClickable(
+                                                onClick = { onYtItemClick(item) },
+                                                onLongClick = { onYtItemLongClick(item) }
+                                            )
+                                    )
+                                }
+                            }
+                        } else {
+                            LazyRow(
+                                contentPadding = WindowInsets.systemBars
+                                    .only(WindowInsetsSides.Horizontal)
+                                    .asPaddingValues(),
+                                modifier = Modifier.animateItem()
+                            ) {
+                                items(items = section.items) { item ->
+                                    ytGridItem(item)
+                                }
+                            }
+                        }
+                    }
+                }
+
                 accountPlaylists?.takeIf { it.isNotEmpty() }?.let { accountPlaylists ->
                     item {
                         NavigationTitle(
@@ -572,7 +776,7 @@ fun HomeScreen(
                                             .data(url)
                                             .diskCachePolicy(CachePolicy.ENABLED)
                                             .diskCacheKey(url)
-                                            .crossfade(false) // MEJORA 6: Sin crossfade para avatares
+                                            .crossfade(false)
                                             .build(),
                                         placeholder = painterResource(id = R.drawable.person),
                                         error = painterResource(id = R.drawable.person),
@@ -597,7 +801,6 @@ fun HomeScreen(
                         )
                     }
 
-
                     item {
                         LazyRow(
                             contentPadding = WindowInsets.systemBars
@@ -606,7 +809,6 @@ fun HomeScreen(
                             modifier = Modifier.animateItem()
                         ) {
                             items(
-                                // MEJORA 4: Prevenir duplicados
                                 items = accountPlaylists.distinctBy { it.id },
                                 key = { it.id },
                             ) { item ->
@@ -727,47 +929,6 @@ fun HomeScreen(
                     }
                 }
 
-                homePage?.sections?.forEach {
-                    item {
-                        NavigationTitle(
-                            title = it.title,
-                            onClick = it.endpoint?.let { endpoint ->
-                                { navController.navigate("youtube_browse/${endpoint.browseId}?params=${java.net.URLEncoder.encode(endpoint.params.orEmpty(), "UTF-8")}") }
-                            },
-                            label = it.label,
-                            thumbnail = it.thumbnail?.let { thumbnailUrl ->
-                                {
-                                    val shape =
-                                        if (it.endpoint?.isArtistEndpoint == true) CircleShape else RoundedCornerShape(
-                                            ThumbnailCornerRadius
-                                        )
-                                    AsyncImage(
-                                        model = thumbnailUrl,
-                                        contentDescription = null,
-                                        modifier = Modifier
-                                            .size(ListThumbnailSize)
-                                            .clip(shape)
-                                    )
-                                }
-                            },
-                            modifier = Modifier.animateItem()
-                        )
-                    }
-
-                    item {
-                        LazyRow(
-                            contentPadding = WindowInsets.systemBars
-                                .only(WindowInsetsSides.Horizontal)
-                                .asPaddingValues(),
-                            modifier = Modifier.animateItem()
-                        ) {
-                            items(it.items) { item ->
-                                ytGridItem(item)
-                            }
-                        }
-                    }
-                }
-
                 explorePage?.newReleaseAlbums?.let { newReleaseAlbums ->
                     item {
                         NavigationTitle(
@@ -795,30 +956,28 @@ fun HomeScreen(
                                     isActive = mediaMetadata?.album?.id == album.id,
                                     isPlaying = isPlaying,
                                     coroutineScope = scope,
-                                    modifier = Modifier
-                                        .combinedClickable(
-                                            onClick = {
-                                                navController.navigate("album/${album.id}")
-                                            },
-                                            onLongClick = {
-                                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                                menuState.show {
-                                                    YouTubeAlbumMenu(
-                                                        albumItem = album,
-                                                        navController = navController,
-                                                        onDismiss = menuState::dismiss
-                                                    )
-                                                }
+                                    modifier = Modifier.combinedClickable(
+                                        onClick = {
+                                            navController.navigate("album/${album.id}")
+                                        },
+                                        onLongClick = {
+                                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                            menuState.show {
+                                                YouTubeAlbumMenu(
+                                                    albumItem = album,
+                                                    navController = navController,
+                                                    onDismiss = menuState::dismiss
+                                                )
                                             }
-                                        )
-                                        .animateItem()
+                                        }
+                                    )
+                                    .animateItem()
                                 )
                             }
                         }
                     }
                 }
 
-                // MEJORA 5: Shimmer solo durante carga inicial
                 if (isLoading && homePage?.sections.isNullOrEmpty()) {
                     item(key = "loading_shimmer") {
                         ShimmerHost(
@@ -841,7 +1000,6 @@ fun HomeScreen(
 
                 forgottenFavorites?.takeIf { it.isNotEmpty() }?.let { forgottenFavorites ->
                     item {
-                        // MEJORA 2: Añadir botón Play All
                         val forgottenFavoritesTitle = stringResource(R.string.forgotten_favorites)
                         NavigationTitle(
                             title = forgottenFavoritesTitle,
@@ -858,88 +1016,29 @@ fun HomeScreen(
                     }
 
                     item {
-                        // take min in case list size is less than 4
-                        val rows = min(4, forgottenFavorites.size)
-                        LazyHorizontalGrid(
-                            state = forgottenFavoritesLazyGridState,
-                            rows = GridCells.Fixed(rows),
-                            flingBehavior = rememberSnapFlingBehavior(
-                                forgottenFavoritesSnapLayoutInfoProvider
-                            ),
-                            contentPadding = WindowInsets.systemBars
-                                .only(WindowInsetsSides.Horizontal)
-                                .asPaddingValues(),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(ListItemHeight * rows)
-                                .animateItem()
-                        ) {
-                            items(
-                                // MEJORA 4: Prevenir duplicados
-                                items = forgottenFavorites.distinctBy { it.id },
-                                key = { it.id }
-                            ) { originalSong ->
-                                val song by database.song(originalSong.id)
-                                    .collectAsStateWithLifecycle(initialValue = originalSong)
-
-                                SongListItem(
-                                    song = song!!,
-                                    showInLibraryIcon = true,
-                                    isActive = song!!.id == mediaMetadata?.id,
-                                    isPlaying = isPlaying,
-                                    trailingContent = { // MEJORA 3: Botón de menú explícito
-                                        IconButton(
-                                            onClick = {
-                                                if (hapticsEnabled) Haptics.click(haptic, context)
-                                                menuState.show {
-                                                    SongMenu(
-                                                        originalSong = song!!,
-                                                        navController = navController,
-                                                        onDismiss = menuState::dismiss
-                                                    )
-                                                }
-                                            }
-                                        ) {
-                                            Icon(
-                                                painter = painterResource(R.drawable.more_vert),
-                                                contentDescription = null
-                                            )
-                                        }
-                                    },
-                                    modifier = Modifier
-                                        .width(horizontalLazyGridItemWidth)
-                                        .combinedClickable(
-                                            onClick = {
-                                                if (hapticsEnabled) Haptics.click(haptic, context)
-                                                if (song!!.id == mediaMetadata?.id) {
-                                                    playerConnection.player.togglePlayPause()
-                                                } else {
-                                                    playerConnection.playQueue(YouTubeQueue.radio(song!!.toMediaMetadata()))
-                                                }
-                                            },
-                                            onLongClick = {
-                                                if (hapticsEnabled) Haptics.longPress(haptic, context)
-                                                menuState.show {
-                                                    SongMenu(
-                                                        originalSong = song!!,
-                                                        navController = navController,
-                                                        onDismiss = menuState::dismiss
-                                                    )
-                                                }
-                                            }
-                                        )
-                                )
-                            }
-                        }
+                        localSongCompactGrid(
+                            stringResource(R.string.forgotten_favorites),
+                            forgottenFavorites,
+                            forgottenFavoritesLazyGridState,
+                            forgottenFavoritesFlingBehavior,
+                            Modifier.animateItem()
+                        )
                     }
                 }
+
                 if (homeFeed.loadingMore || homeFeed.refreshing || homeFeed.failed) {
                     item(key = "home_feed_status") {
-                        Column(Modifier.fillMaxWidth().padding(24.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally) {
+                        Column(
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(24.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
                             if (homeFeed.failed) {
-                                Text(stringResource(R.string.home_feed_error),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(
+                                    stringResource(R.string.home_feed_error),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                                 androidx.compose.material3.FilledTonalButton(onClick = viewModel::retryHome) {
                                     Text(stringResource(R.string.retry_loading))
                                 }
