@@ -1575,13 +1575,21 @@ object YouTube {
                     ?.content
                     ?.sectionListRenderer
             InnertubeLogger.d("home() sectionListRender contents size: ${sectionListRender?.contents?.size ?: 0}")
-            val carousels = sectionListRender?.contents?.mapNotNull { it.musicCarouselShelfRenderer } ?: emptyList()
-            InnertubeLogger.d("home() carousels count: ${carousels.size}")
-            val sections =
-                carousels
-                    .mapNotNull {
-                        HomePage.Section.fromMusicCarouselShelfRenderer(it)
-                    }.toMutableList()
+            InnertubeLogger.d("home() sectionListRender contents size: ${sectionListRender?.contents?.size ?: 0}")
+            val sections = mutableListOf<HomePage.Section>()
+            sectionListRender?.contents?.forEach { content ->
+                content.musicCarouselShelfRenderer?.let { carousel ->
+                    HomePage.Section.fromMusicCarouselShelfRenderer(carousel)?.let { sections.add(it) }
+                }
+                content.musicShelfRenderer?.let { shelf ->
+                    HomePage.Section.fromMusicShelfRenderer(shelf)?.let { sections.add(it) }
+                }
+                content.itemSectionRenderer?.contents?.forEach { inner ->
+                    inner.musicShelfRenderer?.let { shelf ->
+                        HomePage.Section.fromMusicShelfRenderer(shelf)?.let { sections.add(it) }
+                    }
+                }
+            }
             InnertubeLogger.d("home() sections parsed: ${sections.size}")
             val chips =
                 sectionListRender
@@ -1602,17 +1610,24 @@ object YouTube {
                     ?.sectionListContinuation
                     ?.continuations
                     ?.getContinuation()
-            HomePage(
-                null,
-                response.continuationContents
-                    ?.sectionListContinuation
-                    ?.contents
-                    ?.mapNotNull { it.musicCarouselShelfRenderer }
-                    ?.mapNotNull {
-                        HomePage.Section.fromMusicCarouselShelfRenderer(it)
-                    }.orEmpty(),
-                continuation,
-            )
+            val sections = mutableListOf<HomePage.Section>()
+            response.continuationContents
+                ?.sectionListContinuation
+                ?.contents
+                ?.forEach { content ->
+                    content.musicCarouselShelfRenderer?.let { carousel ->
+                        HomePage.Section.fromMusicCarouselShelfRenderer(carousel)?.let { sections.add(it) }
+                    }
+                    content.musicShelfRenderer?.let { shelf ->
+                        HomePage.Section.fromMusicShelfRenderer(shelf)?.let { sections.add(it) }
+                    }
+                    content.itemSectionRenderer?.contents?.forEach { inner ->
+                        inner.musicShelfRenderer?.let { shelf ->
+                            HomePage.Section.fromMusicShelfRenderer(shelf)?.let { sections.add(it) }
+                        }
+                    }
+                }
+            HomePage(null, sections, continuation)
         }
 
     suspend fun mixedForYou(): Result<List<PlaylistItem>> =

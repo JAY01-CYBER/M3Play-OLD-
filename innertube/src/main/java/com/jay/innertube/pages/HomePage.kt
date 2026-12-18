@@ -14,6 +14,7 @@ import com.jay.innertube.models.EpisodeItem
 import com.jay.innertube.models.MusicCarouselShelfRenderer
 import com.jay.innertube.models.MusicMultiRowListItemRenderer
 import com.jay.innertube.models.MusicResponsiveListItemRenderer
+import com.jay.innertube.models.MusicShelfRenderer
 import com.jay.innertube.models.MusicTwoRowItemRenderer
 import com.jay.innertube.models.PlaylistItem
 import com.jay.innertube.models.PodcastItem
@@ -82,7 +83,7 @@ data class HomePage(
                     .mapNotNull { fromMusicMultiRowListItemRenderer(it) }
                     .let { items.addAll(it) }
 
-                // Parse musicResponsiveListItemRenderer items (quick picks songs)
+                // Parse musicResponsiveListItemRenderer items (quick picks, recap, list rows)
                 renderer.contents.mapNotNull { it.musicResponsiveListItemRenderer }
                     .mapNotNull { fromMusicResponsiveListItemRenderer(it) }
                     .let { items.addAll(it) }
@@ -125,9 +126,92 @@ data class HomePage(
                 )
             }
 
-            private fun fromMusicResponsiveListItemRenderer(renderer: MusicResponsiveListItemRenderer): SongItem? {
-                // Quick picks uses musicResponsiveListItemRenderer for songs
-                if (!renderer.isSong) return null
+            private fun fromMusicResponsiveListItemRenderer(renderer: MusicResponsiveListItemRenderer): YTItem? {
+                val title = renderer.flexColumns
+                    .firstOrNull()
+                    ?.musicResponsiveListItemFlexColumnRenderer
+                    ?.text
+                    ?.runs
+                    ?.firstOrNull()
+                    ?.text ?: return null
+                val thumbnail = renderer.thumbnail?.getThumbnailUrl() ?: return null
+
+                // List rows can hold songs (Quick picks, Recap), playlists, albums or artists.
+                if (!renderer.isSong) {
+                    val browseEndpoint = renderer.navigationEndpoint?.browseEndpoint
+                    val playEndpoint = renderer.overlay
+                        ?.musicItemThumbnailOverlayRenderer
+                        ?.content
+                        ?.musicPlayButtonRenderer
+                        ?.playNavigationEndpoint
+                        ?.watchPlaylistEndpoint
+                    return when {
+                        renderer.isPlaylist || renderer.isPodcast || renderer.isUserChannel ->
+                            browseEndpoint?.browseId?.let { browseId ->
+                                PlaylistItem(
+                                    id = browseId.removePrefix("VL"),
+                                    title = title,
+                                    author = renderer.flexColumns
+                                        .getOrNull(1)
+                                        ?.musicResponsiveListItemFlexColumnRenderer
+                                        ?.text
+                                        ?.runs
+                                        ?.splitBySeparator()
+                                        ?.getOrNull(0)
+                                        ?.firstOrNull()
+                                        ?.let { run ->
+                                            Artist(
+                                                name = run.text,
+                                                id = run.navigationEndpoint?.browseEndpoint?.browseId
+                                            )
+                                        },
+                                    songCountText = null,
+                                    thumbnail = thumbnail,
+                                    playEndpoint = playEndpoint ?: renderer.navigationEndpoint?.watchPlaylistEndpoint,
+                                    shuffleEndpoint = null,
+                                    radioEndpoint = null,
+                                    isPodcast = renderer.isPodcast,
+                                )
+                            }
+                        renderer.isAlbum ->
+                            browseEndpoint?.browseId?.let { browseId ->
+                                AlbumItem(
+                                    browseId = browseId,
+                                    playlistId = playEndpoint?.playlistId ?: return null,
+                                    title = title,
+                                    artists = renderer.flexColumns
+                                        .getOrNull(1)
+                                        ?.musicResponsiveListItemFlexColumnRenderer
+                                        ?.text
+                                        ?.runs
+                                        ?.splitBySeparator()
+                                        ?.getOrNull(0)
+                                        ?.oddElements()
+                                        ?.map { run ->
+                                            Artist(
+                                                name = run.text,
+                                                id = run.navigationEndpoint?.browseEndpoint?.browseId
+                                            )
+                                        },
+                                    thumbnail = thumbnail,
+                                    explicit = renderer.badges?.any {
+                                        it.musicInlineBadgeRenderer?.icon?.iconType == "MUSIC_EXPLICIT_BADGE"
+                                    } == true,
+                                )
+                            }
+                        renderer.isArtist ->
+                            browseEndpoint?.browseId?.let { browseId ->
+                                ArtistItem(
+                                    id = browseId,
+                                    title = title,
+                                    thumbnail = thumbnail,
+                                    shuffleEndpoint = null,
+                                    radioEndpoint = null,
+                                )
+                            }
+                        else -> null
+                    }
+                }
 
                 val secondaryLine = renderer.flexColumns
                     .getOrNull(1)
@@ -139,13 +223,7 @@ data class HomePage(
 
                 return SongItem(
                     id = renderer.videoId ?: return null,
-                    title = renderer.flexColumns
-                        .firstOrNull()
-                        ?.musicResponsiveListItemFlexColumnRenderer
-                        ?.text
-                        ?.runs
-                        ?.firstOrNull()
-                        ?.text ?: return null,
+                    title = title,
                     artists = secondaryLine.getOrNull(0)?.oddElements()?.map {
                         Artist(
                             name = it.text,
@@ -161,11 +239,39 @@ data class HomePage(
                             )
                         },
                     duration = secondaryLine.lastOrNull()?.firstOrNull()?.text?.parseTime(),
-                    thumbnail = renderer.thumbnail?.getThumbnailUrl() ?: return null,
+                    thumbnail = thumbnail,
                     explicit = renderer.badges?.find {
                         it.musicInlineBadgeRenderer?.icon?.iconType == "MUSIC_EXPLICIT_BADGE"
                     } != null,
                     isEpisode = renderer.isEpisode
+                )
+            }
+
+            /**
+             * Some home rows (for example song lists and shelf sections) come as
+             * a musicShelfRenderer instead of a musicCarouselShelfRenderer.
+             */
+            fun fromMusicShelfRenderer(renderer: MusicShelfRenderer): Section? {
+                val title = renderer.title?.runs?.firstOrNull()?.text ?: return null
+                val items = mutableListOf<YTItem>()
+                val contents = renderer.contents.orEmpty()
+
+                contents.mapNotNull { it.musicResponsiveListItemRenderer }
+                    .mapNotNull { fromMusicResponsiveListItemRenderer(it) }
+                    .let { items.addAll(it) }
+
+                contents.mapNotNull { it.musicMultiRowListItemRenderer }
+                    .mapNotNull { fromMusicMultiRowListItemRenderer(it) }
+                    .let { items.addAll(it) }
+
+                if (items.isEmpty()) return null
+
+                return Section(
+                    title = title,
+                    label = null,
+                    thumbnail = null,
+                    endpoint = renderer.moreContentButton?.buttonRenderer?.navigationEndpoint?.browseEndpoint,
+                    items = items
                 )
             }
 

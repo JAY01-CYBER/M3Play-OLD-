@@ -7,7 +7,7 @@
 package com.jay.m3play.ui.screens.library
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
@@ -20,7 +20,8 @@ import androidx.navigation.NavController
 import com.jay.m3play.R
 import com.jay.m3play.constants.ChipSortTypeKey
 import com.jay.m3play.constants.LibraryFilter
-import com.jay.m3play.ui.component.ChipsRow
+import com.jay.m3play.ui.component.ExpressiveFilterChipsRow
+import com.jay.m3play.ui.component.ExpressiveLibraryHeader
 import com.jay.m3play.ui.component.VerticalFastScroller
 import com.jay.m3play.utils.rememberEnumPreference
 
@@ -31,25 +32,28 @@ fun LibraryScreen(navController: NavController) {
     val lazyListState = rememberLazyListState()
 
     val filterContent = @Composable {
-        Row {
-            ChipsRow(
+        Column {
+            ExpressiveLibraryHeader(
+                title = stringResource(R.string.filter_library),
+            )
+            ExpressiveFilterChipsRow(
                 chips =
                     listOf(
-                        LibraryFilter.PLAYLISTS to stringResource(R.string.filter_playlists),
-                        LibraryFilter.SONGS to stringResource(R.string.filter_songs),
-                        LibraryFilter.ALBUMS to stringResource(R.string.filter_albums),
-                        LibraryFilter.ARTISTS to stringResource(R.string.filter_artists),
+                        Triple(LibraryFilter.PLAYLISTS, stringResource(R.string.filter_playlists), R.drawable.queue_music),
+                        Triple(LibraryFilter.SONGS, stringResource(R.string.filter_songs), R.drawable.music_note),
+                        Triple(LibraryFilter.ALBUMS, stringResource(R.string.filter_albums), R.drawable.album),
+                        Triple(LibraryFilter.ARTISTS, stringResource(R.string.filter_artists), R.drawable.person),
                     ),
-                currentValue = filterType,
-                onValueUpdate = {
+                selectedValue = filterType,
+                onValueSelect = { value ->
                     filterType =
-                        if (filterType == it) {
+                        if (filterType == value) {
                             LibraryFilter.LIBRARY
                         } else {
-                            it
+                            value
                         }
                 },
-                modifier = Modifier.weight(1f),
+                modifier = Modifier,
             )
         }
     }
