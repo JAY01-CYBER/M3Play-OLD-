@@ -13,6 +13,7 @@ import com.jay.innertube.pages.MoodAndGenres
 import com.jay.m3play.utils.reportException
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -20,17 +21,29 @@ import javax.inject.Inject
 class MoodAndGenresViewModel
 @Inject
 constructor() : ViewModel() {
-    val moodAndGenres = MutableStateFlow<List<MoodAndGenres>?>(null)
+    private val _moodAndGenres = MutableStateFlow<List<MoodAndGenres>?>(null)
+    val moodAndGenres: StateFlow<List<MoodAndGenres>?> = _moodAndGenres
+
+    val isRefreshing = MutableStateFlow(false)
+    val error = MutableStateFlow<Throwable?>(null)
 
     init {
+        load()
+    }
+
+    fun load() {
         viewModelScope.launch {
+            isRefreshing.value = true
+            error.value = null
             YouTube
                 .moodAndGenres()
                 .onSuccess {
-                    moodAndGenres.value = it
+                    _moodAndGenres.value = it
                 }.onFailure {
                     reportException(it)
+                    error.value = it
                 }
+            isRefreshing.value = false
         }
     }
 }

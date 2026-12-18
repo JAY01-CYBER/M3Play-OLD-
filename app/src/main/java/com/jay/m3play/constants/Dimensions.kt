@@ -36,8 +36,8 @@ val SmallGridThumbnailHeight = 104.dp
 val GridThumbnailHeight = 128.dp
 val AlbumThumbnailSize = 144.dp
 
-val ThumbnailCornerRadius = 6.dp
-val ThumbnailCornerRadiusV2 = 6.dp
+val ThumbnailCornerRadius = 14.dp
+val ThumbnailCornerRadiusV2 = 14.dp
 val ThumbnailCornerRadiusVariant = 25.dp
 val PlayerHorizontalPadding = 32.dp
 
