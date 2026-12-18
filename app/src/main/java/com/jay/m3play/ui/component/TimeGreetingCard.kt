@@ -32,6 +32,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -202,7 +203,7 @@ fun TimeGreetingCard(
                 Spacer(modifier = Modifier.height(22.dp))
 
                 StageEyebrow(
-                    text = greeting.uppercase(Locale.getDefault()),
+                    text = greeting.uppercase(LocalLocale.current.platformLocale),
                     color = palette.accent
                 )
 

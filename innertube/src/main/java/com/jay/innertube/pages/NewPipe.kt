@@ -22,7 +22,7 @@ import org.schabi.newpipe.extractor.stream.StreamInfo
 import java.io.IOException
 import java.net.Proxy
 
-private class NewPipeDownloaderImpl(
+internal class NewPipeDownloaderImpl(
     proxy: Proxy?,
     proxyAuth: String?,
 ) : Downloader() {
@@ -47,12 +47,15 @@ private class NewPipeDownloaderImpl(
             .Builder()
             .proxy(proxy)
             .proxyAuthenticator { _, response ->
-                proxyAuth?.let { auth ->
+                val auth = proxyAuth
+                if (auth != null && response.request.header("Proxy-Authorization") == null) {
                     response.request
                         .newBuilder()
                         .header("Proxy-Authorization", auth)
                         .build()
-                } ?: response.request
+                } else {
+                    null
+                }
             }.build()
 
     @Throws(IOException::class, ReCaptchaException::class)

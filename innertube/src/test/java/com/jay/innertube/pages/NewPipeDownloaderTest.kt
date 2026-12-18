@@ -6,6 +6,7 @@
 
 package com.jay.innertube.pages
 
+import com.jay.innertube.NewPipeDownloaderImpl
 import com.sun.net.httpserver.HttpServer
 import org.junit.After
 import org.junit.Assert.*
