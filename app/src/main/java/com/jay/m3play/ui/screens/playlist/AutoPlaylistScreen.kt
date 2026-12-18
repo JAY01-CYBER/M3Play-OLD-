@@ -110,9 +110,13 @@ import com.jay.m3play.ui.component.StageActionRow
 import com.jay.m3play.ui.component.StageEyebrow
 import com.jay.m3play.ui.component.StageHeroArtwork
 import com.jay.m3play.ui.component.StageHeroSection
-import com.jay.m3play.ui.component.StageMeta
+import com.jay.m3play.ui.component.StageMetaPills
 import com.jay.m3play.ui.component.StagePrimaryActionButton
+import com.jay.m3play.ui.component.StageScreenBackdrop
 import com.jay.m3play.ui.component.StageTitle
+import com.jay.m3play.ui.component.StageTopBarButton
+import com.jay.m3play.ui.component.StageTopBarTitle
+import com.jay.m3play.ui.component.stageTopBarColors
 import com.jay.m3play.ui.component.stageDescriptionStyle
 import com.jay.m3play.ui.component.SongListItem
 import com.jay.m3play.ui.theme.StageSpacing
@@ -320,6 +324,8 @@ fun AutoPlaylistScreen(
     val (sortDescending, onSortDescendingChange) = rememberPreference(SongSortDescendingKey, true)
 
     Box(modifier = Modifier.fillMaxSize()) {
+        StageScreenBackdrop()
+
         VerticalFastScroller(
             listState = state,
             topContentPadding = 16.dp,
@@ -366,11 +372,11 @@ fun AutoPlaylistScreen(
 
                                     Spacer(Modifier.height(StageSpacing.sm))
 
-                                    StageMeta(
-                                        text = buildString {
-                                            append(pluralStringResource(R.plurals.n_song, songs!!.size, songs!!.size))
-                                            append(" • ${makeTimeString(likeLength * 1000L)}")
-                                        }
+                                    StageMetaPills(
+                                        items = listOf(
+                                            pluralStringResource(R.plurals.n_song, songs!!.size, songs!!.size),
+                                            makeTimeString(likeLength * 1000L)
+                                        )
                                     )
 
                                     Spacer(Modifier.height(StageSpacing.md))
@@ -637,15 +643,15 @@ fun AutoPlaylistScreen(
                         )
                     }
                     else -> {
-                        Text(
+                        StageTopBarTitle(
                             text = playlist,
-                            style = MaterialTheme.typography.titleLarge
+                            visible = !transparentAppBar
                         )
                     }
                 }
             },
             navigationIcon = {
-                IconButton(
+                StageTopBarButton(
                     onClick = {
                         when {
                             isSearching -> {
@@ -666,15 +672,11 @@ fun AutoPlaylistScreen(
                             navController.backToMain()
                         }
                     },
-                    animatePress = false,
-                ) {
-                    Icon(
-                        painter = painterResource(
-                            if (selection) R.drawable.close else R.drawable.arrow_back
-                        ),
-                        contentDescription = null
-                    )
-                }
+                    icon = painterResource(
+                        if (selection) R.drawable.close else R.drawable.arrow_back
+                    ),
+                    contentDescription = null
+                )
             },
             actions = {
                 if (selection) {
@@ -724,11 +726,7 @@ fun AutoPlaylistScreen(
                     }
                 }
             },
-            colors = if (transparentAppBar && !selection && !isSearching) {
-                TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
-            } else {
-                TopAppBarDefaults.topAppBarColors()
-            },
+            colors = stageTopBarColors(transparent = transparentAppBar && !selection && !isSearching),
             scrollBehavior = scrollBehavior
         )
     }

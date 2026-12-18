@@ -208,6 +208,8 @@ import com.jay.m3play.ui.component.IconButton
 import com.jay.m3play.ui.component.FloatingNavItem
 import com.jay.m3play.ui.component.FloatingNavigationBar
 import com.jay.m3play.ui.component.LocalMenuState
+import com.jay.m3play.ui.component.StageAppTopBar
+import com.jay.m3play.ui.component.StageTopBarButton
 import com.jay.m3play.ui.component.LocaleManager
 import com.jay.m3play.ui.utils.AppMotion
 import com.jay.m3play.ui.utils.ExpressiveMotion
@@ -759,41 +761,16 @@ class MainActivity : ComponentActivity() {
                                     .zIndex(3f)
                             ) {
                                 if (shouldShowTopBar && !active && !isSearchRoute) {
-                                    TopAppBar(
-                                        title = {
-                                            Row(
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                            ) {
-                                                Icon(
-                                                    painter = painterResource(R.drawable.music_note),
-                                                    contentDescription = null,
-                                                    tint = MaterialTheme.colorScheme.primary,
-                                                    modifier = Modifier.size(24.dp)
-                                                )
-                                                Text(
-                                                    text = stringResource(R.string.app_name),
-                                                    style = MaterialTheme.typography.titleLargeEmphasized
-                                                )
-                                            }
-                                        },
+                                    StageAppTopBar(
+                                        title = stringResource(R.string.app_name),
                                         modifier = Modifier.fillMaxWidth(),
-                                        colors = TopAppBarDefaults.topAppBarColors(
-                                            containerColor = MaterialTheme.colorScheme.surface,
-                                            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
-                                        ),
                                         actions = {
-                                            Row(
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.spacedBy(0.dp),
-                                                modifier = Modifier.padding(end = 4.dp)
-                                            ) {
                                             val context = LocalContext.current
                                             val viewModel: NewReleaseViewModel = hiltViewModel()
                                             val hasNewReleases by viewModel.hasNewReleases.collectAsStateWithLifecycle()
 
-                                            Box(modifier = Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                                                androidx.compose.material3.IconButton(
+                                            Box(contentAlignment = Alignment.TopEnd) {
+                                                StageTopBarButton(
                                                     onClick = {
                                                         try {
                                                             viewModel.markNewReleasesAsSeen()
@@ -802,35 +779,26 @@ class MainActivity : ComponentActivity() {
                                                             e.printStackTrace()
                                                             Toast.makeText(context, R.string.navigation_error, Toast.LENGTH_SHORT).show()
                                                         }
-                                                    }
-                                                ) {
-                                                    Icon(
-                                                        painter = painterResource(R.drawable.notification_on),
-                                                        contentDescription = stringResource(R.string.release_notes),
-                                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                                    )
-                                                }
+                                                    },
+                                                    icon = painterResource(R.drawable.notification_on),
+                                                    contentDescription = stringResource(R.string.release_notes)
+                                                )
                                                 if (hasNewReleases) {
                                                     Box(
                                                         modifier = Modifier
-                                                            .align(Alignment.TopEnd)
-                                                            .padding(top = 10.dp, end = 10.dp)
-                                                            .size(8.dp)
+                                                            .padding(top = 2.dp, end = 2.dp)
+                                                            .size(9.dp)
                                                             .clip(CircleShape)
                                                             .background(MaterialTheme.colorScheme.error)
-                                                            .border(1.dp, MaterialTheme.colorScheme.surface, CircleShape)
+                                                            .border(2.dp, MaterialTheme.colorScheme.surface, CircleShape)
                                                     )
                                                 }
                                             }
-                                            androidx.compose.material3.IconButton(
-                                                onClick = { onActiveChange(true) }
-                                            ) {
-                                                Icon(
-                                                    painter = painterResource(R.drawable.search),
-                                                    contentDescription = stringResource(R.string.search),
-                                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                                )
-                                            }
+                                            StageTopBarButton(
+                                                onClick = { onActiveChange(true) },
+                                                icon = painterResource(R.drawable.search),
+                                                contentDescription = stringResource(R.string.search)
+                                            )
                                             ProfileIconWithUpdateBadge(
                                                 currentVersion = BuildConfig.VERSION_NAME,
                                                 onProfileClick = {
@@ -842,7 +810,6 @@ class MainActivity : ComponentActivity() {
                                                     }
                                                 }
                                             )
-                                            }
                                         }
                                     )
                                 }

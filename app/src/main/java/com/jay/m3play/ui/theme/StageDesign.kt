@@ -33,6 +33,8 @@ data class StagePalette(
     val accent: Color,
     val onAccent: Color,
     val accentGlow: Color,
+    val glass: Color,
+    val glassBorder: Color,
 )
 
 private val MidnightStagePalette = StagePalette(
@@ -47,6 +49,8 @@ private val MidnightStagePalette = StagePalette(
     accent = Color(0xFFFFC53D),
     onAccent = Color(0xFF1A1200),
     accentGlow = Color(0xFFFFC53D),
+    glass = Color(0xCC1B1F2B),
+    glassBorder = Color(0x2EFFFFFF),
 )
 
 private val DaylightStagePalette = StagePalette(
@@ -61,6 +65,8 @@ private val DaylightStagePalette = StagePalette(
     accent = Color(0xFF8F5D00),
     onAccent = Color(0xFFFFFFFF),
     accentGlow = Color(0xFFFFC53D),
+    glass = Color(0xE6FFFFFF),
+    glassBorder = Color(0x1F000000),
 )
 
 /** Resolves the stage palette from the active app theme so light, dark and dynamic color all work. */

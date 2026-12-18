@@ -101,10 +101,14 @@ import com.jay.m3play.ui.component.StageActionRow
 import com.jay.m3play.ui.component.StageEyebrow
 import com.jay.m3play.ui.component.StageHeroArtwork
 import com.jay.m3play.ui.component.StageHeroSection
-import com.jay.m3play.ui.component.StageMeta
+import com.jay.m3play.ui.component.StageMetaPills
 import com.jay.m3play.ui.component.StageOverlayButton
 import com.jay.m3play.ui.component.StagePrimaryActionButton
+import com.jay.m3play.ui.component.StageScreenBackdrop
 import com.jay.m3play.ui.component.StageTitle
+import com.jay.m3play.ui.component.StageTopBarButton
+import com.jay.m3play.ui.component.StageTopBarTitle
+import com.jay.m3play.ui.component.stageTopBarColors
 import com.jay.m3play.ui.component.stageDescriptionStyle
 import com.jay.m3play.ui.theme.StageSpacing
 import com.jay.m3play.ui.theme.stagePalette
@@ -202,6 +206,8 @@ fun OnlinePlaylistScreen(
     Box(
         modifier = Modifier.fillMaxSize(),
     ) {
+        StageScreenBackdrop()
+
         VerticalFastScroller(
             listState = lazyListState,
             topContentPadding = contentPadding.calculateTopPadding(),
@@ -343,9 +349,9 @@ fun OnlinePlaylistScreen(
 
                                     Spacer(Modifier.height(StageSpacing.sm))
 
-                                    StageMeta(
-                                        text = buildString {
-                                            append(
+                                    StageMetaPills(
+                                        items = buildList {
+                                            add(
                                                 playlist.songCountText ?: pluralStringResource(
                                                     R.plurals.n_song,
                                                     songs.size,
@@ -354,8 +360,7 @@ fun OnlinePlaylistScreen(
                                             )
                                             val totalDuration = songs.sumOf { it.duration ?: 0 }
                                             if (totalDuration > 0) {
-                                                append(" • ")
-                                                append(makeTimeString(totalDuration * 1000L))
+                                                add(makeTimeString(totalDuration * 1000L))
                                             }
                                         }
                                     )
@@ -587,12 +592,16 @@ fun OnlinePlaylistScreen(
                             .fillMaxWidth()
                             .focusRequester(focusRequester)
                     )
-                } else if (showTopBarTitle) {
-                    Text(playlist?.title.orEmpty())
+                } else {
+                    StageTopBarTitle(
+                        text = playlist?.title.orEmpty(),
+                        visible = showTopBarTitle
+                    )
                 }
             },
+            colors = stageTopBarColors(transparent = !showTopBarTitle && !selection && !isSearching),
             navigationIcon = {
-                IconButton(
+                StageTopBarButton(
                     onClick = {
                         if (isSearching) {
                             isSearching = false
@@ -603,14 +612,11 @@ fun OnlinePlaylistScreen(
                             navController.navigateUp()
                         }
                     },
-                ) {
-                    Icon(
-                        painter = painterResource(
-                            if (selection) R.drawable.close else R.drawable.arrow_back
-                        ),
-                        contentDescription = null
-                    )
-                }
+                    icon = painterResource(
+                        if (selection) R.drawable.close else R.drawable.arrow_back
+                    ),
+                    contentDescription = null
+                )
             },
             actions = {
                 if (selection) {

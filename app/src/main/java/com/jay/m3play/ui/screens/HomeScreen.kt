@@ -14,6 +14,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.FlingBehavior
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -71,6 +72,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
@@ -118,7 +120,9 @@ import com.jay.m3play.ui.component.NavigationTitle
 import com.jay.m3play.ui.component.PlaylistGridItem
 import com.jay.m3play.ui.component.SongGridItem
 import com.jay.m3play.ui.component.SongListItem
+import com.jay.m3play.ui.component.StageScreenBackdrop
 import com.jay.m3play.ui.component.TimeGreetingCard
+import com.jay.m3play.ui.theme.stagePalette
 import com.jay.m3play.ui.component.YouTubeGridItem
 import com.jay.m3play.ui.component.YouTubeListItem
 import com.jay.m3play.ui.component.shimmer.GridItemPlaceHolder
@@ -389,6 +393,8 @@ fun HomeScreen(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.TopStart
         ) {
+            StageScreenBackdrop()
+
             val horizontalLazyGridItemWidthFactor = if (maxWidth * 0.475f >= 320.dp) 0.475f else 0.9f
             val horizontalLazyGridItemWidth = maxWidth * horizontalLazyGridItemWidthFactor
             val compactRows = 4
@@ -508,9 +514,7 @@ fun HomeScreen(
                 item {
                     TimeGreetingCard(
                         onSearchClick = onOpenSearch,
-                        modifier = Modifier
-                            .padding(horizontal = 16.dp, vertical = 10.dp)
-                            .animateItem()
+                        modifier = Modifier.animateItem()
                     )
                 }
 
@@ -542,7 +546,7 @@ fun HomeScreen(
                                     "account" -> if (isLoggedIn) navController.navigate("account")
                                 }
                             },
-                            containerColor = MaterialTheme.colorScheme.surfaceContainer
+                            containerColor = stagePalette().surfaceRaised
                         )
                     }
                 }
@@ -560,17 +564,25 @@ fun HomeScreen(
                         ) {
                             chips.forEach { chip ->
                                 val selected = selectedHomeChip == chip.title
+                                val palette = stagePalette()
                                 FilterChip(
                                     selected = selected,
                                     onClick = { viewModel.selectHomeChip(chip) },
-                                    label = { Text(chip.title) },
+                                    label = {
+                                        Text(
+                                            text = chip.title,
+                                            style = MaterialTheme.typography.labelLarge.copy(
+                                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+                                            )
+                                        )
+                                    },
                                     shape = CircleShape,
-                                    border = null,
+                                    border = BorderStroke(1.dp, if (selected) Color.Transparent else palette.glassBorder),
                                     colors = FilterChipDefaults.filterChipColors(
-                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                        selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                        containerColor = palette.glass,
+                                        labelColor = palette.textSecondary,
+                                        selectedContainerColor = palette.accent,
+                                        selectedLabelColor = palette.onAccent,
                                     ),
                                 )
                             }

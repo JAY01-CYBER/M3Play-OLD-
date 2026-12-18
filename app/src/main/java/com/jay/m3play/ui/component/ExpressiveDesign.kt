@@ -14,7 +14,9 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -54,10 +56,13 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.jay.m3play.R
 import com.jay.m3play.constants.NavigationBarHeight
+import com.jay.m3play.ui.theme.stagePalette
 import com.jay.m3play.ui.utils.ExpressiveMotion
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -93,12 +98,14 @@ fun FloatingNavigationBar(
     val draggedFlag = remember { booleanArrayOf(false) }
     val totalDragDistance = remember { floatArrayOf(0f) }
 
+    val palette = stagePalette()
     Surface(
         modifier = modifier.height(NavigationBarHeight),
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        shadowElevation = 6.dp,
+        color = palette.glass,
+        contentColor = palette.textPrimary,
+        border = BorderStroke(1.dp, palette.glassBorder),
+        shadowElevation = 14.dp,
     ) {
         BoxWithConstraints(
             modifier = Modifier.fillMaxSize(),
@@ -165,7 +172,12 @@ fun FloatingNavigationBar(
                     .height(60.dp)
                     .padding(horizontal = 6.dp)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.secondaryContainer)
+                    .background(palette.accent)
+                    .border(
+                        width = 1.dp,
+                        color = Color.White.copy(alpha = if (palette.isDark) 0.26f else 0.35f),
+                        shape = CircleShape
+                    )
             )
 
             Row(
@@ -177,14 +189,19 @@ fun FloatingNavigationBar(
                 items.forEachIndexed { position, item ->
                     val isSelected = selectedIndex == position
                     val contentColor = if (isSelected) {
-                        MaterialTheme.colorScheme.onSecondaryContainer
+                        palette.onAccent
                     } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
+                        palette.textSecondary
                     }
                     val animatedColor by animateColorAsState(
                         targetValue = contentColor,
                         animationSpec = ExpressiveMotion.defaultEffects(),
                         label = "navItemColor",
+                    )
+                    val iconScale by animateFloatAsState(
+                        targetValue = if (isSelected) 1.1f else 1f,
+                        animationSpec = ExpressiveMotion.defaultSpatial(),
+                        label = "navItemIconScale",
                     )
 
                     Column(
@@ -208,11 +225,19 @@ fun FloatingNavigationBar(
                             painter = if (isSelected) item.iconActive else item.iconInactive,
                             contentDescription = null,
                             tint = animatedColor,
-                            modifier = Modifier.size(24.dp),
+                            modifier = Modifier
+                                .size(24.dp)
+                                .graphicsLayer {
+                                    scaleX = iconScale
+                                    scaleY = iconScale
+                                },
                         )
                         Text(
                             text = item.title,
-                            style = MaterialTheme.typography.labelMedium,
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                                letterSpacing = 0.2.sp
+                            ),
                             color = animatedColor,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,

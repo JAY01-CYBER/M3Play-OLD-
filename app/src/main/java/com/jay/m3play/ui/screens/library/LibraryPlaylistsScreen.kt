@@ -247,6 +247,8 @@ fun LibraryPlaylistsScreen(
     Box(
         modifier = Modifier.fillMaxSize(),
     ) {
+        com.jay.m3play.ui.component.StageScreenBackdrop()
+
         when (viewType) {
             LibraryViewType.LIST -> {
                 LazyColumn(

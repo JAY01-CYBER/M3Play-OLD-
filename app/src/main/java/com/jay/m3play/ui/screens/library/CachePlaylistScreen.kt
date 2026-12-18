@@ -144,6 +144,8 @@ fun CachePlaylistScreen(
     Box(
         modifier = Modifier.fillMaxSize(),
     ) {
+        com.jay.m3play.ui.component.StageScreenBackdrop()
+
         LazyColumn(
             state = state,
             contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues(),
@@ -346,42 +348,43 @@ fun CachePlaylistScreen(
                     }
 
                     else -> {
-                        Text(
-                            stringResource(R.string.cached_playlist),
-                            style = MaterialTheme.typography.titleLarge
+                        com.jay.m3play.ui.component.StageTopBarTitle(
+                            text = stringResource(R.string.cached_playlist),
+                            visible = true
                         )
                     }
                 }
             },
+            colors = com.jay.m3play.ui.component.stageTopBarColors(),
             navigationIcon = {
-                IconButton(onClick = {
-                    when {
-                        isSearching -> {
-                            isSearching = false
-                            query = TextFieldValue()
-                            focusManager.clearFocus()
-                        }
+                com.jay.m3play.ui.component.StageTopBarButton(
+                    onClick = {
+                        when {
+                            isSearching -> {
+                                isSearching = false
+                                query = TextFieldValue()
+                                focusManager.clearFocus()
+                            }
 
-                        selection -> {
-                            selection = false
-                        }
+                            selection -> {
+                                selection = false
+                            }
 
-                        else -> {
-                            navController.navigateUp()
+                            else -> {
+                                navController.navigateUp()
+                            }
                         }
-                    }
-                }, onLongClick = {
-                    if (!isSearching && !selection) {
-                        navController.backToMain()
-                    }
-                }, animatePress = false) {
-                    Icon(
-                        painter = painterResource(
-                            if (selection) R.drawable.close else R.drawable.arrow_back
-                        ),
-                        contentDescription = null
-                    )
-                }
+                    },
+                    onLongClick = {
+                        if (!isSearching && !selection) {
+                            navController.backToMain()
+                        }
+                    },
+                    icon = painterResource(
+                        if (selection) R.drawable.close else R.drawable.arrow_back
+                    ),
+                    contentDescription = null
+                )
             },
             actions = {
                 if (selection) {

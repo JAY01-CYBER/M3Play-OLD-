@@ -112,10 +112,14 @@ import com.jay.m3play.ui.component.StageActionRow
 import com.jay.m3play.ui.component.StageEyebrow
 import com.jay.m3play.ui.component.StageHeroArtwork
 import com.jay.m3play.ui.component.StageHeroSection
-import com.jay.m3play.ui.component.StageMeta
+import com.jay.m3play.ui.component.StageMetaPills
 import com.jay.m3play.ui.component.StageOverlayButton
 import com.jay.m3play.ui.component.StagePrimaryActionButton
+import com.jay.m3play.ui.component.StageScreenBackdrop
 import com.jay.m3play.ui.component.StageTitle
+import com.jay.m3play.ui.component.StageTopBarButton
+import com.jay.m3play.ui.component.StageTopBarTitle
+import com.jay.m3play.ui.component.stageTopBarColors
 import com.jay.m3play.ui.component.stageDescriptionStyle
 import com.jay.m3play.ui.component.YouTubeGridItem
 import com.jay.m3play.ui.theme.StageSpacing
@@ -205,6 +209,8 @@ fun AlbumScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
+        StageScreenBackdrop()
+
         LazyColumn(
             state = lazyListState,
             contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues(),
@@ -323,18 +329,15 @@ fun AlbumScreen(
 
                         Spacer(Modifier.height(StageSpacing.sm))
 
-                        StageMeta(
-                            text = buildString {
-                                append(
-                                    pluralStringResource(
-                                        R.plurals.n_song,
-                                        albumWithSongs.songs.size,
-                                        albumWithSongs.songs.size
-                                    )
-                                )
-                                append(" • ")
-                                append(makeTimeString(totalDuration * 1000L))
-                            }
+                        StageMetaPills(
+                            items = listOf(
+                                pluralStringResource(
+                                    R.plurals.n_song,
+                                    albumWithSongs.songs.size,
+                                    albumWithSongs.songs.size
+                                ),
+                                makeTimeString(totalDuration * 1000L)
+                            )
                         )
 
                         Spacer(Modifier.height(StageSpacing.md))
@@ -660,17 +663,15 @@ fun AlbumScreen(
                         text = pluralStringResource(R.plurals.n_song, count, count),
                         style = MaterialTheme.typography.titleLarge
                     )
-                } else if (!transparentAppBar) {
-                    Text(
+                } else {
+                    StageTopBarTitle(
                         text = albumWithSongs?.album?.title.orEmpty(),
-                        style = MaterialTheme.typography.titleLarge,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        visible = !transparentAppBar
                     )
                 }
             },
             navigationIcon = {
-                IconButton(
+                StageTopBarButton(
                     onClick = {
                         if (selection) {
                             selection = false
@@ -678,14 +679,11 @@ fun AlbumScreen(
                             navController.navigateUp()
                         }
                     },
-                ) {
-                    Icon(
-                        painter = painterResource(
-                            if (selection) R.drawable.close else R.drawable.arrow_back
-                        ),
-                        contentDescription = null
-                    )
-                }
+                    icon = painterResource(
+                        if (selection) R.drawable.close else R.drawable.arrow_back
+                    ),
+                    contentDescription = null
+                )
             },
             actions = {
                 if (selection) {
@@ -725,11 +723,7 @@ fun AlbumScreen(
                     }
                 }
             },
-            colors = if (transparentAppBar && !selection) {
-                TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
-            } else {
-                TopAppBarDefaults.topAppBarColors()
-            },
+            colors = stageTopBarColors(transparent = transparentAppBar && !selection),
             scrollBehavior = scrollBehavior
         )
     }

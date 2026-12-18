@@ -99,9 +99,12 @@ import com.jay.m3play.ui.component.StageActionRow
 import com.jay.m3play.ui.component.StageEyebrow
 import com.jay.m3play.ui.component.StageHeroArtwork
 import com.jay.m3play.ui.component.StageHeroSection
-import com.jay.m3play.ui.component.StageMeta
+import com.jay.m3play.ui.component.StageMetaPills
 import com.jay.m3play.ui.component.StagePrimaryActionButton
+import com.jay.m3play.ui.component.StageScreenBackdrop
 import com.jay.m3play.ui.component.StageTitle
+import com.jay.m3play.ui.component.StageTopBarButton
+import com.jay.m3play.ui.component.StageTopBarTitle
 import com.jay.m3play.ui.component.SongListItem
 import com.jay.m3play.ui.theme.StageSpacing
 import com.jay.m3play.ui.theme.stagePalette
@@ -232,6 +235,8 @@ fun TopPlaylistScreen(
     Box(
         modifier = Modifier.fillMaxSize(),
     ) {
+        StageScreenBackdrop()
+
         LazyColumn(
             state = state,
             contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues(),
@@ -272,11 +277,11 @@ fun TopPlaylistScreen(
 
                                 Spacer(Modifier.height(StageSpacing.sm))
 
-                                StageMeta(
-                                    text = buildString {
-                                        append(pluralStringResource(R.plurals.n_song, songs!!.size, songs!!.size))
-                                        append(" • ${makeTimeString(likeLength * 1000L)}")
-                                    }
+                                StageMetaPills(
+                                    items = listOf(
+                                        pluralStringResource(R.plurals.n_song, songs!!.size, songs!!.size),
+                                        makeTimeString(likeLength * 1000L)
+                                    )
                                 )
 
                                 StageActionRow {
@@ -514,13 +519,14 @@ fun TopPlaylistScreen(
                             .focusRequester(focusRequester)
                     )
                 } else {
-                    Text(
+                    StageTopBarTitle(
                         text = name,
+                        visible = true
                     )
                 }
             },
             navigationIcon = {
-                IconButton(
+                StageTopBarButton(
                     onClick = {
                         if (isSearching) {
                             isSearching = false
@@ -536,16 +542,13 @@ fun TopPlaylistScreen(
                             navController.backToMain()
                         }
                     },
-                    animatePress = false,
-                ) {
-                    Icon(
-                        painter = painterResource(
-                            if (selection) R.drawable.close else R.drawable.arrow_back
-                        ),
-                        contentDescription = null
-                    )
-                }
+                    icon = painterResource(
+                        if (selection) R.drawable.close else R.drawable.arrow_back
+                    ),
+                    contentDescription = null
+                )
             },
+            colors = com.jay.m3play.ui.component.stageTopBarColors(),
             actions = {
                 if (selection) {
                     val count = wrappedSongs?.count { it.isSelected } ?: 0

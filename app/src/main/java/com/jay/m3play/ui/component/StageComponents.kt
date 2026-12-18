@@ -31,13 +31,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Surface
+import androidx.compose.material3.TopAppBarColors
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -50,8 +54,10 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
@@ -254,6 +260,34 @@ fun StageHeroArtwork(
             .fillMaxWidth(0.72f)
             .widthIn(max = 300.dp)
             .aspectRatio(1f)
+            .drawBehind {
+                val glowRadius = size.minDimension * 0.86f
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            palette.accentGlow.copy(alpha = if (palette.isDark) 0.26f else 0.18f),
+                            Color.Transparent
+                        ),
+                        center = center,
+                        radius = glowRadius
+                    ),
+                    radius = glowRadius,
+                    center = center
+                )
+                val ringColor = palette.accentGlow.copy(alpha = if (palette.isDark) 0.22f else 0.2f)
+                drawCircle(
+                    color = ringColor,
+                    radius = size.minDimension * 0.62f,
+                    center = center,
+                    style = Stroke(width = 1.dp.toPx())
+                )
+                drawCircle(
+                    color = ringColor.copy(alpha = 0.35f),
+                    radius = size.minDimension * 0.74f,
+                    center = center,
+                    style = Stroke(width = 1.dp.toPx())
+                )
+            }
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
@@ -530,4 +564,292 @@ fun StageSectionLabel(
         modifier = modifier,
         color = stagePalette().textSecondary
     )
+}
+
+/** Full-screen midnight backdrop that sits behind detail screens so the hero glow melts into the list. */
+@Composable
+fun StageScreenBackdrop(
+    modifier: Modifier = Modifier,
+    seedColor: Color? = null,
+) {
+    val palette = stagePalette()
+    val glow = seedColor ?: palette.accentGlow
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        palette.background,
+                        palette.background,
+                        palette.surface.copy(alpha = if (palette.isDark) 0.55f else 0.4f),
+                        palette.background
+                    )
+                )
+            )
+            .drawBehind {
+                val radius = size.width * 0.95f
+                val topCenter = Offset(size.width * 0.5f, 0f)
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            glow.copy(alpha = if (palette.isDark) 0.12f else 0.08f),
+                            Color.Transparent
+                        ),
+                        center = topCenter,
+                        radius = radius
+                    ),
+                    radius = radius,
+                    center = topCenter
+                )
+            }
+    )
+}
+
+/** 44dp glass circle for top bars: back, search, overflow and selection actions. */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+fun StageTopBarButton(
+    onClick: () -> Unit,
+    icon: Painter,
+    contentDescription: String?,
+    modifier: Modifier = Modifier,
+    active: Boolean = false,
+    onLongClick: (() -> Unit)? = null,
+) {
+    val palette = stagePalette()
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.9f else 1f,
+        animationSpec = spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMedium),
+        label = "stageTopBarButtonScale"
+    )
+    val shape = CircleShape
+    Box(
+        modifier = modifier
+            .size(44.dp)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .shadow(
+                elevation = 8.dp,
+                shape = shape,
+                ambientColor = Color.Black.copy(alpha = 0.35f),
+                spotColor = Color.Black.copy(alpha = 0.45f)
+            )
+            .clip(shape)
+            .background(if (active) palette.accent else palette.glass)
+            .border(
+                width = 1.dp,
+                brush = Brush.linearGradient(
+                    colors = listOf(
+                        if (palette.isDark) Color.White.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.7f),
+                        palette.glassBorder
+                    )
+                ),
+                shape = shape
+            )
+            .then(
+                if (onLongClick != null) {
+                    Modifier.combinedClickable(
+                        interactionSource = interaction,
+                        indication = null,
+                        role = Role.Button,
+                        onLongClick = onLongClick,
+                        onClick = onClick
+                    )
+                } else {
+                    Modifier.clickable(
+                        interactionSource = interaction,
+                        indication = null,
+                        role = Role.Button,
+                        onClick = onClick
+                    )
+                }
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            painter = icon,
+            contentDescription = contentDescription,
+            tint = if (active) palette.onAccent else palette.textPrimary,
+            modifier = Modifier.size(21.dp)
+        )
+    }
+}
+
+/** Top-bar title that fades up once the hero has scrolled away. */
+@Composable
+fun StageTopBarTitle(
+    text: String,
+    visible: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val palette = stagePalette()
+    val alpha by animateFloatAsState(
+        targetValue = if (visible) 1f else 0f,
+        animationSpec = spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow),
+        label = "stageTopBarTitleAlpha"
+    )
+    Text(
+        text = text,
+        modifier = modifier.graphicsLayer {
+            this.alpha = alpha
+            translationY = (1f - alpha) * 14f
+        },
+        style = MaterialTheme.typography.titleMedium.copy(
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = (-0.2).sp
+        ),
+        color = palette.heading,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis
+    )
+}
+
+/** Shared top-bar colours so every Stage screen switches to the same glass bar. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun stageTopBarColors(
+    transparent: Boolean = false,
+): TopAppBarColors {
+    val palette = stagePalette()
+    return if (transparent) {
+        TopAppBarDefaults.topAppBarColors(
+            containerColor = Color.Transparent,
+            scrolledContainerColor = Color.Transparent,
+            navigationIconContentColor = palette.textPrimary,
+            titleContentColor = palette.heading,
+            actionIconContentColor = palette.textPrimary
+        )
+    } else {
+        TopAppBarDefaults.topAppBarColors(
+            containerColor = palette.background.copy(alpha = 0.92f),
+            scrolledContainerColor = palette.background,
+            navigationIconContentColor = palette.textPrimary,
+            titleContentColor = palette.heading,
+            actionIconContentColor = palette.textPrimary
+        )
+    }
+}
+
+/** Midnight Stage app bar for top-level destinations: amber brand mark, tight wordmark and glass actions. */
+@Composable
+fun StageAppTopBar(
+    title: String,
+    modifier: Modifier = Modifier,
+    actions: @Composable RowScope.() -> Unit = {},
+) {
+    val palette = stagePalette()
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        palette.background.copy(alpha = 0.98f),
+                        palette.background.copy(alpha = 0.86f),
+                        Color.Transparent
+                    )
+                )
+            )
+            .statusBarsPadding()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(64.dp)
+                .padding(start = StageSpacing.lg, end = StageSpacing.sm),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .shadow(
+                        elevation = 10.dp,
+                        shape = CircleShape,
+                        ambientColor = palette.accentGlow.copy(alpha = 0.4f),
+                        spotColor = palette.accentGlow.copy(alpha = 0.5f)
+                    )
+                    .clip(CircleShape)
+                    .background(Brush.linearGradient(listOf(Color(0xFFFFDC80), palette.accent)))
+                    .border(1.dp, Color.White.copy(alpha = 0.3f), CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.music_note),
+                    contentDescription = null,
+                    tint = palette.onAccent,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+            Spacer(Modifier.width(StageSpacing.md))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = (-0.6).sp
+                    ),
+                    color = palette.heading,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(Modifier.height(4.dp))
+                Box(
+                    modifier = Modifier
+                        .width(24.dp)
+                        .height(3.dp)
+                        .background(palette.accent, RoundedCornerShape(2.dp))
+                )
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(StageSpacing.sm),
+                content = actions
+            )
+        }
+    }
+}
+
+/** Glass metadata chips (track count, runtime, year) that sit under the hero title. */
+@Composable
+fun StageMetaPills(
+    items: List<String>,
+    modifier: Modifier = Modifier,
+) {
+    val palette = stagePalette()
+    val visibleItems = items.filter { it.isNotBlank() }
+    if (visibleItems.isEmpty()) return
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(StageSpacing.sm),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        visibleItems.forEach { item ->
+            Surface(
+                shape = CircleShape,
+                color = palette.glass,
+                border = BorderStroke(1.dp, palette.glassBorder)
+            ) {
+                Text(
+                    text = item,
+                    modifier = Modifier.padding(
+                        horizontal = StageSpacing.md,
+                        vertical = StageSpacing.xs + 2.dp
+                    ),
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontWeight = FontWeight.Medium,
+                        letterSpacing = 0.2.sp,
+                        fontFeatureSettings = "tnum"
+                    ),
+                    color = palette.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
 }

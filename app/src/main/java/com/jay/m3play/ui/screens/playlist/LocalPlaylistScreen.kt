@@ -129,10 +129,13 @@ import com.jay.m3play.ui.component.StageActionRow
 import com.jay.m3play.ui.component.StageEyebrow
 import com.jay.m3play.ui.component.StageHeroArtwork
 import com.jay.m3play.ui.component.StageHeroSection
-import com.jay.m3play.ui.component.StageMeta
+import com.jay.m3play.ui.component.StageMetaPills
 import com.jay.m3play.ui.component.StageOverlayButton
 import com.jay.m3play.ui.component.StagePrimaryActionButton
+import com.jay.m3play.ui.component.StageScreenBackdrop
 import com.jay.m3play.ui.component.StageTitle
+import com.jay.m3play.ui.component.StageTopBarButton
+import com.jay.m3play.ui.component.stageTopBarColors
 import com.jay.m3play.ui.component.expressiveCollectionHeader
 import com.jay.m3play.ui.theme.StageSpacing
 import com.jay.m3play.ui.theme.stagePalette
@@ -477,6 +480,8 @@ fun LocalPlaylistScreen(
     var dismissJob: Job? by remember { mutableStateOf(null) }
 
     Box(modifier = Modifier.fillMaxSize()) {
+        StageScreenBackdrop()
+
         LazyColumn(
             state = lazyListState,
             contentPadding = LocalPlayerAwareWindowInsets.current.union(WindowInsets.ime).asPaddingValues(),
@@ -941,7 +946,7 @@ fun LocalPlaylistScreen(
                 }
             },
             navigationIcon = {
-                com.jay.m3play.ui.component.IconButton(
+                StageTopBarButton(
                     onClick = {
                         when {
                             isSearching -> {
@@ -964,15 +969,11 @@ fun LocalPlaylistScreen(
                             navController.backToMain()
                         }
                     },
-                    animatePress = false,
-                ) {
-                    Icon(
-                        painter = painterResource(
-                            if (selection) R.drawable.close else R.drawable.arrow_back
-                        ),
-                        contentDescription = null
-                    )
-                }
+                    icon = painterResource(
+                        if (selection) R.drawable.close else R.drawable.arrow_back
+                    ),
+                    contentDescription = null
+                )
             },
             actions = {
                 if (selection) {
@@ -1046,11 +1047,7 @@ fun LocalPlaylistScreen(
                     }
                 }
             },
-            colors = if (transparentAppBar && !selection) {
-                TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
-            } else {
-                TopAppBarDefaults.topAppBarColors()
-            },
+            colors = stageTopBarColors(transparent = transparentAppBar && !selection),
             scrollBehavior = scrollBehavior
         )
 
@@ -1265,12 +1262,11 @@ fun LocalPlaylistHeader(
 
         Spacer(Modifier.height(StageSpacing.sm))
 
-        StageMeta(
-            text = buildString {
-                append(pluralStringResource(R.plurals.n_song, trackCount, trackCount))
+        StageMetaPills(
+            items = buildList {
+                add(pluralStringResource(R.plurals.n_song, trackCount, trackCount))
                 if (playlistLength > 0) {
-                    append(" • ")
-                    append(makeTimeString(playlistLength * 1000L))
+                    add(makeTimeString(playlistLength * 1000L))
                 }
             }
         )
