@@ -78,6 +78,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
@@ -106,10 +107,19 @@ import com.jay.m3play.playback.queues.LocalAlbumRadio
 import com.jay.m3play.ui.component.LocalMenuState
 import com.jay.m3play.ui.component.NavigationTitle
 import com.jay.m3play.ui.component.SongListItem
-import com.jay.m3play.ui.component.YtMusicActionRow
-import com.jay.m3play.ui.component.YtMusicCircleActionButton
-import com.jay.m3play.ui.component.YtMusicPlayButton
+import com.jay.m3play.ui.component.StageActionButton
+import com.jay.m3play.ui.component.StageActionRow
+import com.jay.m3play.ui.component.StageEyebrow
+import com.jay.m3play.ui.component.StageHeroArtwork
+import com.jay.m3play.ui.component.StageHeroSection
+import com.jay.m3play.ui.component.StageMeta
+import com.jay.m3play.ui.component.StageOverlayButton
+import com.jay.m3play.ui.component.StagePrimaryActionButton
+import com.jay.m3play.ui.component.StageTitle
+import com.jay.m3play.ui.component.stageDescriptionStyle
 import com.jay.m3play.ui.component.YouTubeGridItem
+import com.jay.m3play.ui.theme.StageSpacing
+import com.jay.m3play.ui.theme.stagePalette
 import com.jay.m3play.ui.menu.AlbumMenu
 import com.jay.m3play.ui.menu.SelectionSongMenu
 import com.jay.m3play.ui.menu.SongMenu
@@ -214,208 +224,29 @@ fun AlbumScreen(
                     var showDescriptionDialog by remember { mutableStateOf(false) }
                     var isDescriptionTruncated by remember { mutableStateOf(false) }
 
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .animateItem()
+                    val palette = stagePalette()
+                    StageHeroSection(
+                        modifier = Modifier.animateItem(),
+                        seedColor = palette.accentGlow
                     ) {
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.height(StageSpacing.sm))
 
-                        // Artist and release type above the cover, like YouTube Music
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp)
-                        ) {
-                            Text(
-                                text = buildAnnotatedString {
-                                    albumWithSongs.artists.fastForEachIndexed { index, artist ->
-                                        val link = LinkAnnotation.Clickable(artist.id) {
-                                            navController.navigate("artist/${artist.id}")
-                                        }
-                                        withLink(link) {
-                                            append(artist.name)
-                                        }
-                                        if (index != albumWithSongs.artists.lastIndex) {
-                                            append(", ")
-                                        }
-                                    }
-                                },
-                                style = MaterialTheme.typography.titleSmall,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Spacer(Modifier.height(2.dp))
-                            Text(
-                                text = buildString {
-                                    append(stringResource(R.string.album_text))
-                                    if (albumWithSongs.album.year != null) {
-                                        append(" • ${albumWithSongs.album.year}")
-                                    }
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-
-                        Spacer(Modifier.height(16.dp))
-
-                        // Album artwork, centered like YouTube Music
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 48.dp)
-                        ) {
-                            AsyncImage(
-                                model = albumWithSongs.album.thumbnailUrl,
-                                contentDescription = null,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .aspectRatio(1f)
-                                    .clip(RoundedCornerShape(8.dp)),
-                                contentScale = ContentScale.Crop
-                            )
-
-                            androidx.compose.material3.IconButton(
-                                onClick = {
-                                    CoroutineScope(Dispatchers.IO).launch {
-                                        albumWithSongs.album.thumbnailUrl?.let {
-                                            saveAlbumImageToGallery(
-                                                context,
-                                                it,
-                                                albumWithSongs.album.title
-                                            )
-                                        }
-                                    }
-                                },
-                                modifier = Modifier
-                                    .align(Alignment.BottomEnd)
-                                    .padding(8.dp)
-                                    .size(36.dp)
-                                    .clip(CircleShape)
-                                    .background(
-                                        MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f)
-                                    )
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.download),
-                                    contentDescription = "Guardar imagen en galería",
-                                    tint = MaterialTheme.colorScheme.onSecondaryContainer
-                                )
+                        StageEyebrow(
+                            text = buildString {
+                                append(stringResource(R.string.album_text))
+                                if (albumWithSongs.album.year != null) {
+                                    append(" • ${albumWithSongs.album.year}")
+                                }
                             }
-                        }
+                        )
 
-                        Spacer(Modifier.height(20.dp))
+                        Spacer(Modifier.height(StageSpacing.lg))
 
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp)
-                        ) {
-                            // Album title, left aligned
-                            Text(
-                                text = albumWithSongs.album.title,
-                                style = MaterialTheme.typography.headlineMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-
-                            Spacer(Modifier.height(6.dp))
-
-                            // Album metadata line
-                            Text(
-                                text = buildString {
-                                    append(pluralStringResource(
-                                        R.plurals.n_song,
-                                        albumWithSongs.songs.size,
-                                        albumWithSongs.songs.size
-                                    ))
-                                    append(" • ")
-                                    append(makeTimeString(totalDuration * 1000L))
-                                },
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-
-                            Spacer(Modifier.height(12.dp))
-
-                            // Album description
-                            Text(
-                                text = staticDescription,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.combinedClickable(
-                                    onClick = {
-                                        if (isDescriptionTruncated) {
-                                            showDescriptionDialog = true
-                                        }
-                                    }
-                                ),
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                                onTextLayout = { textLayoutResult ->
-                                    isDescriptionTruncated = textLayoutResult.hasVisualOverflow
-                                }
-                            )
-
-                            Spacer(Modifier.height(8.dp))
-
-                            // YouTube Music style round action row
-                            YtMusicActionRow {
-                                YtMusicCircleActionButton(
-                                    onClick = {
-                                        when (downloadState) {
-                                            Download.STATE_COMPLETED, Download.STATE_DOWNLOADING -> {
-                                                albumWithSongs.songs.forEach { song ->
-                                                    DownloadService.sendRemoveDownload(
-                                                        context,
-                                                        ExoDownloadService::class.java,
-                                                        song.id,
-                                                        false,
-                                                    )
-                                                }
-                                            }
-                                            else -> {
-                                                albumWithSongs.songs.forEach { song ->
-                                                    val downloadRequest =
-                                                        DownloadRequest
-                                                            .Builder(song.id, song.id.toUri())
-                                                            .setCustomCacheKey(song.id)
-                                                            .setData(song.song.title.toByteArray())
-                                                            .build()
-                                                    DownloadService.sendAddDownload(
-                                                        context,
-                                                        ExoDownloadService::class.java,
-                                                        downloadRequest,
-                                                        false,
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    },
-                                    contentDescription = stringResource(R.string.download),
-                                ) {
-                                    when (downloadState) {
-                                        Download.STATE_COMPLETED -> Icon(
-                                            painter = painterResource(R.drawable.offline),
-                                            contentDescription = stringResource(R.string.download),
-                                            modifier = Modifier.size(22.dp)
-                                        )
-                                        Download.STATE_DOWNLOADING -> CircularProgressIndicator(
-                                            strokeWidth = 2.dp,
-                                            modifier = Modifier.size(20.dp),
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                        else -> Icon(
-                                            painter = painterResource(R.drawable.download),
-                                            contentDescription = stringResource(R.string.download),
-                                            modifier = Modifier.size(22.dp)
-                                        )
-                                    }
-                                }
-
-                                YtMusicCircleActionButton(
+                        StageHeroArtwork(
+                            model = albumWithSongs.album.thumbnailUrl,
+                            contentDescription = albumWithSongs.album.title,
+                            overlay = {
+                                StageOverlayButton(
                                     onClick = {
                                         database.query {
                                             update(albumWithSongs.album.toggleLike())
@@ -426,89 +257,214 @@ fun AlbumScreen(
                                     } else {
                                         stringResource(R.string.save)
                                     },
-                                    contentColor = if (albumWithSongs.album.bookmarkedAt != null) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    },
-                                ) {
-                                    Icon(
-                                        painter = painterResource(
-                                            if (albumWithSongs.album.bookmarkedAt != null) {
-                                                R.drawable.favorite
-                                            } else {
-                                                R.drawable.favorite_border
-                                            }
-                                        ),
-                                        contentDescription = null,
-                                        modifier = Modifier.size(22.dp),
-                                    )
-                                }
-
-                                YtMusicPlayButton(
-                                    playing = isThisAlbumPlaying,
-                                    onClick = {
-                                        if (isThisAlbumPlaying) {
-                                            playerConnection.player.pause()
-                                        } else if (mediaMetadata?.album?.id == albumWithSongs.album.id) {
-                                            playerConnection.player.play()
+                                    icon = painterResource(
+                                        if (albumWithSongs.album.bookmarkedAt != null) {
+                                            R.drawable.favorite
                                         } else {
-                                            playerConnection.service.getAutomix(playlistId)
-                                            playerConnection.playQueue(
-                                                LocalAlbumRadio(albumWithSongs),
-                                            )
+                                            R.drawable.favorite_border
+                                        }
+                                    ),
+                                    active = albumWithSongs.album.bookmarkedAt != null,
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .padding(StageSpacing.md)
+                                )
+                                StageOverlayButton(
+                                    onClick = {
+                                        CoroutineScope(Dispatchers.IO).launch {
+                                            albumWithSongs.album.thumbnailUrl?.let {
+                                                saveAlbumImageToGallery(
+                                                    context,
+                                                    it,
+                                                    albumWithSongs.album.title
+                                                )
+                                            }
                                         }
                                     },
-                                    contentDescription = if (isThisAlbumPlaying) {
-                                        stringResource(R.string.media3_controls_pause_description)
-                                    } else {
-                                        stringResource(R.string.play)
-                                    },
+                                    contentDescription = "Guardar imagen en galería",
+                                    icon = painterResource(R.drawable.download),
+                                    modifier = Modifier
+                                        .align(Alignment.BottomEnd)
+                                        .padding(StageSpacing.md)
                                 )
+                            }
+                        )
 
-                                YtMusicCircleActionButton(
-                                    onClick = {
+                        Spacer(Modifier.height(StageSpacing.xl))
+
+                        Text(
+                            text = buildAnnotatedString {
+                                albumWithSongs.artists.fastForEachIndexed { index, artist ->
+                                    val link = LinkAnnotation.Clickable(artist.id) {
+                                        navController.navigate("artist/${artist.id}")
+                                    }
+                                    withLink(link) {
+                                        append(artist.name)
+                                    }
+                                    if (index != albumWithSongs.artists.lastIndex) {
+                                        append(", ")
+                                    }
+                                }
+                            },
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                            color = palette.accent,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
+                        Spacer(Modifier.height(StageSpacing.xs))
+
+                        StageTitle(
+                            text = albumWithSongs.album.title,
+                            maxLines = 3
+                        )
+
+                        Spacer(Modifier.height(StageSpacing.sm))
+
+                        StageMeta(
+                            text = buildString {
+                                append(
+                                    pluralStringResource(
+                                        R.plurals.n_song,
+                                        albumWithSongs.songs.size,
+                                        albumWithSongs.songs.size
+                                    )
+                                )
+                                append(" • ")
+                                append(makeTimeString(totalDuration * 1000L))
+                            }
+                        )
+
+                        Spacer(Modifier.height(StageSpacing.md))
+
+                        Text(
+                            text = staticDescription,
+                            style = stageDescriptionStyle(),
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.combinedClickable(
+                                onClick = {
+                                    if (isDescriptionTruncated) {
+                                        showDescriptionDialog = true
+                                    }
+                                }
+                            ),
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            onTextLayout = { textLayoutResult ->
+                                isDescriptionTruncated = textLayoutResult.hasVisualOverflow
+                            }
+                        )
+
+                        StageActionRow {
+                            StagePrimaryActionButton(
+                                text = if (isThisAlbumPlaying) {
+                                    stringResource(R.string.pause_action)
+                                } else {
+                                    stringResource(R.string.play)
+                                },
+                                playing = isThisAlbumPlaying,
+                                onClick = {
+                                    if (isThisAlbumPlaying) {
+                                        playerConnection.player.pause()
+                                    } else if (mediaMetadata?.album?.id == albumWithSongs.album.id) {
+                                        playerConnection.player.play()
+                                    } else {
                                         playerConnection.service.getAutomix(playlistId)
                                         playerConnection.playQueue(
-                                            LocalAlbumRadio(
-                                                albumWithSongs.copy(songs = albumWithSongs.songs.shuffled())
-                                            ),
+                                            LocalAlbumRadio(albumWithSongs),
                                         )
-                                    },
-                                    contentDescription = stringResource(R.string.shuffle),
-                                ) {
-                                    Icon(
-                                        painter = painterResource(R.drawable.shuffle),
-                                        contentDescription = stringResource(R.string.shuffle),
-                                        modifier = Modifier.size(22.dp),
-                                    )
-                                }
+                                    }
+                                },
+                                modifier = Modifier.weight(1f)
+                            )
 
-                                YtMusicCircleActionButton(
-                                    onClick = {
-                                        menuState.show {
-                                            AlbumMenu(
-                                                originalAlbum = Album(
-                                                    albumWithSongs.album,
-                                                    albumWithSongs.artists
-                                                ),
-                                                navController = navController,
-                                                onDismiss = menuState::dismiss,
-                                            )
+                            StageActionButton(
+                                onClick = {
+                                    playerConnection.service.getAutomix(playlistId)
+                                    playerConnection.playQueue(
+                                        LocalAlbumRadio(
+                                            albumWithSongs.copy(songs = albumWithSongs.songs.shuffled())
+                                        ),
+                                    )
+                                },
+                                contentDescription = stringResource(R.string.shuffle),
+                                icon = painterResource(R.drawable.shuffle)
+                            )
+
+                            StageActionButton(
+                                onClick = {
+                                    when (downloadState) {
+                                        Download.STATE_COMPLETED, Download.STATE_DOWNLOADING -> {
+                                            albumWithSongs.songs.forEach { song ->
+                                                DownloadService.sendRemoveDownload(
+                                                    context,
+                                                    ExoDownloadService::class.java,
+                                                    song.id,
+                                                    false,
+                                                )
+                                            }
                                         }
-                                    },
-                                    contentDescription = stringResource(R.string.more_options),
-                                ) {
-                                    Icon(
-                                        painter = painterResource(R.drawable.more_vert),
-                                        contentDescription = stringResource(R.string.more_options),
-                                        modifier = Modifier.size(22.dp),
-                                    )
+                                        else -> {
+                                            albumWithSongs.songs.forEach { song ->
+                                                val downloadRequest =
+                                                    DownloadRequest
+                                                        .Builder(song.id, song.id.toUri())
+                                                        .setCustomCacheKey(song.id)
+                                                        .setData(song.song.title.toByteArray())
+                                                        .build()
+                                                DownloadService.sendAddDownload(
+                                                    context,
+                                                    ExoDownloadService::class.java,
+                                                    downloadRequest,
+                                                    false,
+                                                )
+                                            }
+                                        }
+                                    }
+                                },
+                                contentDescription = stringResource(R.string.download),
+                                icon = painterResource(
+                                    if (downloadState == Download.STATE_COMPLETED) {
+                                        R.drawable.offline
+                                    } else {
+                                        R.drawable.download
+                                    }
+                                ),
+                                active = downloadState == Download.STATE_COMPLETED,
+                                content = if (downloadState == Download.STATE_DOWNLOADING) {
+                                    {
+                                        CircularProgressIndicator(
+                                            strokeWidth = 2.dp,
+                                            modifier = Modifier.size(20.dp),
+                                            color = palette.accent
+                                        )
+                                    }
+                                } else {
+                                    null
                                 }
-                            }
+                            )
 
-                            Spacer(Modifier.height(8.dp))
+                            StageActionButton(
+                                onClick = {
+                                    menuState.show {
+                                        AlbumMenu(
+                                            originalAlbum = Album(
+                                                albumWithSongs.album,
+                                                albumWithSongs.artists
+                                            ),
+                                            navController = navController,
+                                            onDismiss = menuState::dismiss,
+                                        )
+                                    }
+                                },
+                                contentDescription = stringResource(R.string.more_options),
+                                icon = painterResource(R.drawable.more_vert)
+                            )
                         }
+
+                        Spacer(Modifier.height(StageSpacing.lg))
                     }
 
                     if (showDescriptionDialog) {

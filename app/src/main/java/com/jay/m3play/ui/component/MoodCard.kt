@@ -41,6 +41,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.jay.m3play.ui.theme.StageRadius
+import com.jay.m3play.ui.theme.stagePalette
 import com.jay.m3play.ui.utils.ExpressiveMotion
 import kotlinx.coroutines.delay
 
@@ -86,7 +88,8 @@ fun MoodCard(
         }
     }
 
-    val base = MaterialTheme.colorScheme.surfaceContainerHigh
+    val palette = stagePalette()
+    val base = palette.surfaceRaised
 
     Box(
         contentAlignment = Alignment.CenterStart,
@@ -99,7 +102,7 @@ fun MoodCard(
                     scaleX = scale
                     scaleY = scale
                 }
-                .clip(RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(StageRadius.card))
                 .background(base)
                 .drawBehind {
                     drawRect(
@@ -136,7 +139,7 @@ fun MoodCard(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = palette.heading,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

@@ -86,6 +86,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
@@ -123,10 +124,18 @@ import com.jay.m3play.LocalDownloadUtil
 import com.jay.m3play.LocalPlayerAwareWindowInsets
 import com.jay.m3play.ui.utils.ExpressiveMotion
 import com.jay.m3play.LocalPlayerConnection
-import com.jay.m3play.ui.component.YtMusicActionRow
-import com.jay.m3play.ui.component.YtMusicCircleActionButton
-import com.jay.m3play.ui.component.YtMusicPlayButton
+import com.jay.m3play.ui.component.StageActionButton
+import com.jay.m3play.ui.component.StageActionRow
+import com.jay.m3play.ui.component.StageEyebrow
+import com.jay.m3play.ui.component.StageHeroArtwork
+import com.jay.m3play.ui.component.StageHeroSection
+import com.jay.m3play.ui.component.StageMeta
+import com.jay.m3play.ui.component.StageOverlayButton
+import com.jay.m3play.ui.component.StagePrimaryActionButton
+import com.jay.m3play.ui.component.StageTitle
 import com.jay.m3play.ui.component.expressiveCollectionHeader
+import com.jay.m3play.ui.theme.StageSpacing
+import com.jay.m3play.ui.theme.stagePalette
 import com.jay.m3play.R
 import com.jay.m3play.constants.ListItemHeight
 import com.jay.m3play.constants.PlaylistEditLockKey
@@ -1122,65 +1131,44 @@ fun LocalPlaylistHeader(
         playlist.songCount
     }
 
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.Start
-    ) {
-        Spacer(Modifier.height(8.dp))
-
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-        ) {
-            Text(
-                text = if (editable) "You" else "Playlist",
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            if (editable) {
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = "Playlist",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+    val palette = stagePalette()
+    val editableOnLongClick: (() -> Unit)? = if (editable) {
+        {
+            if (customThumbnailUri != null) {
+                deletePlaylistImage(context, playlist.playlist.id)
+                customThumbnailUri = null
             }
         }
+    } else {
+        null
+    }
+    StageHeroSection(
+        modifier = modifier,
+        seedColor = palette.accentGlow
+    ) {
+        Spacer(Modifier.height(StageSpacing.sm))
 
-        Spacer(Modifier.height(16.dp))
+        StageEyebrow(text = if (editable) "Your playlist" else "Playlist")
 
-        // Centered playlist artwork, like YouTube Music
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 48.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(1f)
-                    .clip(RoundedCornerShape(8.dp))
-                    .combinedClickable(
-                        enabled = editable,
-                        onClick = { imagePickerLauncher.launch("image/*") },
-                        onLongClick = {
-                            if (customThumbnailUri != null) {
-                                deletePlaylistImage(context, playlist.playlist.id)
-                                customThumbnailUri = null
-                            }
-                        },
-                    )
-            ) {
+        Spacer(Modifier.height(StageSpacing.lg))
+
+        StageHeroArtwork(
+            model = null,
+            contentDescription = playlist.playlist.name,
+            onClick = if (editable) {
+                { imagePickerLauncher.launch("image/*") }
+            } else {
+                null
+            },
+            onLongClick = editableOnLongClick,
+            content = {
                 when {
                     customThumbnailUri != null -> {
                         AsyncImage(
                             model = customThumbnailUri,
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .clip(RoundedCornerShape(8.dp))
+                            modifier = Modifier.fillMaxSize()
                         )
                     }
 
@@ -1189,16 +1177,12 @@ fun LocalPlaylistHeader(
                             model = playlist.thumbnails[0],
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .clip(RoundedCornerShape(8.dp))
+                            modifier = Modifier.fillMaxSize()
                         )
                     }
 
                     playlist.thumbnails.size > 1 -> {
-                        Box(
-                            modifier = Modifier.fillMaxSize()
-                        ) {
+                        Box(modifier = Modifier.fillMaxSize()) {
                             listOf(
                                 Alignment.TopStart,
                                 Alignment.TopEnd,
@@ -1222,116 +1206,34 @@ fun LocalPlaylistHeader(
                             contentAlignment = Alignment.Center,
                             modifier = Modifier
                                 .fillMaxSize()
-                                .background(MaterialTheme.colorScheme.surfaceContainer)
+                                .background(
+                                    Brush.linearGradient(
+                                        listOf(palette.surfaceRaised, palette.surface)
+                                    )
+                                )
                         ) {
                             Icon(
                                 painter = painterResource(R.drawable.queue_music),
                                 contentDescription = null,
-                                tint = LocalContentColor.current.copy(alpha = 0.8f),
-                                modifier = Modifier.size(96.dp)
+                                tint = palette.accent.copy(alpha = 0.7f),
+                                modifier = Modifier.size(88.dp)
                             )
                         }
                     }
                 }
-            }
-        }
-
-        Spacer(Modifier.height(20.dp))
-
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-        ) {
-            // Playlist title, left aligned like YouTube Music
-            Text(
-                text = playlist.playlist.name,
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
-            )
-
-            Spacer(Modifier.height(6.dp))
-
-            Text(
-                text = buildString {
-                    append("Playlist")
-                    append(" • ")
-                    append(pluralStringResource(R.plurals.n_song, trackCount, trackCount))
-                    if (playlistLength > 0) {
-                        append(" • ")
-                        append(makeTimeString(playlistLength * 1000L))
-                    }
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            Spacer(Modifier.height(8.dp))
-
-            // YouTube Music style round action row
-            YtMusicActionRow {
-                // Download
-                YtMusicCircleActionButton(
-                    onClick = {
-                        when (downloadState) {
-                            Download.STATE_COMPLETED, Download.STATE_DOWNLOADING -> {
-                                onShowRemoveDownloadDialog()
-                            }
-                            else -> {
-                                songs.forEach { song ->
-                                    val downloadRequest = DownloadRequest
-                                        .Builder(song.song.id, song.song.id.toUri())
-                                        .setCustomCacheKey(song.song.id)
-                                        .setData(song.song.song.title.toByteArray())
-                                        .build()
-                                    DownloadService.sendAddDownload(
-                                        context,
-                                        ExoDownloadService::class.java,
-                                        downloadRequest,
-                                        false,
-                                    )
-                                }
-                            }
-                        }
-                    },
-                    contentDescription = stringResource(R.string.download),
-                ) {
-                    when (downloadState) {
-                        Download.STATE_COMPLETED -> Icon(
-                            painter = painterResource(R.drawable.offline),
-                            contentDescription = stringResource(R.string.saved),
-                            modifier = Modifier.size(22.dp)
-                        )
-                        Download.STATE_DOWNLOADING -> CircularProgressIndicator(
-                            strokeWidth = 2.dp,
-                            modifier = Modifier.size(20.dp),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        else -> Icon(
-                            painter = painterResource(R.drawable.download),
-                            contentDescription = stringResource(R.string.download),
-                            modifier = Modifier.size(22.dp)
-                        )
-                    }
-                }
-
-                // Save or edit, depending on who owns the playlist
+            },
+            overlay = {
                 if (editable) {
-                    YtMusicCircleActionButton(
+                    StageOverlayButton(
                         onClick = onShowEditDialog,
                         contentDescription = stringResource(R.string.edit),
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.edit),
-                            contentDescription = stringResource(R.string.edit),
-                            modifier = Modifier.size(22.dp)
-                        )
-                    }
+                        icon = painterResource(R.drawable.edit),
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(StageSpacing.md)
+                    )
                 } else {
-                    YtMusicCircleActionButton(
+                    StageOverlayButton(
                         onClick = {
                             database.transaction {
                                 update(playlist.playlist.toggleLike())
@@ -1342,68 +1244,117 @@ fun LocalPlaylistHeader(
                         } else {
                             stringResource(R.string.save)
                         },
-                        contentColor = if (liked) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                    ) {
-                        Icon(
-                            painter = painterResource(
-                                if (liked) R.drawable.favorite else R.drawable.favorite_border
-                            ),
-                            contentDescription = null,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    }
-                }
-
-                // Play
-                YtMusicPlayButton(
-                    playing = false,
-                    enabled = songs.isNotEmpty(),
-                    onClick = {
-                        playerConnection.playQueue(
-                            ListQueue(
-                                title = playlist.playlist.name,
-                                items = songs.map { it.song.toMediaItem() },
-                            ),
-                        )
-                    },
-                    contentDescription = stringResource(R.string.play),
-                )
-
-                // Shuffle
-                YtMusicCircleActionButton(
-                    onClick = {
-                        playerConnection.playQueue(
-                            ListQueue(
-                                title = playlist.playlist.name,
-                                items = songs.shuffled().map { it.song.toMediaItem() },
-                            ),
-                        )
-                    },
-                    contentDescription = stringResource(R.string.shuffle),
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.shuffle),
-                        contentDescription = stringResource(R.string.shuffle),
-                        modifier = Modifier.size(22.dp)
+                        icon = painterResource(
+                            if (liked) R.drawable.favorite else R.drawable.favorite_border
+                        ),
+                        active = liked,
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(StageSpacing.md)
                     )
                 }
+            }
+        )
 
-                // Overflow menu
-                Box {
-                    YtMusicCircleActionButton(
-                        onClick = { showMoreMenu = true },
-                        contentDescription = stringResource(R.string.more_options),
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.more_vert),
-                            contentDescription = stringResource(R.string.more_options),
-                            modifier = Modifier.size(22.dp)
+        Spacer(Modifier.height(StageSpacing.xl))
+
+        StageTitle(
+            text = playlist.playlist.name,
+            maxLines = 3
+        )
+
+        Spacer(Modifier.height(StageSpacing.sm))
+
+        StageMeta(
+            text = buildString {
+                append(pluralStringResource(R.plurals.n_song, trackCount, trackCount))
+                if (playlistLength > 0) {
+                    append(" • ")
+                    append(makeTimeString(playlistLength * 1000L))
+                }
+            }
+        )
+
+        StageActionRow {
+            StagePrimaryActionButton(
+                text = stringResource(R.string.play),
+                playing = false,
+                enabled = songs.isNotEmpty(),
+                onClick = {
+                    playerConnection.playQueue(
+                        ListQueue(
+                            title = playlist.playlist.name,
+                            items = songs.map { it.song.toMediaItem() },
+                        ),
+                    )
+                },
+                modifier = Modifier.weight(1f)
+            )
+
+            StageActionButton(
+                onClick = {
+                    when (downloadState) {
+                        Download.STATE_COMPLETED, Download.STATE_DOWNLOADING -> {
+                            onShowRemoveDownloadDialog()
+                        }
+                        else -> {
+                            songs.forEach { song ->
+                                val downloadRequest = DownloadRequest
+                                    .Builder(song.song.id, song.song.id.toUri())
+                                    .setCustomCacheKey(song.song.id)
+                                    .setData(song.song.song.title.toByteArray())
+                                    .build()
+                                DownloadService.sendAddDownload(
+                                    context,
+                                    ExoDownloadService::class.java,
+                                    downloadRequest,
+                                    false,
+                                )
+                            }
+                        }
+                    }
+                },
+                contentDescription = stringResource(R.string.download),
+                icon = painterResource(
+                    if (downloadState == Download.STATE_COMPLETED) {
+                        R.drawable.offline
+                    } else {
+                        R.drawable.download
+                    }
+                ),
+                active = downloadState == Download.STATE_COMPLETED,
+                content = if (downloadState == Download.STATE_DOWNLOADING) {
+                    {
+                        CircularProgressIndicator(
+                            strokeWidth = 2.dp,
+                            modifier = Modifier.size(20.dp),
+                            color = palette.accent
                         )
                     }
+                } else {
+                    null
+                }
+            )
+
+            StageActionButton(
+                onClick = {
+                    playerConnection.playQueue(
+                        ListQueue(
+                            title = playlist.playlist.name,
+                            items = songs.shuffled().map { it.song.toMediaItem() },
+                        ),
+                    )
+                },
+                contentDescription = stringResource(R.string.shuffle),
+                icon = painterResource(R.drawable.shuffle)
+            )
+
+            Box {
+                StageActionButton(
+                    onClick = { showMoreMenu = true },
+                    contentDescription = stringResource(R.string.more_options),
+                    icon = painterResource(R.drawable.more_vert)
+                )
 
                     DropdownMenu(
                         expanded = showMoreMenu,
@@ -1481,7 +1432,6 @@ fun LocalPlaylistHeader(
                 }
             }
 
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(StageSpacing.lg))
         }
     }
-}

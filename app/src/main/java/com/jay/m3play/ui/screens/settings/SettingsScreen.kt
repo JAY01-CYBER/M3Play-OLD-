@@ -106,6 +106,14 @@ import com.jay.m3play.ui.component.ChangelogScreen
 import com.jay.m3play.ui.component.IconButton
 import com.jay.m3play.ui.component.SettingsCategory
 import com.jay.m3play.ui.component.SettingsCategoryItem
+import com.jay.m3play.ui.component.StageEyebrow
+import com.jay.m3play.ui.component.StageHeroBackdrop
+import com.jay.m3play.ui.component.StageHeroSection
+import com.jay.m3play.ui.component.StageMeta
+import com.jay.m3play.ui.component.StageTitle
+import com.jay.m3play.ui.theme.StageRadius
+import com.jay.m3play.ui.theme.StageSpacing
+import com.jay.m3play.ui.theme.stagePalette
 import com.jay.m3play.ui.utils.backToMain
 import com.jay.m3play.utils.rememberPreference
 import kotlinx.coroutines.Dispatchers
@@ -204,62 +212,49 @@ fun UpdateCard(latestVersion: String = "") {
     }
 
     if (showUpdateCard) {
-        Spacer(Modifier.height(25.dp))
-        ElevatedCard(
-            elevation = CardDefaults.cardElevation(
-                defaultElevation = 6.dp
-            ),
+        val palette = stagePalette()
+        Spacer(Modifier.height(StageSpacing.lg))
+        Surface(
+            onClick = { showDownloadDialog = true },
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .height(170.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            ),
-            shape = RoundedCornerShape(38.dp),
-            onClick = {
-                showDownloadDialog = true
-            }
+                .padding(horizontal = StageSpacing.xl),
+            shape = RoundedCornerShape(StageRadius.card),
+            color = palette.surface,
+            border = androidx.compose.foundation.BorderStroke(
+                1.dp,
+                palette.accent.copy(alpha = 0.45f)
+            )
         ) {
             Column(
-                modifier = Modifier
-                    .padding(20.dp),
-                verticalArrangement = Arrangement.Center
+                modifier = Modifier.padding(StageSpacing.lg),
+                verticalArrangement = Arrangement.spacedBy(StageSpacing.sm)
             ) {
-                Spacer(Modifier.height(3.dp))
-
                 val newVersion = stringResource(R.string.NewVersion)
                 val tapToUpdate = stringResource(R.string.tap_to_update)
                 val warn = stringResource(R.string.warn)
 
+                StageEyebrow(text = newVersion, color = palette.accent)
+
                 Text(
-                    text = "$newVersion: $currentLatestVersion",
-                    style = MaterialTheme.typography.bodyLarge.copy(
-                        fontSize = 18.sp,
-                        fontFamily = FontFamily.Monospace
+                    text = currentLatestVersion,
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontWeight = FontWeight.Bold,
+                        fontFeatureSettings = "tnum"
                     ),
-                    color = MaterialTheme.colorScheme.secondary,
+                    color = palette.heading,
                 )
 
-                Spacer(Modifier.height(8.dp))
-
                 Text(
-                    text = "$warn ",
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        fontSize = 16.sp,
-                        fontFamily = FontFamily.Monospace
-                    ),
+                    text = warn,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error,
                 )
 
-                Spacer(Modifier.height(8.dp))
-
                 Text(
                     text = tapToUpdate,
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        fontSize = 16.sp
-                    ),
-                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    color = palette.accent,
                 )
             }
         }
@@ -540,18 +535,25 @@ fun SettingsScreen(
     var showTranslateDialog by remember { mutableStateOf(false) }
     var showChangelogSheet by remember { mutableStateOf(false) }
 
-    Column(
-        Modifier
-            .windowInsetsPadding(LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
-            .verticalScroll(rememberScrollState())
-    ) {
-        Spacer(
-            Modifier.windowInsetsPadding(
-                LocalPlayerAwareWindowInsets.current.only(
-                    WindowInsetsSides.Top
+    Box(modifier = Modifier.fillMaxSize()) {
+        StageHeroBackdrop(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(560.dp)
+                .align(Alignment.TopCenter)
+        )
+        Column(
+            Modifier
+                .windowInsetsPadding(LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
+                .verticalScroll(rememberScrollState())
+        ) {
+            Spacer(
+                Modifier.windowInsetsPadding(
+                    LocalPlayerAwareWindowInsets.current.only(
+                        WindowInsetsSides.Top
+                    )
                 )
             )
-        )
         val context = LocalContext.current
         val avatarManager = remember { AvatarPreferenceManager(context) }
         val currentSelection by avatarManager.getAvatarSelection.collectAsStateWithLifecycle(initialValue = AvatarSelection.Default)
@@ -561,12 +563,11 @@ fun SettingsScreen(
             "SAPISID" in parseCookieString(innerTubeCookie)
         }
 
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 32.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
+        val palette = stagePalette()
+        StageHeroSection(seedColor = palette.accentGlow) {
+            Spacer(Modifier.height(StageSpacing.md))
+            StageEyebrow(text = if (isLoggedIn) "Profile" else "Welcome")
+            Spacer(Modifier.height(StageSpacing.lg))
             if (isLoggedIn) {
                 var imageLoadError by remember { mutableStateOf(false) }
                 var isImageLoading by remember { mutableStateOf(false) }
@@ -576,19 +577,18 @@ fun SettingsScreen(
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(96.dp)
+                            .size(108.dp)
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.surfaceVariant)
-                            .border(
-                                width = 3.dp,
-                                brush = Brush.linearGradient(
+                            .background(
+                                Brush.linearGradient(
                                     colors = listOf(
-                                        MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
-                                        MaterialTheme.colorScheme.tertiary.copy(alpha = 0.4f)
+                                        palette.accent,
+                                        palette.accent.copy(alpha = 0.5f),
+                                        MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
                                     )
-                                ),
-                                shape = CircleShape
-                            ),
+                                )
+                            )
+                            .padding(4.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         when {
@@ -719,22 +719,22 @@ fun SettingsScreen(
 
                     Box(
                         modifier = Modifier
-                            .size(20.dp)
-                            .offset(x = 32.dp, y = 32.dp)
+                            .size(24.dp)
+                            .offset(x = 36.dp, y = 36.dp)
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.surface)
-                            .padding(3.dp)
+                            .background(palette.background)
+                            .padding(4.dp)
                     ) {
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.primary)
+                                .background(palette.accent)
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(StageSpacing.lg))
 
                 AnimatedContent(
                     targetState = accountName.replace("@", "").takeIf { it.isNotBlank() } ?: "",
@@ -743,68 +743,60 @@ fun SettingsScreen(
                     },
                     label = "username"
                 ) { name ->
-                    Text(
+                    StageTitle(
                         text = name,
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        color = MaterialTheme.colorScheme.onSurface
+                        maxLines = 1
                     )
                 }
 
             } else {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(StageSpacing.md)
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(80.dp)
+                            .size(96.dp)
                             .clip(CircleShape)
                             .background(
-                                brush = Brush.radialGradient(
+                                Brush.radialGradient(
                                     colors = listOf(
-                                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f),
-                                        MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
+                                        palette.accent.copy(alpha = 0.26f),
+                                        palette.accent.copy(alpha = 0.05f)
                                     )
                                 )
                             )
                             .border(
                                 width = 1.dp,
-                                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
+                                color = palette.accent.copy(alpha = 0.35f),
                                 shape = CircleShape
                             )
-                            .padding(20.dp),
+                            .padding(24.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.opentune_monochrome),
                             contentDescription = "Logo de OpenTune",
                             modifier = Modifier.fillMaxSize(),
-                            tint = MaterialTheme.colorScheme.primary
+                            tint = palette.accent
                         )
                     }
 
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                        verticalArrangement = Arrangement.spacedBy(StageSpacing.xs)
                     ) {
-                        Text(
+                        StageTitle(
                             text = "M3 Play",
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
+                            maxLines = 1
                         )
 
-                        Text(
-                            text = "Your music, no limits",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        StageMeta(text = "Your music, no limits")
                     }
                 }
             }
+
+            Spacer(Modifier.height(StageSpacing.md))
         }
 
         SettingsCategory(
@@ -900,6 +892,7 @@ fun SettingsScreen(
         VersionCard(uriHandler)
 
         Spacer(Modifier.height(16.dp))
+        }
     }
 
     if (showTranslateDialog) {

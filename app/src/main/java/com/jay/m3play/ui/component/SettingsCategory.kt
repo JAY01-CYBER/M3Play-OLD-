@@ -8,21 +8,20 @@ package com.jay.m3play.ui.component
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -33,47 +32,55 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.jay.m3play.R
+import com.jay.m3play.ui.theme.StageRadius
+import com.jay.m3play.ui.theme.StageSpacing
+import com.jay.m3play.ui.theme.stagePalette
 
+/**
+ * Midnight Stage settings group: an uppercase section kicker over a 24dp rounded
+ * card with amber icon tiles and chevrons for navigable rows.
+ */
 @Composable
 fun SettingsCategory(
     title: String? = null,
     items: List<SettingsCategoryItem>
 ) {
+    val palette = stagePalette()
+    val cardShape = RoundedCornerShape(StageRadius.card)
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = StageSpacing.xl)
     ) {
-        // Section title
         title?.let {
-            Text(
+            StageEyebrow(
                 text = it,
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(start = 0.dp, bottom = 12.dp, top = 20.dp)
+                color = palette.textSecondary,
+                modifier = Modifier.padding(
+                    start = StageSpacing.xs,
+                    top = StageSpacing.xl,
+                    bottom = StageSpacing.sm
+                )
             )
         }
 
-        // Settings card
-        Card(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .animateContentSize(),
-            shape = MaterialTheme.shapes.largeIncreased,
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                contentColor = MaterialTheme.colorScheme.onSurface
-            ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                .animateContentSize()
+                .clip(cardShape)
+                .background(palette.surface)
+                .border(1.dp, palette.outline.copy(alpha = 0.75f), cardShape)
         ) {
-            Column {
-                items.forEachIndexed { index, item ->
-                    Material3SettingsItemRow(
-                        item = item,
-                        showDivider = index < items.size - 1
-                    )
-                }
+            items.forEachIndexed { index, item ->
+                SettingsItemRow(
+                    item = item,
+                    showDivider = index < items.size - 1
+                )
             }
         }
     }
@@ -84,155 +91,152 @@ fun SettingsGeneralCategory(
     title: String? = null,
     items: List<@Composable () -> Unit>
 ) {
+    val palette = stagePalette()
+    val cardShape = RoundedCornerShape(StageRadius.card)
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = StageSpacing.xl)
     ) {
-        // Section title
         title?.let {
-            Text(
+            StageEyebrow(
                 text = it,
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(start = 0.dp, bottom = 12.dp, top = 20.dp)
+                color = palette.textSecondary,
+                modifier = Modifier.padding(
+                    start = StageSpacing.xs,
+                    top = StageSpacing.xl,
+                    bottom = StageSpacing.sm
+                )
             )
         }
 
-        // Settings card
-        Card(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .animateContentSize(),
-            shape = MaterialTheme.shapes.largeIncreased,
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                contentColor = MaterialTheme.colorScheme.onSurface
-            ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                .animateContentSize()
+                .clip(cardShape)
+                .background(palette.surface)
+                .border(1.dp, palette.outline.copy(alpha = 0.75f), cardShape)
         ) {
-            Column {
-                items.forEachIndexed { index, item ->
-                    item()
-                    if (index < items.size - 1) {
-                        HorizontalDivider(
-                            modifier = Modifier.padding(
-                                start = 76.dp,
-                                end = 20.dp
-                            ),
-                            thickness = 0.5.dp,
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
-                        )
-                    }
+            items.forEachIndexed { index, item ->
+                item()
+                if (index < items.size - 1) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(
+                            start = 68.dp,
+                            end = StageSpacing.lg
+                        ),
+                        thickness = 1.dp,
+                        color = palette.outline.copy(alpha = 0.55f)
+                    )
                 }
             }
         }
     }
 }
 
-/** Individual settings item row with Material 3 styling */
+/** Individual settings row: amber icon tile, title, optional description and chevron. */
 @Composable
-private fun Material3SettingsItemRow(
+private fun SettingsItemRow(
     item: SettingsCategoryItem,
     showDivider: Boolean
 ) {
+    val palette = stagePalette()
     Column {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
+                .heightIn(min = 64.dp)
                 .clickable(
                     enabled = item.onClick != null,
                     onClick = { item.onClick?.invoke() }
                 )
-                .padding(horizontal = 20.dp, vertical = 16.dp),
+                .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Icon with background
             item.icon?.let { icon ->
                 Box(
                     modifier = Modifier
                         .size(40.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(StageRadius.tile))
                         .background(
-                            MaterialTheme.colorScheme.primary.copy(
-                                alpha = if (item.isHighlighted) 0.15f else 0.1f
-                            )
+                            if (item.isHighlighted) {
+                                palette.accent
+                            } else {
+                                palette.accent.copy(alpha = if (palette.isDark) 0.16f else 0.12f)
+                            }
                         ),
                     contentAlignment = Alignment.Center
                 ) {
+                    val iconTint = if (item.isHighlighted) palette.onAccent else palette.accent
                     if (item.showBadge) {
                         BadgedBox(
                             badge = {
-                                Badge(
-                                    containerColor = MaterialTheme.colorScheme.error
-                                )
+                                Badge(containerColor = MaterialTheme.colorScheme.error)
                             }
                         ) {
                             Icon(
                                 painter = icon,
                                 contentDescription = null,
-                                tint = if (item.isHighlighted)
-                                    MaterialTheme.colorScheme.primary
-                                else
-                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.9f),
-                                modifier = Modifier.size(24.dp)
+                                tint = iconTint,
+                                modifier = Modifier.size(22.dp)
                             )
                         }
                     } else {
                         Icon(
                             painter = icon,
                             contentDescription = null,
-                            tint = if (item.isHighlighted)
-                                MaterialTheme.colorScheme.primary
-                            else
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.9f),
-                            modifier = Modifier.size(24.dp)
+                            tint = iconTint,
+                            modifier = Modifier.size(22.dp)
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.width(16.dp))
+                Spacer(modifier = Modifier.width(14.dp))
             }
 
-            // Title and description
-            Column(
-                modifier = Modifier.weight(1f)
-            ) {
-                // Title content
-                ProvideTextStyle(MaterialTheme.typography.titleMedium) {
+            Column(modifier = Modifier.weight(1f)) {
+                ProvideTextStyle(
+                    MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium)
+                ) {
                     item.title()
                 }
 
-                // Description if provided
                 item.description?.let { desc ->
-                    Spacer(modifier = Modifier.height(2.dp))
+                    Spacer(modifier = Modifier.size(2.dp))
                     desc()
                 }
             }
 
-            // Trailing content
-            item.trailingContent?.let { trailing ->
-                Spacer(modifier = Modifier.width(8.dp))
+            val trailing = item.trailingContent
+            if (trailing != null) {
+                Spacer(modifier = Modifier.width(StageSpacing.sm))
                 trailing()
+            } else if (item.onClick != null) {
+                Spacer(modifier = Modifier.width(StageSpacing.sm))
+                Icon(
+                    painter = painterResource(R.drawable.chevron_right),
+                    contentDescription = null,
+                    tint = palette.textSecondary.copy(alpha = 0.8f),
+                    modifier = Modifier.size(20.dp)
+                )
             }
         }
 
-        // Divider
         if (showDivider) {
             HorizontalDivider(
                 modifier = Modifier.padding(
-                    start = if (item.icon != null) 76.dp else 20.dp,
-                    end = 20.dp
+                    start = if (item.icon != null) 68.dp else 14.dp,
+                    end = 14.dp
                 ),
-                thickness = 0.5.dp,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+                thickness = 1.dp,
+                color = palette.outline.copy(alpha = 0.55f)
             )
         }
     }
 }
 
-/** Data class for Material 3 settings item */
+/** Data class for a Midnight Stage settings item. */
 data class SettingsCategoryItem(
     val icon: Painter? = null,
     val title: @Composable () -> Unit,

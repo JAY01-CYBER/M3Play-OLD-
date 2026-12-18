@@ -360,6 +360,12 @@
         <item quantity="other">%d seconds</item>
     </plurals>
     <string name="explore">Explore</string>
+    <string name="explore_headline">Tonight\'s sound, chosen for you</string>
+    <string name="explore_hero_body">Fresh picks, trending moods and deep cuts surface here daily — tap any cover and the music starts instantly.</string>
+    <string name="explore_start_listening">Start listening</string>
+    <string name="explore_empty">No moods or genres available right now.</string>
+    <string name="explore_error">Could not load Explore. Check your connection and try again.</string>
+    <string name="explore_new_releases">New releases</string>
     <string name="custom_avatar">"Custom avatar "</string>
     <string name="default_avatar">Default avatar</string>
     <string name="restore_default_avatar">Restore default avatar</string>

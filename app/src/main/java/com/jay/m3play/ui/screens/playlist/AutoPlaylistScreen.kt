@@ -105,10 +105,18 @@ import com.jay.m3play.ui.component.DefaultDialog
 import com.jay.m3play.ui.component.EmptyPlaceholder
 import com.jay.m3play.ui.component.IconButton
 import com.jay.m3play.ui.component.LocalMenuState
-import com.jay.m3play.ui.component.YtMusicActionRow
-import com.jay.m3play.ui.component.YtMusicCircleActionButton
-import com.jay.m3play.ui.component.YtMusicPlayButton
+import com.jay.m3play.ui.component.StageActionButton
+import com.jay.m3play.ui.component.StageActionRow
+import com.jay.m3play.ui.component.StageEyebrow
+import com.jay.m3play.ui.component.StageHeroArtwork
+import com.jay.m3play.ui.component.StageHeroSection
+import com.jay.m3play.ui.component.StageMeta
+import com.jay.m3play.ui.component.StagePrimaryActionButton
+import com.jay.m3play.ui.component.StageTitle
+import com.jay.m3play.ui.component.stageDescriptionStyle
 import com.jay.m3play.ui.component.SongListItem
+import com.jay.m3play.ui.theme.StageSpacing
+import com.jay.m3play.ui.theme.stagePalette
 import com.jay.m3play.ui.component.SortHeader
 import com.jay.m3play.ui.component.VerticalFastScroller
 import com.jay.m3play.ui.menu.SelectionSongMenu
@@ -333,206 +341,163 @@ fun AutoPlaylistScreen(
                     } else {
                         if (!isSearching) {
                             item(key = "playlist_header") {
-                                Column(modifier = Modifier.fillMaxWidth()) {
-                                    Spacer(Modifier.height(8.dp))
+                                val palette = stagePalette()
+                                StageHeroSection(
+                                    modifier = Modifier.animateItem(),
+                                    seedColor = palette.accentGlow
+                                ) {
+                                    Spacer(Modifier.height(StageSpacing.sm))
 
-                                    Column(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(horizontal = 16.dp)
-                                    ) {
-                                        Text(
-                                            text = "Playlist",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    }
+                                    StageEyebrow(text = "Playlist")
 
-                                    Spacer(Modifier.height(16.dp))
+                                    Spacer(Modifier.height(StageSpacing.lg))
 
-                                    // Centered artwork, like YouTube Music
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(horizontal = 48.dp)
-                                    ) {
-                                        AsyncImage(
-                                            model = songs!![0].song.thumbnailUrl,
-                                            contentDescription = null,
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .aspectRatio(1f)
-                                                .clip(RoundedCornerShape(8.dp)),
-                                            contentScale = ContentScale.Crop
-                                        )
-                                    }
+                                    StageHeroArtwork(
+                                        model = songs!![0].song.thumbnailUrl,
+                                        contentDescription = playlist
+                                    )
 
-                                    Spacer(Modifier.height(20.dp))
+                                    Spacer(Modifier.height(StageSpacing.xl))
 
-                                    Column(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(horizontal = 16.dp)
-                                    ) {
-                                        Text(
-                                            text = playlist,
-                                            style = MaterialTheme.typography.headlineMedium,
-                                            fontWeight = FontWeight.Bold,
-                                            maxLines = 2,
-                                            overflow = TextOverflow.Ellipsis,
-                                            color = MaterialTheme.colorScheme.onSurface,
-                                        )
+                                    StageTitle(
+                                        text = playlist,
+                                        maxLines = 2
+                                    )
 
-                                        Spacer(Modifier.height(6.dp))
+                                    Spacer(Modifier.height(StageSpacing.sm))
 
-                                        Text(
-                                            text = buildString {
-                                                append("Playlist")
-                                                append(" • ")
-                                                append(pluralStringResource(R.plurals.n_song, songs!!.size, songs!!.size))
-                                                append(" • ${makeTimeString(likeLength * 1000L)}")
+                                    StageMeta(
+                                        text = buildString {
+                                            append(pluralStringResource(R.plurals.n_song, songs!!.size, songs!!.size))
+                                            append(" • ${makeTimeString(likeLength * 1000L)}")
+                                        }
+                                    )
+
+                                    Spacer(Modifier.height(StageSpacing.md))
+
+                                    Text(
+                                        text = when (playlistType) {
+                                            PlaylistType.LIKE -> "Your favorite tracks all in one place. Songs you've liked across YouTube Music, automatically synced and ready to play."
+                                            PlaylistType.DOWNLOAD -> "All your downloaded songs available offline. Listen anytime, anywhere without an internet connection."
+                                            PlaylistType.UPLOADED -> "Your personal music collection. Songs you've uploaded to YouTube Music from your library."
+                                            else -> "Your curated collection of songs, perfectly organized for your listening pleasure."
+                                        },
+                                        style = stageDescriptionStyle(),
+                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+
+                                    StageActionRow {
+                                        StagePrimaryActionButton(
+                                            text = stringResource(R.string.play),
+                                            playing = false,
+                                            enabled = songs!!.isNotEmpty(),
+                                            onClick = {
+                                                playerConnection.playQueue(
+                                                    ListQueue(
+                                                        title = context.getString(R.string.auto_playlist),
+                                                        items = songs!!.map { it.toMediaItem() },
+                                                    ),
+                                                )
                                             },
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.weight(1f)
                                         )
 
-                                        Spacer(Modifier.height(12.dp))
-
-                                        Text(
-                                            text = when (playlistType) {
-                                                PlaylistType.LIKE -> "Your favorite tracks all in one place. Songs you've liked across YouTube Music, automatically synced and ready to play."
-                                                PlaylistType.DOWNLOAD -> "All your downloaded songs available offline. Listen anytime, anywhere without an internet connection."
-                                                PlaylistType.UPLOADED -> "Your personal music collection. Songs you've uploaded to YouTube Music from your library."
-                                                else -> "Your curated collection of songs, perfectly organized for your listening pleasure."
-                                            },
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 2,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-
-                                        Spacer(Modifier.height(8.dp))
-
-                                        // YouTube Music style round action row
-                                        YtMusicActionRow {
-                                            YtMusicCircleActionButton(
-                                                onClick = {
-                                                    when (downloadState) {
-                                                        Download.STATE_COMPLETED, Download.STATE_DOWNLOADING -> {
-                                                            showRemoveDownloadDialog = true
-                                                        }
-                                                        else -> {
-                                                            songs!!.forEach { song ->
-                                                                val downloadRequest =
-                                                                    DownloadRequest
-                                                                        .Builder(song.song.id, song.song.id.toUri())
-                                                                        .setCustomCacheKey(song.song.id)
-                                                                        .setData(song.song.title.toByteArray())
-                                                                        .build()
-                                                                DownloadService.sendAddDownload(
-                                                                    context,
-                                                                    ExoDownloadService::class.java,
-                                                                    downloadRequest,
-                                                                    false,
-                                                                )
-                                                            }
+                                        StageActionButton(
+                                            onClick = {
+                                                when (downloadState) {
+                                                    Download.STATE_COMPLETED, Download.STATE_DOWNLOADING -> {
+                                                        showRemoveDownloadDialog = true
+                                                    }
+                                                    else -> {
+                                                        songs!!.forEach { song ->
+                                                            val downloadRequest =
+                                                                DownloadRequest
+                                                                    .Builder(song.song.id, song.song.id.toUri())
+                                                                    .setCustomCacheKey(song.song.id)
+                                                                    .setData(song.song.title.toByteArray())
+                                                                    .build()
+                                                            DownloadService.sendAddDownload(
+                                                                context,
+                                                                ExoDownloadService::class.java,
+                                                                downloadRequest,
+                                                                false,
+                                                            )
                                                         }
                                                     }
-                                                },
-                                                contentDescription = stringResource(R.string.download),
-                                            ) {
-                                                when (downloadState) {
-                                                    Download.STATE_COMPLETED -> Icon(
-                                                        painter = painterResource(R.drawable.offline),
-                                                        contentDescription = stringResource(R.string.saved),
-                                                        modifier = Modifier.size(22.dp)
-                                                    )
-                                                    Download.STATE_DOWNLOADING -> CircularProgressIndicator(
+                                                }
+                                            },
+                                            contentDescription = stringResource(R.string.download),
+                                            icon = painterResource(
+                                                if (downloadState == Download.STATE_COMPLETED) {
+                                                    R.drawable.offline
+                                                } else {
+                                                    R.drawable.download
+                                                }
+                                            ),
+                                            active = downloadState == Download.STATE_COMPLETED,
+                                            content = if (downloadState == Download.STATE_DOWNLOADING) {
+                                                {
+                                                    CircularProgressIndicator(
                                                         strokeWidth = 2.dp,
                                                         modifier = Modifier.size(20.dp),
-                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                                    )
-                                                    else -> Icon(
-                                                        painter = painterResource(R.drawable.download),
-                                                        contentDescription = stringResource(R.string.download),
-                                                        modifier = Modifier.size(22.dp)
+                                                        color = palette.accent
                                                     )
                                                 }
+                                            } else {
+                                                null
                                             }
+                                        )
 
-                                            YtMusicPlayButton(
-                                                playing = false,
-                                                enabled = songs!!.isNotEmpty(),
-                                                onClick = {
-                                                    playerConnection.playQueue(
-                                                        ListQueue(
-                                                            title = context.getString(R.string.auto_playlist),
-                                                            items = songs!!.map { it.toMediaItem() },
-                                                        ),
-                                                    )
-                                                },
-                                                contentDescription = stringResource(R.string.play),
-                                            )
-
-                                            YtMusicCircleActionButton(
-                                                onClick = {
-                                                    playerConnection.playQueue(
-                                                        ListQueue(
-                                                            title = playlist,
-                                                            items = songs!!.shuffled().map { it.toMediaItem() },
-                                                        ),
-                                                    )
-                                                },
-                                                contentDescription = stringResource(R.string.shuffle),
-                                            ) {
-                                                Icon(
-                                                    painter = painterResource(R.drawable.shuffle),
-                                                    contentDescription = stringResource(R.string.shuffle),
-                                                    modifier = Modifier.size(22.dp)
+                                        StageActionButton(
+                                            onClick = {
+                                                playerConnection.playQueue(
+                                                    ListQueue(
+                                                        title = playlist,
+                                                        items = songs!!.shuffled().map { it.toMediaItem() },
+                                                    ),
                                                 )
-                                            }
+                                            },
+                                            contentDescription = stringResource(R.string.shuffle),
+                                            icon = painterResource(R.drawable.shuffle)
+                                        )
 
-                                            YtMusicCircleActionButton(
-                                                onClick = {
-                                                    playerConnection.addToQueue(
-                                                        items = songs!!.map { it.toMediaItem() },
-                                                    )
-                                                },
-                                                contentDescription = stringResource(R.string.add_to_queue_content_desc),
-                                            ) {
-                                                Icon(
-                                                    painter = painterResource(R.drawable.queue_music),
-                                                    contentDescription = stringResource(R.string.add_to_queue_content_desc),
-                                                    modifier = Modifier.size(22.dp)
+                                        StageActionButton(
+                                            onClick = {
+                                                playerConnection.addToQueue(
+                                                    items = songs!!.map { it.toMediaItem() },
                                                 )
-                                            }
-                                        }
-
-                                        Spacer(Modifier.height(8.dp))
-
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            modifier = Modifier.fillMaxWidth()
-                                        ) {
-                                            SortHeader(
-                                                sortType = sortType,
-                                                sortDescending = sortDescending,
-                                                onSortTypeChange = onSortTypeChange,
-                                                onSortDescendingChange = onSortDescendingChange,
-                                                sortTypeText = { sortType ->
-                                                    when (sortType) {
-                                                        SongSortType.CREATE_DATE -> R.string.sort_by_create_date
-                                                        SongSortType.NAME -> R.string.sort_by_name
-                                                        SongSortType.ARTIST -> R.string.sort_by_artist
-                                                        SongSortType.PLAY_TIME -> R.string.sort_by_play_time
-                                                    }
-                                                },
-                                                modifier = Modifier.fillMaxWidth(),
-                                            )
-                                        }
-
-                                        Spacer(Modifier.height(8.dp))
+                                            },
+                                            contentDescription = stringResource(R.string.add_to_queue_content_desc),
+                                            icon = painterResource(R.drawable.queue_music)
+                                        )
                                     }
+
+                                    Spacer(Modifier.height(StageSpacing.lg))
+
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        SortHeader(
+                                            sortType = sortType,
+                                            sortDescending = sortDescending,
+                                            onSortTypeChange = onSortTypeChange,
+                                            onSortDescendingChange = onSortDescendingChange,
+                                            sortTypeText = { sortType ->
+                                                when (sortType) {
+                                                    SongSortType.CREATE_DATE -> R.string.sort_by_create_date
+                                                    SongSortType.NAME -> R.string.sort_by_name
+                                                    SongSortType.ARTIST -> R.string.sort_by_artist
+                                                    SongSortType.PLAY_TIME -> R.string.sort_by_play_time
+                                                }
+                                            },
+                                            modifier = Modifier.fillMaxWidth(),
+                                        )
+                                    }
+
+                                    Spacer(Modifier.height(StageSpacing.sm))
                                 }
                             }
                         }

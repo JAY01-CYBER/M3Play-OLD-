@@ -72,6 +72,12 @@ constructor(
             }
     }
 
+    fun refresh() {
+        viewModelScope.launch(Dispatchers.IO) {
+            load()
+        }
+    }
+
     init {
         viewModelScope.launch(Dispatchers.IO) {
             load()
