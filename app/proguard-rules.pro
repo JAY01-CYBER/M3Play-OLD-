@@ -137,3 +137,10 @@
 -keep class com.jay.m3play.models.MediaMetadata { *; }
 -keep class com.jay.m3play.models.MediaMetadata$* { *; }
 -keep class com.jay.m3play.playback.QueueSnapshot { *; }
+
+## Native audio engine (JNI) and Media3 FFmpeg decoder
+-keep class com.jay.m3play.audio.NativeAudioEngine { *; }
+-keepclasseswithmembernames,includedescriptorclasses class * {
+    native <methods>;
+}
+-keep class androidx.media3.decoder.ffmpeg.** { *; }

@@ -38,6 +38,7 @@ import androidx.media3.common.Player.REPEAT_MODE_OFF
 import androidx.media3.common.Player.REPEAT_MODE_ONE
 import androidx.media3.common.Player.STATE_IDLE
 import androidx.media3.common.Timeline
+import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.common.audio.SonicAudioProcessor
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DefaultDataSource
@@ -71,6 +72,9 @@ import com.jay.innertube.models.WatchEndpoint
 import com.jay.jossredconnect.JossRedClient
 import com.jay.m3play.MainActivity
 import com.jay.m3play.R
+import com.jay.m3play.audio.EqualizerRepository
+import com.jay.m3play.audio.NativeEqAudioProcessor
+import com.jay.m3play.audio.NativeEqController
 import com.jay.m3play.constants.AudioNormalizationKey
 import com.jay.m3play.constants.AudioQualityKey
 import com.jay.m3play.constants.AutoLoadMoreKey
@@ -235,6 +239,7 @@ class MusicService :
 
     private var isAudioEffectSessionOpened = false
     private var loudnessEnhancer: LoudnessEnhancer? = null
+    private val nativeEqAudioProcessor = NativeEqAudioProcessor()
 
     private var discordRpc: DiscordRPC? = null
     private var lastPlaybackSpeed = 1.0f
@@ -247,6 +252,7 @@ class MusicService :
     @RequiresApi(Build.VERSION_CODES.O)
     override fun onCreate() {
         super.onCreate()
+        NativeEqController.updateSettings(EqualizerRepository(this).current())
         setMediaNotificationProvider(
             DefaultMediaNotificationProvider(
                 this,
@@ -1473,11 +1479,14 @@ class MusicService :
                 .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
                 .setAudioProcessorChain(
                     DefaultAudioSink.DefaultAudioProcessorChain(
-                        emptyArray(),
+                        arrayOf<AudioProcessor>(nativeEqAudioProcessor),
                         SilenceSkippingAudioProcessor(2_000_000, 20_000, 256),
                         SonicAudioProcessor(),
                     ),
                 ).build()
+        }.apply {
+            setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER)
+            setEnableDecoderFallback(true)
         }
 
     override fun onPlaybackStatsReady(

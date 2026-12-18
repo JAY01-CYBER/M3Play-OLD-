@@ -246,6 +246,9 @@ fun NavGraphBuilder.navigationBuilder(
     composable("settings/player") {
         PlayerSettings(navController, scrollBehavior)
     }
+    composable("equalizer") {
+        EqualizerScreen(navController, scrollBehavior)
+    }
     composable("settings/storage") {
         StorageSettings(navController, scrollBehavior)
     }
