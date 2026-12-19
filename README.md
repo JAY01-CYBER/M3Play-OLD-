@@ -44,9 +44,8 @@ in `gradle/libs.versions.toml`.
 - Gradle 9.8.0, Android Gradle Plugin 9.4.1, Kotlin/Compose compiler 2.4.20.
 - AGP built-in Kotlin for Android; KSP 2.3.12 for Room and Hilt.
 - Compose BOM 2026.09.00 aligns Compose runtime, UI, foundation, and animation.
-- Material 3 1.5.0-alpha29 (and its required Compose 1.13 alpha dependencies)
-  is an explicit preview exception: existing screens
-  use Expressive APIs unavailable in stable Material 3 1.4.0.
+- Material 3 1.5.0 stable provides `MaterialExpressiveTheme`, `MotionScheme.expressive()`,
+  `ShortNavigationBar` and the expressive shape/typography APIs used by the UI.
 - Coil 3.6.3 includes the OkHttp network module, updated singleton loader,
   and Android image conversions.
 - Android compile SDK 37.2 and target SDK 37; minimum supported SDK remains 24.

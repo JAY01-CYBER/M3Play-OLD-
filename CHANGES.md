@@ -1,6 +1,9 @@
 # Changes in this build
 
 ## Material 3 Expressive UI
+- Removed the custom Midnight Stage/glass styling (gradient backdrops, glow rings, translucent cards, amber logo gradient and custom navigation-bar physics) across Home, Explore, Album, playlist, Settings and the floating navigation bar.
+- Rebuilt shared components on official Material 3 widgets: `TopAppBar`, `Button`, filled/tonal icon buttons, `FilterChip`, tonal cards and M3 color/shape/typography roles.
+- Floating navigation now uses the official `ShortNavigationBar`; motion uses Material 3 Expressive spring values (damping 0.6–0.8, stiffness 200–800) plus emphasized easing curves.
 - Updated Compose Material 3 to stable 1.5.0 and kept `MaterialExpressiveTheme` with `MotionScheme.expressive()`.
 - Custom brand colors now use the `SchemeExpressive` palette; dynamic colors stay available on Android 12+.
 - Replaced the single-weight custom font with the platform font and the M3 Expressive type scale, including emphasized title and headline styles.

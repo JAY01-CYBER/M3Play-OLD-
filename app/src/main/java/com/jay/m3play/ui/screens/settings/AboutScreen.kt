@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
@@ -60,25 +61,18 @@ fun UserCard(
     onClick: () -> Unit
 ) {
     val palette = stagePalette()
-    val shape = RoundedCornerShape(StageRadius.card)
-    Row(
+    Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = StageSpacing.xl, vertical = StageSpacing.sm)
-            .clip(shape)
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        palette.surfaceRaised.copy(alpha = if (palette.isDark) 0.55f else 0.45f),
-                        palette.surface
-                    )
-                )
-            )
-            .border(1.dp, palette.outline.copy(alpha = 0.65f), shape)
-            .clickable(onClick = onClick)
-            .padding(StageSpacing.lg),
-        verticalAlignment = Alignment.CenterVertically
     ) {
+        Row(
+            modifier = Modifier.padding(StageSpacing.lg),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
         Image(
             painter = rememberAsyncImagePainter(imageUrl),
             contentDescription = null,
@@ -103,6 +97,7 @@ fun UserCard(
                 color = palette.textSecondary
             )
         }
+        }
     }
 }
 
@@ -121,34 +116,21 @@ fun AboutScreen(
     ) {
         Spacer(Modifier.height(StageSpacing.sm))
 
-        Box(
-            modifier = Modifier
-                .size(104.dp)
-                .clip(CircleShape)
-                .background(
-                    Brush.linearGradient(
-                        colors = listOf(
-                            MaterialTheme.colorScheme.primary,
-                            MaterialTheme.colorScheme.secondary,
-                            MaterialTheme.colorScheme.tertiary
-                        )
-                    )
-                )
-                .padding(4.dp),
-            contentAlignment = Alignment.Center
+        Surface(
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            modifier = Modifier.size(104.dp)
         ) {
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clip(CircleShape)
-                    .background(palette.surface),
+                modifier = Modifier.padding(24.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Image(
                     painter = painterResource(R.drawable.opentune_monochrome),
                     contentDescription = null,
                     modifier = Modifier.size(54.dp),
-                    colorFilter = ColorFilter.tint(palette.accent)
+                    colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onPrimaryContainer)
                 )
             }
         }

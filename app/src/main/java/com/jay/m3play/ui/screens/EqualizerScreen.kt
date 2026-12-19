@@ -73,7 +73,6 @@ import com.jay.m3play.audio.EqPreset
 import com.jay.m3play.audio.NativeEqController
 import com.jay.m3play.ui.component.SettingsTopAppBar
 import com.jay.m3play.ui.component.StageEyebrow
-import com.jay.m3play.ui.component.StageHeroBackdrop
 import com.jay.m3play.ui.component.StageMeta
 import com.jay.m3play.ui.component.StageTitle
 import com.jay.m3play.ui.theme.StagePalette
@@ -102,12 +101,6 @@ fun EqualizerScreen(
             .fillMaxSize()
             .background(palette.background)
     ) {
-        StageHeroBackdrop(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(460.dp)
-                .align(Alignment.TopCenter)
-        )
         val loaded = persisted
         if (loaded == null) {
             Box(

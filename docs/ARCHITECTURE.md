@@ -47,10 +47,15 @@ flowchart TD
 ## Material 3 design
 
 `ui/theme/Theme.kt`, `Shapes.kt`, and `Type.kt` define the shared color scheme,
-shape tokens and typography. Dynamic colors, dark mode and pure black preferences
-remain available. The main navigation, dialogs, controls and surfaces use Material
-3. Player appearance preferences remain supported; duplicate full-screen blur and
-gradient rendering has been removed.
+shape tokens and typography, wrapped in `MaterialExpressiveTheme` with
+`MotionScheme.expressive()`. Dynamic colors, dark mode and pure black preferences
+remain available. The main navigation uses the official `ShortNavigationBar`;
+dialogs, controls and surfaces use standard Material 3 components and color,
+shape and typography tokens. Shared UI helpers in `ui/component/StageComponents.kt`
+map only to Material 3 widgets and tokens (no custom glass, gradient or glow
+styling), and `ui/utils/ExpressiveMotion.kt` holds the Expressive spring values
+used by custom animations. Player appearance preferences remain supported;
+duplicate full-screen blur and gradient rendering has been removed.
 
 Functional icons use **Material Symbols Rounded, 24 px, regular weight**, with
 filled variants for selected navigation and playback controls. Resource IDs remain

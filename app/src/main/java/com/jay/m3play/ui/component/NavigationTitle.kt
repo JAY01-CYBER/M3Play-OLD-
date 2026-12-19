@@ -23,7 +23,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -77,52 +80,37 @@ fun NavigationTitle(
 
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = (-0.4).sp
-                ),
-                color = palette.heading,
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface,
                 overflow = TextOverflow.Ellipsis,
                 maxLines = 2,
             )
         }
 
         if (onPlayAllClick != null) {
-            Surface(
+            FilledIconButton(
                 onClick = onPlayAllClick,
-                shape = CircleShape,
-                color = palette.accent,
-                contentColor = palette.onAccent,
-                border = BorderStroke(1.dp, Color.White.copy(alpha = if (palette.isDark) 0.25f else 0.35f)),
-                shadowElevation = 8.dp,
-                modifier = Modifier.size(44.dp)
+                colors = IconButtonDefaults.filledIconButtonColors(),
+                modifier = Modifier.size(40.dp)
             ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        painter = painterResource(R.drawable.play),
-                        contentDescription = stringResource(R.string.play),
-                        tint = palette.onAccent,
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
+                Icon(
+                    painter = painterResource(R.drawable.play),
+                    contentDescription = stringResource(R.string.play),
+                    modifier = Modifier.size(20.dp)
+                )
             }
         }
         if (onClick != null) {
-            Surface(
+            FilledTonalIconButton(
                 onClick = onClick,
-                shape = CircleShape,
-                color = palette.glass,
-                border = BorderStroke(1.dp, palette.glassBorder),
-                modifier = Modifier.size(44.dp)
+                colors = IconButtonDefaults.filledTonalIconButtonColors(),
+                modifier = Modifier.size(40.dp)
             ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        painter = painterResource(R.drawable.arrow_forward),
-                        contentDescription = null,
-                        tint = palette.textPrimary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
+                Icon(
+                    painter = painterResource(R.drawable.arrow_forward),
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp)
+                )
             }
         }
     }

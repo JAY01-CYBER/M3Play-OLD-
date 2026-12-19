@@ -1208,11 +1208,7 @@ fun LocalPlaylistHeader(
                             contentAlignment = Alignment.Center,
                             modifier = Modifier
                                 .fillMaxSize()
-                                .background(
-                                    Brush.linearGradient(
-                                        listOf(palette.surfaceRaised, palette.surface)
-                                    )
-                                )
+                                .background(palette.surfaceRaised)
                         ) {
                             Icon(
                                 painter = painterResource(R.drawable.queue_music),

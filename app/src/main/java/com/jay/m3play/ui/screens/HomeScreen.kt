@@ -564,26 +564,15 @@ fun HomeScreen(
                         ) {
                             chips.forEach { chip ->
                                 val selected = selectedHomeChip == chip.title
-                                val palette = stagePalette()
                                 FilterChip(
                                     selected = selected,
                                     onClick = { viewModel.selectHomeChip(chip) },
                                     label = {
                                         Text(
                                             text = chip.title,
-                                            style = MaterialTheme.typography.labelLarge.copy(
-                                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
-                                            )
+                                            style = MaterialTheme.typography.labelLarge
                                         )
                                     },
-                                    shape = CircleShape,
-                                    border = BorderStroke(1.dp, if (selected) Color.Transparent else palette.glassBorder),
-                                    colors = FilterChipDefaults.filterChipColors(
-                                        containerColor = palette.glass,
-                                        labelColor = palette.textSecondary,
-                                        selectedContainerColor = palette.accent,
-                                        selectedLabelColor = palette.onAccent,
-                                    ),
                                 )
                             }
                         }

@@ -37,6 +37,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ShortNavigationBar
+import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -77,174 +79,38 @@ data class FloatingNavItem(
 )
 
 /**
- * Floating Material 3 navigation bar with Glossy-Dsp physics.
- * All items stay visible. The tonal pill indicator slides between tabs with a
- * spring, follows the finger while dragging, and squashes and stretches with
- * velocity. Tapping a tab still triggers the normal navigation action.
+ * Official Material 3 Expressive short navigation bar. The selected item
+ * indicator, colour roles and spring motion come from Material 3 defaults.
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun FloatingNavigationBar(
     items: List<FloatingNavItem>,
     modifier: Modifier = Modifier,
 ) {
-    val selectedIndex = items.indexOfFirst { it.selected }
-    var lastSelectedIndex by remember { mutableIntStateOf(selectedIndex.coerceAtLeast(0)) }
-    LaunchedEffect(selectedIndex) {
-        if (selectedIndex >= 0) lastSelectedIndex = selectedIndex
-    }
-
-    val animationScope = rememberCoroutineScope()
-    val currentItems by rememberUpdatedState(items)
-    val draggedFlag = remember { booleanArrayOf(false) }
-    val totalDragDistance = remember { floatArrayOf(0f) }
-
-    val palette = stagePalette()
-    Surface(
+    ShortNavigationBar(
         modifier = modifier.height(NavigationBarHeight),
-        shape = CircleShape,
-        color = palette.glass,
-        contentColor = palette.textPrimary,
-        border = BorderStroke(1.dp, palette.glassBorder),
-        shadowElevation = 14.dp,
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
-        BoxWithConstraints(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.CenterStart,
-        ) {
-            val tabCount = items.size.coerceAtLeast(1)
-            val tabWidth = maxWidth / tabCount
-            val tabWidthPx = with(LocalDensity.current) { tabWidth.toPx() }
-
-            val dampedDrag = remember(animationScope, items.size, tabWidthPx) {
-                DampedDragAnimation(
-                    animationScope = animationScope,
-                    initialValue = lastSelectedIndex.coerceIn(0, tabCount - 1).toFloat(),
-                    valueRange = 0f..(tabCount - 1).toFloat(),
-                    visibilityThreshold = 0.001f,
-                    initialScale = 1f,
-                    pressedScale = 1.15f,
-                    onDragStarted = {
-                        draggedFlag[0] = false
-                        totalDragDistance[0] = 0f
-                    },
-                    onDragStopped = {
-                        if (draggedFlag[0]) {
-                            val target = targetValue.roundToInt().coerceIn(0, currentItems.lastIndex)
-                            animateToValue(target.toFloat())
-                            currentItems.getOrNull(target)?.onClick?.invoke()
-                        }
-                    },
-                    onDrag = { _, dragAmount ->
-                        totalDragDistance[0] += abs(dragAmount.x)
-                        // Small touch threshold keeps plain taps from acting like drags.
-                        if (totalDragDistance[0] > 8f) draggedFlag[0] = true
-                        updateValue(
-                            (targetValue + dragAmount.x / tabWidthPx)
-                                .coerceIn(0f, (tabCount - 1).toFloat())
-                        )
-                    },
-                )
-            }
-
-            LaunchedEffect(lastSelectedIndex, dampedDrag) {
-                dampedDrag.animateToValue(lastSelectedIndex.toFloat())
-            }
-
-            val indicatorOpacity by animateFloatAsState(
-                targetValue = if (selectedIndex >= 0) 1f else 0f,
-                label = "navIndicatorOpacity",
+        items.forEach { item ->
+            ShortNavigationBarItem(
+                selected = item.selected,
+                onClick = item.onClick,
+                icon = {
+                    Icon(
+                        painter = if (item.selected) item.iconActive else item.iconInactive,
+                        contentDescription = null,
+                    )
+                },
+                label = {
+                    Text(
+                        text = item.title,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
             )
-
-            // Sliding pill indicator with squash and stretch.
-            Box(
-                modifier = Modifier
-                    .graphicsLayer {
-                        translationX = dampedDrag.value * tabWidthPx
-                        scaleX = dampedDrag.scaleX
-                        scaleY = dampedDrag.scaleY
-
-                        val velocity = dampedDrag.velocity / 10f
-                        scaleX /= 1f - (velocity * 0.75f).coerceIn(-0.2f, 0.2f)
-                        scaleY *= 1f - (velocity * 0.25f).coerceIn(-0.2f, 0.2f)
-                        alpha = indicatorOpacity
-                    }
-                    .width(tabWidth)
-                    .height(60.dp)
-                    .padding(horizontal = 6.dp)
-                    .clip(CircleShape)
-                    .background(palette.accent)
-                    .border(
-                        width = 1.dp,
-                        color = Color.White.copy(alpha = if (palette.isDark) 0.26f else 0.35f),
-                        shape = CircleShape
-                    )
-            )
-
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .then(dampedDrag.modifier),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                items.forEachIndexed { position, item ->
-                    val isSelected = selectedIndex == position
-                    val contentColor = if (isSelected) {
-                        palette.onAccent
-                    } else {
-                        palette.textSecondary
-                    }
-                    val animatedColor by animateColorAsState(
-                        targetValue = contentColor,
-                        animationSpec = ExpressiveMotion.defaultEffects(),
-                        label = "navItemColor",
-                    )
-                    val iconScale by animateFloatAsState(
-                        targetValue = if (isSelected) 1.1f else 1f,
-                        animationSpec = ExpressiveMotion.defaultSpatial(),
-                        label = "navItemIconScale",
-                    )
-
-                    Column(
-                        modifier = Modifier
-                            .width(tabWidth)
-                            .fillMaxHeight()
-                            .clickable(
-                                interactionSource = null,
-                                indication = null,
-                                role = Role.Tab,
-                                onClick = {
-                                    if (!draggedFlag[0]) {
-                                        currentItems.getOrNull(position)?.onClick?.invoke()
-                                    }
-                                },
-                            ),
-                        verticalArrangement = Arrangement.Center,
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Icon(
-                            painter = if (isSelected) item.iconActive else item.iconInactive,
-                            contentDescription = null,
-                            tint = animatedColor,
-                            modifier = Modifier
-                                .size(24.dp)
-                                .graphicsLayer {
-                                    scaleX = iconScale
-                                    scaleY = iconScale
-                                },
-                        )
-                        Text(
-                            text = item.title,
-                            style = MaterialTheme.typography.labelMedium.copy(
-                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-                                letterSpacing = 0.2.sp
-                            ),
-                            color = animatedColor,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-            }
         }
     }
 }

@@ -14,11 +14,9 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 
 /**
- * Midnight Stage design tokens for the album, playlist and settings surfaces.
- *
- * Structure stays constant (24dp radii, generous spacing, glass chrome) while every
- * colour role comes from the active Material 3 Expressive scheme, so the stage picks
- * up the palette derived from album artwork instead of a fixed accent.
+ * Shared colour roles resolved from the active Material 3 Expressive scheme.
+ * Every surface uses standard M3 tokens so light, dark and artwork-derived
+ * dynamic colour schemes all stay consistent.
  */
 @Immutable
 data class StagePalette(
@@ -37,7 +35,6 @@ data class StagePalette(
     val glassBorder: Color,
 )
 
-/** Resolves the stage palette from the active Material 3 Expressive colour scheme. */
 @Composable
 fun stagePalette(): StagePalette {
     val scheme = MaterialTheme.colorScheme
@@ -54,8 +51,8 @@ fun stagePalette(): StagePalette {
         accent = scheme.primary,
         onAccent = scheme.onPrimary,
         accentGlow = scheme.primary,
-        glass = scheme.surfaceContainerHigh.copy(alpha = if (isDark) 0.82f else 0.88f),
-        glassBorder = scheme.outlineVariant.copy(alpha = if (isDark) 0.55f else 0.7f),
+        glass = scheme.surfaceContainer,
+        glassBorder = Color.Transparent,
     )
 }
 
@@ -68,9 +65,10 @@ object StageSpacing {
     val xxl = 28.dp
 }
 
+/** Shape sizes aligned with the Material 3 Expressive shape scale in [AppShapes]. */
 object StageRadius {
-    val hero = 24.dp
-    val card = 24.dp
+    val hero = 28.dp
+    val card = 20.dp
     val tile = 12.dp
     val overlay = 12.dp
 }

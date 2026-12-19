@@ -28,22 +28,18 @@ import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import androidx.navigation.NavController
 import com.jay.m3play.LocalPlayerAwareWindowInsets
 import com.jay.m3play.R
 import com.jay.m3play.ui.theme.StageSpacing
-import com.jay.m3play.ui.theme.stagePalette
 import com.jay.m3play.ui.utils.backToMain
+import androidx.navigation.NavController
 
 /**
- * Midnight Stage settings page: full-bleed expressive backdrop, scrollable content and a
- * glass top bar with a 44dp back button so every settings sub-screen shares one look.
+ * Material 3 settings page: standard surface background, scrollable content and a
+ * top app bar that follows the M3 surface / surfaceContainer colour roles.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,13 +52,11 @@ fun SettingsPage(
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
     items: @Composable () -> Unit
 ) {
-    val palette = stagePalette()
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(palette.background)
+            .background(MaterialTheme.colorScheme.surface)
     ) {
-        StageScreenBackdrop(modifier = Modifier.matchParentSize())
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -102,28 +96,26 @@ fun SettingsTopAppBar(
     navController: NavController,
     scrollBehavior: TopAppBarScrollBehavior
 ) {
-    val palette = stagePalette()
     TopAppBar(
         title = {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = palette.heading,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
         },
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = Color.Transparent,
-            scrolledContainerColor = palette.glass
+            containerColor = MaterialTheme.colorScheme.surface,
+            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
         ),
         navigationIcon = {
             StageTopBarButton(
                 onClick = navController::navigateUp,
                 icon = painterResource(R.drawable.arrow_back),
                 contentDescription = stringResource(R.string.back),
-                modifier = Modifier.padding(start = StageSpacing.md),
+                modifier = Modifier.padding(start = StageSpacing.xs),
                 onLongClick = navController::backToMain
             )
         },

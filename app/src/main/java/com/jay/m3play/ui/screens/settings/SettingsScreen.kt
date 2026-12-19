@@ -578,15 +578,7 @@ fun SettingsScreen(
                         modifier = Modifier
                             .size(108.dp)
                             .clip(CircleShape)
-                            .background(
-                                Brush.linearGradient(
-                                    colors = listOf(
-                                        MaterialTheme.colorScheme.primary,
-                                        MaterialTheme.colorScheme.secondary,
-                                        MaterialTheme.colorScheme.tertiary
-                                    )
-                                )
-                            )
+                            .background(MaterialTheme.colorScheme.primaryContainer)
                             .padding(4.dp),
                         contentAlignment = Alignment.Center
                     ) {
@@ -693,44 +685,19 @@ fun SettingsScreen(
                                 Box(
                                     modifier = Modifier
                                         .fillMaxSize()
-                                        .background(
-                                            brush = Brush.linearGradient(
-                                                colors = listOf(
-                                                    MaterialTheme.colorScheme.primary,
-                                                    MaterialTheme.colorScheme.tertiary
-                                                ),
-                                                start = Offset(0f, 0f),
-                                                end = Offset(100f, 100f)
-                                            )
-                                        ),
+                                        .background(MaterialTheme.colorScheme.primaryContainer),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
                                         text = initials,
-                                        color = MaterialTheme.colorScheme.onPrimary,
-                                        style = MaterialTheme.typography.headlineMedium,
-                                        fontWeight = FontWeight.Bold
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        style = MaterialTheme.typography.headlineMedium
                                     )
                                 }
                             }
                         }
                     }
 
-                    Box(
-                        modifier = Modifier
-                            .size(24.dp)
-                            .offset(x = 36.dp, y = 36.dp)
-                            .clip(CircleShape)
-                            .background(palette.background)
-                            .padding(4.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .clip(CircleShape)
-                                .background(palette.accent)
-                        )
-                    }
                 }
 
                 Spacer(modifier = Modifier.height(StageSpacing.lg))
@@ -753,32 +720,22 @@ fun SettingsScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(StageSpacing.md)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(96.dp)
-                            .clip(CircleShape)
-                            .background(
-                                Brush.radialGradient(
-                                    colors = listOf(
-                                        palette.accent.copy(alpha = 0.26f),
-                                        palette.accent.copy(alpha = 0.05f)
-                                    )
-                                )
-                            )
-                            .border(
-                                width = 1.dp,
-                                color = palette.accent.copy(alpha = 0.35f),
-                                shape = CircleShape
-                            )
-                            .padding(24.dp),
-                        contentAlignment = Alignment.Center
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.size(96.dp)
                     ) {
-                        Icon(
-                            painter = painterResource(R.drawable.opentune_monochrome),
-                            contentDescription = "Logo de OpenTune",
-                            modifier = Modifier.fillMaxSize(),
-                            tint = palette.accent
-                        )
+                        Box(
+                            modifier = Modifier.padding(24.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.opentune_monochrome),
+                                contentDescription = "Logo de OpenTune",
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        }
                     }
 
                     Column(

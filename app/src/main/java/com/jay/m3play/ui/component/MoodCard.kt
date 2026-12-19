@@ -9,20 +9,17 @@ package com.jay.m3play.ui.component
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,26 +28,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.jay.m3play.ui.theme.StageRadius
-import com.jay.m3play.ui.theme.stagePalette
 import com.jay.m3play.ui.utils.ExpressiveMotion
 import kotlinx.coroutines.delay
+import kotlin.math.abs
 
 /**
- * A premium Material 3 Expressive mood/genre card.
- *
- * Each card glows with the real YouTube stripe colour of its mood: a solid
- * rounded stripe at the start and a soft colour wash across the surface.
+ * Material 3 Expressive mood/genre card. Container and content colours come from
+ * the active Material 3 scheme (primary, secondary or tertiary container) and
+ * the shape follows the expressive shape scale, matching official M3 guidance.
  */
 @Composable
 fun MoodCard(
@@ -64,7 +54,7 @@ fun MoodCard(
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.96f else 1f,
+        targetValue = if (pressed) 0.97f else 1f,
         animationSpec = ExpressiveMotion.pressSpatial(),
         label = "moodCardPressScale",
     )
@@ -88,61 +78,59 @@ fun MoodCard(
         }
     }
 
-    val palette = stagePalette()
-    val base = palette.surfaceRaised
+    val scheme = MaterialTheme.colorScheme
+    val container: Color
+    val content: Color
+    when (abs(title.hashCode()) % 3) {
+        0 -> {
+            container = scheme.primaryContainer
+            content = scheme.onPrimaryContainer
+        }
+        1 -> {
+            container = scheme.secondaryContainer
+            content = scheme.onSecondaryContainer
+        }
+        else -> {
+            container = scheme.tertiaryContainer
+            content = scheme.onTertiaryContainer
+        }
+    }
 
     Box(
-        contentAlignment = Alignment.CenterStart,
-        modifier =
-            modifier
-                .height(height)
-                .graphicsLayer {
-                    this.alpha = alpha
-                    translationY = offset * 24.dp.toPx()
-                    scaleX = scale
-                    scaleY = scale
-                }
-                .clip(RoundedCornerShape(StageRadius.card))
-                .background(base)
-                .drawBehind {
-                    drawRect(
-                        brush =
-                            Brush.linearGradient(
-                                colors =
-                                    listOf(
-                                        stripeColor.copy(alpha = 0.30f),
-                                        Color.Transparent,
-                                    ),
-                                start = Offset(size.width * 0.95f, size.height * 0.05f),
-                                end = Offset(size.width * 0.35f, size.height),
-                            ),
-                    )
-                }
-                .clickable(
-                    interactionSource = interactionSource,
-                    indication = ripple(),
-                    onClick = onClick,
-                )
-                .padding(horizontal = 20.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .height(height)
+            .graphicsLayer {
+                this.alpha = alpha
+                translationY = offset * 24.dp.toPx()
+                scaleX = scale
+                scaleY = scale
+            },
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier =
-                    Modifier
-                        .width(4.dp)
-                        .height(height * 0.42f)
-                        .clip(RoundedCornerShape(2.dp))
-                        .background(stripeColor),
-            )
-            Spacer(Modifier.width(14.dp))
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = palette.heading,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+        Card(
+            onClick = onClick,
+            interactionSource = interactionSource,
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.cardColors(
+                containerColor = container,
+                contentColor = content,
+            ),
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(height)
+                    .padding(horizontal = 20.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }
