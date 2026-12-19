@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,8 +38,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ShortNavigationBar
-import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -79,39 +78,114 @@ data class FloatingNavItem(
 )
 
 /**
- * Official Material 3 Expressive short navigation bar. The selected item
- * indicator, colour roles and spring motion come from Material 3 defaults.
+ * Floating Material 3 Expressive navigation bar. A pill-shaped tonal surface
+ * with an animated selection indicator per item; icons and labels are drawn
+ * explicitly so every destination always renders, selected or not.
  */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun FloatingNavigationBar(
     items: List<FloatingNavItem>,
     modifier: Modifier = Modifier,
 ) {
-    ShortNavigationBar(
+    Surface(
         modifier = modifier.height(NavigationBarHeight),
-        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        shape = MaterialTheme.shapes.extraLarge,
+        color = MaterialTheme.colorScheme.surfaceContainer,
         contentColor = MaterialTheme.colorScheme.onSurface,
+        border = BorderStroke(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
+        ),
+        shadowElevation = 6.dp,
     ) {
-        items.forEach { item ->
-            ShortNavigationBarItem(
-                selected = item.selected,
+        Row(modifier = Modifier.fillMaxSize()) {
+            items.forEach { item ->
+                FloatingNavigationBarItem(item = item, modifier = Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun FloatingNavigationBarItem(
+    item: FloatingNavItem,
+    modifier: Modifier = Modifier,
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val pressScale by animateFloatAsState(
+        targetValue = if (pressed) 0.92f else 1f,
+        animationSpec = ExpressiveMotion.fastSpatial(),
+        label = "navPressScale",
+    )
+    val selectedScale by animateFloatAsState(
+        targetValue = if (item.selected) 1.06f else 1f,
+        animationSpec = ExpressiveMotion.defaultSpatial(),
+        label = "navSelectedScale",
+    )
+    val indicatorColor by animateColorAsState(
+        targetValue = if (item.selected) colorScheme.secondaryContainer else Color.Transparent,
+        animationSpec = ExpressiveMotion.fastEffects(),
+        label = "navIndicatorColor",
+    )
+    val iconColor by animateColorAsState(
+        targetValue = if (item.selected) colorScheme.onSecondaryContainer else colorScheme.onSurfaceVariant,
+        animationSpec = ExpressiveMotion.fastEffects(),
+        label = "navIconColor",
+    )
+    val labelColor by animateColorAsState(
+        targetValue = if (item.selected) colorScheme.primary else colorScheme.onSurfaceVariant,
+        animationSpec = ExpressiveMotion.fastEffects(),
+        label = "navLabelColor",
+    )
+
+    Column(
+        modifier = modifier
+            .fillMaxHeight()
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                role = Role.Tab,
                 onClick = item.onClick,
-                icon = {
-                    Icon(
-                        painter = if (item.selected) item.iconActive else item.iconInactive,
-                        contentDescription = null,
-                    )
-                },
-                label = {
-                    Text(
-                        text = item.title,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
+            )
+            .graphicsLayer {
+                scaleX = pressScale
+                scaleY = pressScale
+            }
+            .padding(vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .width(56.dp)
+                .height(32.dp)
+                .clip(CircleShape)
+                .background(indicatorColor),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painter = if (item.selected) item.iconActive else item.iconInactive,
+                contentDescription = item.title,
+                tint = iconColor,
+                modifier = Modifier
+                    .size(24.dp)
+                    .graphicsLayer {
+                        scaleX = selectedScale
+                        scaleY = selectedScale
+                    },
             )
         }
+        Spacer(Modifier.height(2.dp))
+        Text(
+            text = item.title,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = if (item.selected) FontWeight.SemiBold else FontWeight.Medium,
+            color = labelColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

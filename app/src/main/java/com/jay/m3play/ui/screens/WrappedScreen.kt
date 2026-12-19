@@ -6,6 +6,8 @@
 
 package com.jay.m3play.ui.screens
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,10 +39,14 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -58,8 +64,10 @@ import com.jay.m3play.db.entities.Album
 import com.jay.m3play.db.entities.Artist
 import com.jay.m3play.db.entities.SongWithStats
 import com.jay.m3play.ui.component.IconButton
+import com.jay.m3play.ui.utils.ExpressiveMotion
 import com.jay.m3play.ui.utils.backToMain
 import com.jay.m3play.viewmodels.WrappedViewModel
+import kotlinx.coroutines.delay
 import java.time.Month
 import java.time.format.TextStyle
 import java.util.Locale
@@ -123,14 +131,14 @@ fun WrappedScreen(navController: NavController) {
                     }
 
                     item {
-                        WrappedStatGrid(uiState = uiState)
+                        WrappedStatGrid(uiState = uiState, entranceDelayMillis = 80)
                     }
 
                     uiState.topArtists.firstOrNull()?.let { artist ->
                         item {
                             WrappedSectionTitle(stringResource(R.string.wrapped_top_artist))
                             Spacer(Modifier.height(12.dp))
-                            WrappedTopArtistCard(artist = artist)
+                            WrappedTopArtistCard(artist = artist, entranceDelayMillis = 140)
                         }
                     }
 
@@ -138,7 +146,7 @@ fun WrappedScreen(navController: NavController) {
                         item {
                             WrappedSectionTitle(stringResource(R.string.wrapped_top_song))
                             Spacer(Modifier.height(12.dp))
-                            WrappedTopSongCard(song = song)
+                            WrappedTopSongCard(song = song, entranceDelayMillis = 200)
                         }
                     }
 
@@ -165,6 +173,7 @@ fun WrappedScreen(navController: NavController) {
                         WrappedMonthlyChart(
                             monthlyPlayTimeMs = uiState.monthlyPlayTimeMs,
                             topMonthIndex = uiState.topMonthIndex,
+                            entranceDelayMillis = 260,
                         )
                     }
 
@@ -199,62 +208,95 @@ fun WrappedScreen(navController: NavController) {
 }
 
 @Composable
+private fun Modifier.wrappedEntrance(delayMillis: Int = 0): Modifier {
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        delay(delayMillis.toLong())
+        progress.animateTo(1f, animationSpec = tween(durationMillis = 450, easing = ExpressiveMotion.FluidEasing))
+    }
+    val value = progress.value
+    return graphicsLayer {
+        alpha = value
+        translationY = (1f - value) * 24.dp.toPx()
+    }
+}
+
+@Composable
 private fun WrappedHeroCard(uiState: com.jay.m3play.viewmodels.WrappedUiState) {
     val colorScheme = MaterialTheme.colorScheme
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 16.dp)
+            .wrappedEntrance(),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(
-            containerColor = colorScheme.primaryContainer,
-            contentColor = colorScheme.onPrimaryContainer,
+            containerColor = androidx.compose.ui.graphics.Color.Transparent,
+            contentColor = colorScheme.onPrimary,
         ),
     ) {
-        Column(modifier = Modifier.padding(24.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            modifier = Modifier.background(
+                Brush.linearGradient(
+                    listOf(
+                        colorScheme.primary,
+                        colorScheme.tertiary,
+                    ),
+                ),
+            ),
+        ) {
+            Column(modifier = Modifier.padding(24.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Surface(
+                        shape = MaterialTheme.shapes.extraLarge,
+                        color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.2f),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.wrapped_eyebrow),
+                            style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        )
+                    }
+                    Spacer(Modifier.weight(1f))
+                    Icon(
+                        painter = painterResource(R.drawable.auto_awesome),
+                        contentDescription = null,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+                Spacer(Modifier.height(20.dp))
                 Text(
-                    text = stringResource(R.string.wrapped_eyebrow),
-                    style = MaterialTheme.typography.labelLarge,
-                    modifier = Modifier.weight(1f),
+                    text = stringResource(R.string.wrapped_year_in_music, uiState.year),
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
                 )
-                Icon(
-                    painter = painterResource(R.drawable.auto_awesome),
-                    contentDescription = null,
-                    modifier = Modifier.size(24.dp),
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = listenTimeString(uiState.totalPlayTimeMs),
+                    style = MaterialTheme.typography.displayMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    text = stringResource(R.string.wrapped_listened_this_year),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    text = stringResource(R.string.wrapped_summary, uiState.totalPlays, uiState.uniqueSongs),
+                    style = MaterialTheme.typography.bodyMedium,
                 )
             }
-            Spacer(Modifier.height(20.dp))
-            Text(
-                text = stringResource(R.string.wrapped_year_in_music, uiState.year),
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = listenTimeString(uiState.totalPlayTimeMs),
-                style = MaterialTheme.typography.displayMedium,
-                fontWeight = FontWeight.Bold,
-            )
-            Text(
-                text = stringResource(R.string.wrapped_listened_this_year),
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Spacer(Modifier.height(16.dp))
-            Text(
-                text = stringResource(R.string.wrapped_summary, uiState.totalPlays, uiState.uniqueSongs),
-                style = MaterialTheme.typography.bodyMedium,
-            )
         }
     }
 }
 
 @Composable
-private fun WrappedStatGrid(uiState: com.jay.m3play.viewmodels.WrappedUiState) {
+private fun WrappedStatGrid(uiState: com.jay.m3play.viewmodels.WrappedUiState, entranceDelayMillis: Int = 0) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 16.dp)
+            .wrappedEntrance(entranceDelayMillis),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(
@@ -354,12 +396,13 @@ private fun WrappedSectionTitle(
 }
 
 @Composable
-private fun WrappedTopArtistCard(artist: Artist) {
+private fun WrappedTopArtistCard(artist: Artist, entranceDelayMillis: Int = 0) {
     val colorScheme = MaterialTheme.colorScheme
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 16.dp)
+            .wrappedEntrance(entranceDelayMillis),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainerLow),
     ) {
@@ -423,12 +466,13 @@ private fun WrappedTopArtistCard(artist: Artist) {
 }
 
 @Composable
-private fun WrappedTopSongCard(song: SongWithStats) {
+private fun WrappedTopSongCard(song: SongWithStats, entranceDelayMillis: Int = 0) {
     val colorScheme = MaterialTheme.colorScheme
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 16.dp)
+            .wrappedEntrance(entranceDelayMillis),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(containerColor = colorScheme.secondaryContainer),
     ) {
@@ -531,13 +575,15 @@ private fun WrappedAlbumCard(rank: Int, album: Album) {
 private fun WrappedMonthlyChart(
     monthlyPlayTimeMs: List<Long>,
     topMonthIndex: Int?,
+    entranceDelayMillis: Int = 0,
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val maxValue = monthlyPlayTimeMs.maxOrNull() ?: 0L
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 16.dp)
+            .wrappedEntrance(entranceDelayMillis),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainerLow),
     ) {
