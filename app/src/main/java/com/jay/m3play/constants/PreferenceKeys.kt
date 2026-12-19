@@ -22,6 +22,7 @@ val SlimNavBarKey = booleanPreferencesKey("slimNavBar")
 val GridItemsSizeKey = stringPreferencesKey("gridItemSize")
 val SliderStyleKey = stringPreferencesKey("sliderStyle")
 val HapticsEnabledKey = booleanPreferencesKey("haptics_enabled")
+val WelcomeCompletedKey = booleanPreferencesKey("welcome_completed")
 
 enum class SliderStyle {
     DEFAULT,

@@ -759,6 +759,12 @@ fun SettingsScreen(
             title = stringResource(R.string.general_settings),
             items = listOf(
                 SettingsCategoryItem(
+                    icon = painterResource(R.drawable.auto_awesome),
+                    title = { Text(stringResource(R.string.wrapped)) },
+                    description = { Text(stringResource(R.string.wrapped_settings_desc)) },
+                    onClick = { navController.navigate("wrapped") }
+                ),
+                SettingsCategoryItem(
                     icon = painterResource(R.drawable.palette),
                     title = { Text(stringResource(R.string.appearance)) },
                     onClick = { navController.navigate("settings/appearance") }

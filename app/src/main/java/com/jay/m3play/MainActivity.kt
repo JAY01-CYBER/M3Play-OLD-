@@ -222,6 +222,7 @@ import com.jay.m3play.ui.component.shimmer.ShimmerTheme
 import com.jay.m3play.ui.menu.YouTubeSongMenu
 import com.jay.m3play.ui.player.BottomSheetPlayer
 import com.jay.m3play.ui.screens.Screens
+import com.jay.m3play.ui.screens.WelcomeGate
 import com.jay.m3play.ui.screens.navigationBuilder
 import com.jay.m3play.ui.screens.search.LocalSearchScreen
 import com.jay.m3play.ui.screens.search.OnlineSearchScreen
@@ -422,6 +423,7 @@ class MainActivity : ComponentActivity() {
             }
 
             OpenTuneTheme(darkTheme = useDarkTheme, pureBlack = pureBlack, themeColor = themeColor) {
+                WelcomeGate {
                 BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                     val focusManager = LocalFocusManager.current
                     val density = LocalDensity.current
@@ -921,6 +923,7 @@ class MainActivity : ComponentActivity() {
                             openSearchImmediately = false
                         }
                     }
+                }
                 }
             }
         }

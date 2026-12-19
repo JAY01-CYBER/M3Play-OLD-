@@ -68,6 +68,9 @@ fun NavGraphBuilder.navigationBuilder(
     composable("stats") {
         StatsScreen(navController)
     }
+    composable("wrapped") {
+        WrappedScreen(navController)
+    }
     composable("account") {
         AccountScreen(navController, scrollBehavior)
     }

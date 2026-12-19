@@ -528,6 +528,7 @@ fun HomeScreen(
                         com.jay.m3play.ui.component.ChipsRow(
                             chips = listOfNotNull(
                                 Pair("history", stringResource(R.string.history)),
+                                Pair("wrapped", stringResource(R.string.wrapped)),
                                 Pair("stats", stringResource(R.string.stats)),
                                 Pair("liked", stringResource(R.string.liked)),
                                 Pair("downloads", stringResource(R.string.offline)),
@@ -540,6 +541,7 @@ fun HomeScreen(
                             onValueUpdate = { value ->
                                 when (value) {
                                     "history" -> navController.navigate("history")
+                                    "wrapped" -> navController.navigate("wrapped")
                                     "stats" -> navController.navigate("stats")
                                     "liked" -> navController.navigate("auto_playlist/liked")
                                     "downloads" -> navController.navigate("auto_playlist/downloaded")
