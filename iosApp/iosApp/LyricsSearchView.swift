@@ -14,23 +14,19 @@ struct LyricsSearchView: View {
     private let core = M3PlayCore()
 
     var body: some View {
-        NavigationView {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    header
-                    searchCard
-                    resultSection
-                }
-                .padding(.horizontal, 20)
-                .padding(.top, 8)
-                .padding(.bottom, 32)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                header
+                searchCard
+                resultSection
             }
-            .background(Stage.screenBackground.ignoresSafeArea())
-            .navigationTitle("M3 Play")
-            .navigationBarTitleDisplayMode(.inline)
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
+            .padding(.bottom, 32)
         }
-        .navigationViewStyle(.stack)
-        .tint(Stage.accent)
+        .background(Stage.screenBackground.ignoresSafeArea())
+        .navigationTitle("Lyrics")
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     private var header: some View {
