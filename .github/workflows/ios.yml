@@ -1,0 +1,173 @@
+name: Build Signed iOS IPA
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      export_method:
+        description: Xcode export method
+        type: choice
+        default: ad-hoc
+        options:
+          - ad-hoc
+          - development
+          - app-store-connect
+          - enterprise
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Import signing certificate and provisioning profile
+        id: signing
+        env:
+          CERTIFICATE_P12: ${{ secrets.IOS_CERTIFICATE_P12 }}
+          CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          PROVISIONING_PROFILE: ${{ secrets.IOS_PROVISIONING_PROFILE }}
+          TEAM_ID_OVERRIDE: ${{ secrets.IOS_TEAM_ID }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$CERTIFICATE_P12" ] || [ -z "$PROVISIONING_PROFILE" ]; then
+            echo "::error::Missing iOS signing secrets. Add IOS_CERTIFICATE_P12 (base64 .p12), IOS_CERTIFICATE_PASSWORD and IOS_PROVISIONING_PROFILE (base64 .mobileprovision). The Android KEYSTORE (.jks) cannot sign iOS builds."
+            exit 1
+          fi
+
+          KEYCHAIN_PATH="$RUNNER_TEMP/signing.keychain-db"
+          KEYCHAIN_PASSWORD="$(openssl rand -base64 24)"
+          CERT_PATH="$RUNNER_TEMP/certificate.p12"
+          PROFILE_PATH="$RUNNER_TEMP/profile.mobileprovision"
+
+          printf '%s' "$CERTIFICATE_P12" | base64 -D > "$CERT_PATH"
+          printf '%s' "$PROVISIONING_PROFILE" | base64 -D > "$PROFILE_PATH"
+
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security import "$CERT_PATH" -P "$CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security list-keychain -d user -s "$KEYCHAIN_PATH" $(security list-keychains -d user | tr -d '"')
+
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          cp "$PROFILE_PATH" "$HOME/Library/MobileDevice/Provisioning Profiles/"
+
+          PROFILE_PLIST="$RUNNER_TEMP/profile.plist"
+          security cms -D -i "$PROFILE_PATH" > "$PROFILE_PLIST"
+          PROFILE_UUID="$(/usr/libexec/PlistBuddy -c "Print :UUID" "$PROFILE_PLIST")"
+          PROFILE_TEAM_ID="$(/usr/libexec/PlistBuddy -c "Print :TeamIdentifier:0" "$PROFILE_PLIST")"
+          TEAM_ID="${TEAM_ID_OVERRIDE:-$PROFILE_TEAM_ID}"
+
+          rm -f "$CERT_PATH" "$PROFILE_PATH" "$PROFILE_PLIST"
+
+          {
+            echo "team_id=$TEAM_ID"
+            echo "profile_uuid=$PROFILE_UUID"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Build archive
+        env:
+          TEAM_ID: ${{ steps.signing.outputs.team_id }}
+          PROFILE_UUID: ${{ steps.signing.outputs.profile_uuid }}
+          EXPORT_METHOD: ${{ inputs.export_method || 'ad-hoc' }}
+        run: |
+          set -euo pipefail
+          if [ "$EXPORT_METHOD" = "development" ]; then
+            CERTIFICATE_TYPE="Apple Development"
+          else
+            CERTIFICATE_TYPE="Apple Distribution"
+          fi
+          xcodebuild archive \
+            -project iosApp/iosApp.xcodeproj \
+            -scheme M3Play \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/M3Play.xcarchive" \
+            DEVELOPMENT_TEAM="$TEAM_ID" \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="$CERTIFICATE_TYPE" \
+            PROVISIONING_PROFILE_SPECIFIER="$PROFILE_UUID"
+
+      - name: Export signed IPA
+        env:
+          TEAM_ID: ${{ steps.signing.outputs.team_id }}
+          PROFILE_UUID: ${{ steps.signing.outputs.profile_uuid }}
+          EXPORT_METHOD: ${{ inputs.export_method || 'ad-hoc' }}
+        run: |
+          set -euo pipefail
+          if [ "$EXPORT_METHOD" = "development" ]; then
+            CERTIFICATE_TYPE="Apple Development"
+          else
+            CERTIFICATE_TYPE="Apple Distribution"
+          fi
+          EXPORT_OPTIONS="$RUNNER_TEMP/ExportOptions.plist"
+          cat > "$EXPORT_OPTIONS" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key>
+            <string>${EXPORT_METHOD}</string>
+            <key>teamID</key>
+            <string>${TEAM_ID}</string>
+            <key>signingStyle</key>
+            <string>manual</string>
+            <key>signingCertificate</key>
+            <string>${CERTIFICATE_TYPE}</string>
+            <key>provisioningProfiles</key>
+            <dict>
+              <key>com.jay.m3play.ios</key>
+              <string>${PROFILE_UUID}</string>
+            </dict>
+            <key>stripSwiftSymbols</key>
+            <true/>
+            <key>compileBitcode</key>
+            <false/>
+          </dict>
+          </plist>
+          EOF
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/M3Play.xcarchive" \
+            -exportOptionsPlist "$EXPORT_OPTIONS" \
+            -exportPath "$RUNNER_TEMP/export"
+          IPA_PATH="$(find "$RUNNER_TEMP/export" -type f -name '*.ipa' | head -n 1)"
+          if [ -z "$IPA_PATH" ]; then
+            echo "::error::xcodebuild finished without producing an IPA"
+            exit 1
+          fi
+          echo "IPA_PATH=$IPA_PATH" >> "$GITHUB_ENV"
+
+      - name: Upload IPA Artifact (Manual Run)
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: M3Play-Release-IPA
+          path: ${{ env.IPA_PATH }}
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ env.IPA_PATH }}
+          name: M3 Play ${{ github.ref_name }}
+          tag_name: ${{ github.ref_name }}
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
