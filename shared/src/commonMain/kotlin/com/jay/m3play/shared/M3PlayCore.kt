@@ -6,33 +6,18 @@
 
 package com.jay.m3play.shared
 
-import com.jay.kugou.KuGou
-import com.jay.lrclib.LrcLib
-import com.mocharealm.accompanist.lyrics.core.model.karaoke.KaraokeLine
-import com.mocharealm.accompanist.lyrics.core.model.synced.SyncedLine
-import com.mocharealm.accompanist.lyrics.core.model.synced.UncheckedSyncedLine
-import com.mocharealm.accompanist.lyrics.core.parser.AutoParser
+import com.jay.m3play.shared.lyrics.SharedLyricsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
-data class SharedLyrics(
-    val text: String,
-    val source: String,
-)
-
-data class SharedLyricLine(
-    val text: String,
-    val translation: String?,
-    val startMs: Int,
-    val endMs: Int,
-)
-
-class M3PlayCore {
-    private val parser = AutoParser()
+class M3PlayCore(
+    private val repository: SharedLyricsRepository = SharedLyricsRepository(),
+) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
+    /** Searches every shared provider (LRCLIB, KuGou, NetEase, QQ Music, Lyrics.ovh, ChartLyrics). */
     fun fetchLyrics(
         title: String,
         artist: String,
@@ -41,34 +26,35 @@ class M3PlayCore {
         onResult: (SharedLyrics?, String?) -> Unit,
     ) {
         scope.launch {
-            val lrcLibText = LrcLib.getLyrics(title, artist, durationSeconds, album).getOrNull()
-            if (lrcLibText != null) {
-                onResult(SharedLyrics(lrcLibText, "LRCLIB"), null)
-                return@launch
-            }
-            val kuGouText = KuGou.getLyrics(title, artist, durationSeconds).getOrNull()
-            if (kuGouText != null) {
-                onResult(SharedLyrics(kuGouText, "KuGou"), null)
+            val lyrics = repository.fetch(title, artist, durationSeconds, album)
+            if (lyrics != null) {
+                onResult(lyrics, null)
             } else {
                 onResult(null, "No lyrics found for \"$title\" by $artist.")
             }
         }
     }
 
-    fun parseLyrics(content: String): List<SharedLyricLine> =
-        parser.parse(content).lines.mapNotNull { line ->
-            val text = when (line) {
-                is SyncedLine -> line.content
-                is UncheckedSyncedLine -> line.content
-                is KaraokeLine -> line.syllables.joinToString("") { it.content }
-                else -> return@mapNotNull null
+    /** Collects every distinct lyrics result from all providers, in priority order. */
+    fun fetchAllLyrics(
+        title: String,
+        artist: String,
+        durationSeconds: Int,
+        album: String?,
+        onResult: (SharedLyrics) -> Unit,
+        onComplete: (String?) -> Unit = {},
+    ) {
+        scope.launch {
+            runCatching {
+                repository.fetchAll(title, artist, durationSeconds, album, onResult)
+            }.onFailure { error ->
+                onComplete(error.message ?: "Lyrics lookup failed")
+                return@launch
             }
-            val translation = when (line) {
-                is SyncedLine -> line.translation
-                is UncheckedSyncedLine -> line.translation
-                is KaraokeLine -> line.translation
-                else -> null
-            }
-            SharedLyricLine(text, translation, line.start, line.end)
+            onComplete(null)
         }
+    }
+
+    /** Parses LRC, Enhanced LRC (word-level), YRC, QRC, KRC and TTML into lines with word timings. */
+    fun parseLyrics(content: String): List<SharedLyricLine> = SharedLyricsParser.parse(content)
 }

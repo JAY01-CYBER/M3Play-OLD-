@@ -37,6 +37,10 @@ val EnableKugouKey = booleanPreferencesKey("enableKugou")
 val EnableBetterLyricsKey = booleanPreferencesKey("enableBetterLyrics")
 val EnableUnisonLyricsKey = booleanPreferencesKey("enableUnisonLyrics")
 val EnableLrcLibKey = booleanPreferencesKey("enableLrclib")
+val EnableNetEaseLyricsKey = booleanPreferencesKey("enableNetEaseLyrics")
+val EnableQqMusicLyricsKey = booleanPreferencesKey("enableQqMusicLyrics")
+val EnableLyricsOvhKey = booleanPreferencesKey("enableLyricsOvh")
+val EnableChartLyricsKey = booleanPreferencesKey("enableChartLyrics")
 val HideExplicitKey = booleanPreferencesKey("hideExplicit")
 val LastNewReleaseCheckKey = longPreferencesKey("last_new_release_check")
 val minPlaybackDurKey = intPreferencesKey("minPlaybackDur")
@@ -289,6 +293,10 @@ enum class PreferredLyricsProvider {
     BETTER_LYRICS,
     LRCLIB,
     KUGOU,
+    NETEASE,
+    QQ_MUSIC,
+    LYRICS_OVH,
+    CHARTLYRICS,
 }
 
 enum class PlayerBackgroundStyle {

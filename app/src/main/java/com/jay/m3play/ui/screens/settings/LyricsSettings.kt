@@ -26,6 +26,10 @@ import com.jay.m3play.ui.component.SettingsGeneralCategory
 import com.jay.m3play.ui.component.SettingsPage
 import com.jay.m3play.ui.component.SwitchPreference
 import com.jay.m3play.constants.EnableBetterLyricsKey
+import com.jay.m3play.constants.EnableChartLyricsKey
+import com.jay.m3play.constants.EnableLyricsOvhKey
+import com.jay.m3play.constants.EnableNetEaseLyricsKey
+import com.jay.m3play.constants.EnableQqMusicLyricsKey
 import com.jay.m3play.constants.EnableUnisonLyricsKey
 import com.jay.m3play.constants.PreferredLyricsProvider
 import com.jay.m3play.constants.PreferredLyricsProviderKey
@@ -45,6 +49,10 @@ fun LyricsSettings(navController: NavController, scrollBehavior: TopAppBarScroll
     val (scroll, setScroll) = rememberPreference(LyricsScrollKey, true)
     val (better, setBetter) = rememberPreference(EnableBetterLyricsKey, true)
     val (unison, setUnison) = rememberPreference(EnableUnisonLyricsKey, true)
+    val (netEase, setNetEase) = rememberPreference(EnableNetEaseLyricsKey, true)
+    val (qqMusic, setQqMusic) = rememberPreference(EnableQqMusicLyricsKey, true)
+    val (lyricsOvh, setLyricsOvh) = rememberPreference(EnableLyricsOvhKey, true)
+    val (chartLyrics, setChartLyrics) = rememberPreference(EnableChartLyricsKey, true)
     val (preferred, setPreferred) = rememberEnumPreference(PreferredLyricsProviderKey, PreferredLyricsProvider.UNISON)
     SettingsPage(stringResource(R.string.lyrics), navController, scrollBehavior) {
         SettingsGeneralCategory(title = stringResource(R.string.lyrics_providers), items = listOf(
@@ -55,6 +63,10 @@ fun LyricsSettings(navController: NavController, scrollBehavior: TopAppBarScroll
                         PreferredLyricsProvider.BETTER_LYRICS -> "Better Lyrics"
                         PreferredLyricsProvider.LRCLIB -> "LRCLIB"
                         PreferredLyricsProvider.KUGOU -> "KuGou"
+                        PreferredLyricsProvider.NETEASE -> "NetEase"
+                        PreferredLyricsProvider.QQ_MUSIC -> "QQ Music"
+                        PreferredLyricsProvider.LYRICS_OVH -> "Lyrics.ovh"
+                        PreferredLyricsProvider.CHARTLYRICS -> "ChartLyrics"
                     }
                 }) },
             { SwitchPreference(title = { Text("Unison") },
@@ -63,6 +75,18 @@ fun LyricsSettings(navController: NavController, scrollBehavior: TopAppBarScroll
             { SwitchPreference(title = { Text("Better Lyrics") },
                 description = stringResource(R.string.better_lyrics_desc),
                 checked = better, onCheckedChange = setBetter) },
+            { SwitchPreference(title = { Text("NetEase") },
+                description = "Synced and word-by-word (YRC) lyrics from NetEase Cloud Music",
+                checked = netEase, onCheckedChange = setNetEase) },
+            { SwitchPreference(title = { Text("QQ Music") },
+                description = "Synced and word-by-word (QRC) lyrics from QQ Music",
+                checked = qqMusic, onCheckedChange = setQqMusic) },
+            { SwitchPreference(title = { Text("Lyrics.ovh") },
+                description = "Open plain-text lyrics API",
+                checked = lyricsOvh, onCheckedChange = setLyricsOvh) },
+            { SwitchPreference(title = { Text("ChartLyrics") },
+                description = "Open lyrics API with plain-text results",
+                checked = chartLyrics, onCheckedChange = setChartLyrics) },
         ))
         SettingsGeneralCategory(title = stringResource(R.string.lyrics), items = listOf(
             { SwitchPreference(title = { Text(stringResource(R.string.separate_lyrics_screen)) },

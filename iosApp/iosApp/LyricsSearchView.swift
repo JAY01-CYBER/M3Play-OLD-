@@ -38,7 +38,7 @@ struct LyricsSearchView: View {
             Text("Find synced lyrics for any track")
                 .font(.system(size: 32, weight: .bold, design: .rounded))
                 .fixedSize(horizontal: false, vertical: true)
-            Text("Search LRCLIB first, then KuGou, and read timed lines with translations when available.")
+            Text("Searches LRCLIB, KuGou, NetEase, QQ Music, Lyrics.ovh and ChartLyrics for synced and word-by-word lyrics.")
                 .font(.subheadline)
                 .foregroundColor(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -188,6 +188,26 @@ struct LyricsSearchView: View {
                                 Text(line.text)
                                     .font(.body.weight(.medium))
                                     .fixedSize(horizontal: false, vertical: true)
+                                if !line.words.isEmpty {
+                                    LazyVGrid(
+                                        columns: [GridItem(.adaptive(minimum: 44), spacing: 4)],
+                                        alignment: .leading,
+                                        spacing: 4
+                                    ) {
+                                        ForEach(Array(line.words.enumerated()), id: \.offset) { _, word in
+                                            Text(word.text)
+                                                .font(.caption)
+                                                .foregroundColor(Stage.onAccent)
+                                                .padding(.horizontal, 6)
+                                                .padding(.vertical, 2)
+                                                .background(
+                                                    Stage.accent.opacity(wordOpacity(word))
+                                                )
+                                                .clipShape(Capsule())
+                                        }
+                                    }
+                                    .padding(.top, 2)
+                                }
                                 if let translation = line.translation, !translation.isEmpty {
                                     Text(translation)
                                         .font(.footnote)
@@ -209,6 +229,12 @@ struct LyricsSearchView: View {
     private func timestamp(_ milliseconds: Int32) -> String {
         let totalSeconds = Int(milliseconds) / 1000
         return String(format: "%d:%02d", totalSeconds / 60, totalSeconds % 60)
+    }
+
+    private func wordOpacity(_ word: SharedLyricWord) -> Double {
+        let start = Int(word.startMs)
+        let end = Int(word.endMs)
+        return end > start ? 0.85 : 0.6
     }
 
     private func search() {

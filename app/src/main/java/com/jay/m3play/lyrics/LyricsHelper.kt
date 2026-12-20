@@ -29,10 +29,15 @@ class LyricsHelper @Inject constructor(@ApplicationContext private val context: 
             PreferredLyricsProvider.BETTER_LYRICS -> BetterLyricsProvider
             PreferredLyricsProvider.LRCLIB -> LrcLibLyricsProvider
             PreferredLyricsProvider.KUGOU -> KuGouLyricsProvider
+            PreferredLyricsProvider.NETEASE -> NetEaseLyricsProvider
+            PreferredLyricsProvider.QQ_MUSIC -> QqMusicLyricsProvider
+            PreferredLyricsProvider.LYRICS_OVH -> LyricsOvhProvider
+            PreferredLyricsProvider.CHARTLYRICS -> ChartLyricsProvider
         }
         return (listOf(first) + listOf(UnisonLyricsProvider, BetterLyricsProvider,
-            LrcLibLyricsProvider, KuGouLyricsProvider, YouTubeLyricsProvider,
-            YouTubeSubtitleLyricsProvider)).distinct().filter { it.isEnabled(context) }
+            LrcLibLyricsProvider, KuGouLyricsProvider, NetEaseLyricsProvider,
+            QqMusicLyricsProvider, LyricsOvhProvider, ChartLyricsProvider,
+            YouTubeLyricsProvider, YouTubeSubtitleLyricsProvider)).distinct().filter { it.isEnabled(context) }
     }
 
     suspend fun getLyrics(mediaMetadata: MediaMetadata): String = getLyricsResult(mediaMetadata).lyrics
