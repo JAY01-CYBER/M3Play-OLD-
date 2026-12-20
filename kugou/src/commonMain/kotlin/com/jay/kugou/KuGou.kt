@@ -22,8 +22,8 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlin.io.encoding.Base64
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
-import java.lang.Integer.min
 import kotlin.math.abs
+import kotlin.math.min
 
 @OptIn(ExperimentalSerializationApi::class)
 private val client = HttpClient {

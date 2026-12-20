@@ -192,6 +192,7 @@ dependencies {
     implementation(libs.jsoup)
     ksp(libs.hilt.compiler)
 
+    implementation(projects.shared)
     implementation(projects.innertube)
     implementation(projects.kugou)
     implementation(projects.lrclib)

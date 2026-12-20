@@ -25,6 +25,7 @@ plugins {
 
 rootProject.name = "M3-Play"
 include(":app")
+include(":shared")
 include(":innertube")
 include(":kugou")
 include(":lrclib")
