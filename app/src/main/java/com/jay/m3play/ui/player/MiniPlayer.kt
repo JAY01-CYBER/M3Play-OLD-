@@ -97,6 +97,7 @@ import com.jay.m3play.constants.PureBlackKey
 import com.jay.m3play.constants.ThumbnailCornerRadius
 import com.jay.m3play.extensions.togglePlayPause
 import com.jay.m3play.models.MediaMetadata
+import com.jay.m3play.ui.component.LiquidGlassSurface
 import com.jay.m3play.ui.screens.settings.DarkMode
 import com.jay.m3play.utils.getMiniPlayerThumbnailShape
 import com.jay.m3play.utils.rememberEnumPreference
@@ -224,7 +225,7 @@ fun MiniPlayer(
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .background(Color.Transparent)
     ) {
-        Surface(
+        LiquidGlassSurface(
             modifier = Modifier
                 .then(
                     if (isTabletLandscape) {
@@ -239,10 +240,11 @@ fun MiniPlayer(
                 .graphicsLayer {
                     translationX = offsetXAnimatable.value
                 },
-            tonalElevation = 3.dp,
-            shadowElevation = 6.dp,
             shape = RoundedCornerShape(32.dp),
-            color = miniPlayerBackgroundColor
+            tint = miniPlayerBackgroundColor,
+            glow = MaterialTheme.colorScheme.primary,
+            tintAlpha = 0.86f,
+            shadowElevation = 12.dp,
         ) {
             Box(
                 modifier = Modifier

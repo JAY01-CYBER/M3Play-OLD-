@@ -123,7 +123,6 @@ fun TimeGreetingCard(
         Column(
             modifier = modifier
                 .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surface)
                 .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 24.dp)
         ) {
             Row(
@@ -131,10 +130,13 @@ fun TimeGreetingCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Surface(
+                LiquidGlassSurface(
                     shape = MaterialTheme.shapes.small,
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    glow = MaterialTheme.colorScheme.primary,
+                    tintAlpha = 0.55f,
+                    shadowElevation = 0.dp,
+                    useShader = false,
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -144,24 +146,30 @@ fun TimeGreetingCard(
                         Icon(
                             painter = painterResource(R.drawable.schedule),
                             contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
                             text = dateText,
                             style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
                 if (festivalText != null) {
-                    Surface(
+                    LiquidGlassSurface(
                         shape = MaterialTheme.shapes.small,
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        tint = MaterialTheme.colorScheme.secondaryContainer,
+                        glow = MaterialTheme.colorScheme.secondary,
+                        tintAlpha = 0.7f,
+                        shadowElevation = 0.dp,
+                        useShader = false,
                         modifier = Modifier.widthIn(max = 180.dp)
                     ) {
                         Text(
                             text = festivalText,
                             style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)

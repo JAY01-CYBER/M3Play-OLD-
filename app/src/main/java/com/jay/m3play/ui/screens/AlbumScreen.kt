@@ -119,6 +119,7 @@ import com.jay.m3play.ui.component.StageScreenBackdrop
 import com.jay.m3play.ui.component.StageTitle
 import com.jay.m3play.ui.component.StageTopBarButton
 import com.jay.m3play.ui.component.StageTopBarTitle
+import com.jay.m3play.ui.component.stageGlassTopBar
 import com.jay.m3play.ui.component.stageTopBarColors
 import com.jay.m3play.ui.component.stageDescriptionStyle
 import com.jay.m3play.ui.component.YouTubeGridItem
@@ -661,6 +662,7 @@ fun AlbumScreen(
 
         // Top App Bar
         TopAppBar(
+            modifier = Modifier.stageGlassTopBar(),
             title = {
                 if (selection) {
                     val count = wrappedSongs?.count { it.isSelected } ?: 0

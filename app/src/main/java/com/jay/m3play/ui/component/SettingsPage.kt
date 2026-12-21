@@ -13,11 +13,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.jay.m3play.LocalPlayerAwareWindowInsets
 import com.jay.m3play.R
 import com.jay.m3play.ui.theme.StageSpacing
@@ -38,8 +41,8 @@ import com.jay.m3play.ui.utils.backToMain
 import androidx.navigation.NavController
 
 /**
- * Material 3 settings page: standard surface background, scrollable content and a
- * top app bar that follows the M3 surface / surfaceContainer colour roles.
+ * Material 3 Expressive settings page: ambient liquid-glass backdrop, scrollable
+ * content and a translucent glass top app bar.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -53,10 +56,9 @@ fun SettingsPage(
     items: @Composable () -> Unit
 ) {
     Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface)
+        modifier = modifier.fillMaxSize()
     ) {
+        StageScreenBackdrop(modifier = Modifier.matchParentSize())
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -100,15 +102,26 @@ fun SettingsTopAppBar(
         title = {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                ),
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
         },
+        modifier = Modifier
+            .fillMaxWidth()
+            .liquidGlass(
+                shape = RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp),
+                tint = MaterialTheme.colorScheme.surfaceContainer,
+                glow = MaterialTheme.colorScheme.primary,
+                tintAlpha = 0.78f,
+                borderWidth = 0.dp
+            ),
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
+            containerColor = androidx.compose.ui.graphics.Color.Transparent,
+            scrolledContainerColor = androidx.compose.ui.graphics.Color.Transparent
         ),
         navigationIcon = {
             StageTopBarButton(

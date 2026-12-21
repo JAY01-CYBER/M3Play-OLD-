@@ -135,6 +135,7 @@ import com.jay.m3play.ui.component.StagePrimaryActionButton
 import com.jay.m3play.ui.component.StageScreenBackdrop
 import com.jay.m3play.ui.component.StageTitle
 import com.jay.m3play.ui.component.StageTopBarButton
+import com.jay.m3play.ui.component.stageGlassTopBar
 import com.jay.m3play.ui.component.stageTopBarColors
 import com.jay.m3play.ui.component.expressiveCollectionHeader
 import com.jay.m3play.ui.theme.StageSpacing
@@ -916,6 +917,7 @@ fun LocalPlaylistScreen(
         )
 
         TopAppBar(
+            modifier = Modifier.stageGlassTopBar(),
             title = {
                 if (selection) {
                     val count = wrappedSongs.count { it.isSelected }

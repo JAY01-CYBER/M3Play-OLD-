@@ -63,9 +63,12 @@ fun SettingsCategory(
             )
         }
 
-        Surface(
+        LiquidGlassSurface(
             shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            tint = MaterialTheme.colorScheme.surfaceContainerLow,
+            glow = MaterialTheme.colorScheme.primary,
+            tintAlpha = 0.68f,
+            shadowElevation = 8.dp,
             modifier = Modifier
                 .fillMaxWidth()
                 .animateContentSize()
@@ -106,9 +109,12 @@ fun SettingsGeneralCategory(
             )
         }
 
-        Surface(
+        LiquidGlassSurface(
             shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            tint = MaterialTheme.colorScheme.surfaceContainerLow,
+            glow = MaterialTheme.colorScheme.primary,
+            tintAlpha = 0.68f,
+            shadowElevation = 8.dp,
             modifier = Modifier
                 .fillMaxWidth()
                 .animateContentSize()

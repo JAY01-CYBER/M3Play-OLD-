@@ -71,8 +71,11 @@ import com.jay.m3play.audio.EqualizerRepository
 import com.jay.m3play.audio.EqualizerSettings
 import com.jay.m3play.audio.EqPreset
 import com.jay.m3play.audio.NativeEqController
+import com.jay.m3play.ui.component.LiquidGlassSurface
 import com.jay.m3play.ui.component.SettingsTopAppBar
 import com.jay.m3play.ui.component.StageEyebrow
+import com.jay.m3play.ui.component.StageScreenBackdrop
+import com.jay.m3play.ui.component.liquidGlass
 import com.jay.m3play.ui.component.StageMeta
 import com.jay.m3play.ui.component.StageTitle
 import com.jay.m3play.ui.theme.StagePalette
@@ -97,10 +100,9 @@ fun EqualizerScreen(
     val scope = rememberCoroutineScope()
 
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(palette.background)
+        modifier = Modifier.fillMaxSize()
     ) {
+        StageScreenBackdrop(modifier = Modifier.matchParentSize())
         val loaded = persisted
         if (loaded == null) {
             Box(
@@ -232,9 +234,12 @@ private fun EqualizerBody(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(StageRadius.card))
-                .background(palette.surface)
-                .border(1.dp, palette.outline, RoundedCornerShape(StageRadius.card))
+                .liquidGlass(
+                    shape = RoundedCornerShape(StageRadius.card),
+                    tint = palette.surface,
+                    glow = palette.accent,
+                    tintAlpha = 0.74f,
+                )
                 .padding(horizontal = StageSpacing.lg, vertical = StageSpacing.lg)
         ) {
             Column {
@@ -271,9 +276,12 @@ private fun EqualizerBody(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(StageRadius.card))
-                .background(palette.surface)
-                .border(1.dp, palette.outline, RoundedCornerShape(StageRadius.card))
+                .liquidGlass(
+                    shape = RoundedCornerShape(StageRadius.card),
+                    tint = palette.surface,
+                    glow = palette.accent,
+                    tintAlpha = 0.74f,
+                )
                 .padding(horizontal = StageSpacing.lg, vertical = StageSpacing.lg)
         ) {
             Column {
@@ -353,9 +361,12 @@ private fun ResponseCurveCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(StageRadius.card))
-            .background(palette.surface)
-            .border(1.dp, palette.outline, RoundedCornerShape(StageRadius.card))
+            .liquidGlass(
+                shape = RoundedCornerShape(StageRadius.card),
+                tint = palette.surface,
+                glow = palette.accent,
+                tintAlpha = 0.74f,
+            )
             .padding(horizontal = StageSpacing.lg, vertical = StageSpacing.lg)
     ) {
         Column {
@@ -447,9 +458,12 @@ private fun EngineToggleCard(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(StageRadius.card))
-            .background(palette.surface)
-            .border(1.dp, palette.outline, RoundedCornerShape(StageRadius.card))
+            .liquidGlass(
+                shape = RoundedCornerShape(StageRadius.card),
+                tint = palette.surface,
+                glow = palette.accent,
+                tintAlpha = 0.74f,
+            )
             .padding(horizontal = StageSpacing.lg, vertical = StageSpacing.md),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -504,9 +518,12 @@ private fun PresetCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(StageRadius.card))
-            .background(palette.surface)
-            .border(1.dp, palette.outline, RoundedCornerShape(StageRadius.card))
+            .liquidGlass(
+                shape = RoundedCornerShape(StageRadius.card),
+                tint = palette.surface,
+                glow = palette.accent,
+                tintAlpha = 0.74f,
+            )
             .padding(vertical = StageSpacing.lg)
     ) {
         Text(

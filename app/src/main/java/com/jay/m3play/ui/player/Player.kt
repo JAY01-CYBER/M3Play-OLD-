@@ -177,6 +177,7 @@ import com.jay.m3play.ui.component.BottomSheetState
 import com.jay.m3play.ui.component.LocalMenuState
 import com.jay.m3play.ui.component.PlayerSliderTrack
 import com.jay.m3play.ui.component.ResizableIconButton
+import com.jay.m3play.ui.component.liquidGlass
 import com.jay.m3play.ui.component.rememberBottomSheetState
 import com.jay.m3play.ui.menu.PlayerMenu
 import com.jay.m3play.ui.screens.settings.DarkMode
@@ -904,9 +905,16 @@ fun BottomSheetPlayer(
                         if (hapticsEnabled) Haptics.click(haptic, context)
                         playerConnection.toggleLike()
                     },
-                    modifier = Modifier.size(40.dp),
+                    modifier = Modifier
+                        .size(44.dp)
+                        .liquidGlass(
+                            shape = CircleShape,
+                            tint = actionContainerColor,
+                            glow = MaterialTheme.colorScheme.primary,
+                            tintAlpha = if (playerBackground == PlayerBackgroundStyle.DEFAULT) 0.86f else 0.4f,
+                        ),
                     colors = androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors(
-                        containerColor = actionContainerColor,
+                        containerColor = Color.Transparent,
                         contentColor = actionContentColor,
                     )
                 ) {
@@ -959,9 +967,16 @@ fun BottomSheetPlayer(
                             }
                         }
                     },
-                    modifier = Modifier.size(40.dp),
+                    modifier = Modifier
+                        .size(44.dp)
+                        .liquidGlass(
+                            shape = CircleShape,
+                            tint = actionContainerColor,
+                            glow = MaterialTheme.colorScheme.primary,
+                            tintAlpha = if (playerBackground == PlayerBackgroundStyle.DEFAULT) 0.86f else 0.4f,
+                        ),
                     colors = androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors(
-                        containerColor = actionContainerColor,
+                        containerColor = Color.Transparent,
                         contentColor = actionContentColor,
                     )
                 ) {
@@ -996,9 +1011,16 @@ fun BottomSheetPlayer(
 
                 FilledTonalIconButton(
                     onClick = onOpenFullscreenLyrics,
-                    modifier = Modifier.size(40.dp),
+                    modifier = Modifier
+                        .size(44.dp)
+                        .liquidGlass(
+                            shape = CircleShape,
+                            tint = actionContainerColor,
+                            glow = MaterialTheme.colorScheme.primary,
+                            tintAlpha = if (playerBackground == PlayerBackgroundStyle.DEFAULT) 0.86f else 0.4f,
+                        ),
                     colors = androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors(
-                        containerColor = actionContainerColor,
+                        containerColor = Color.Transparent,
                         contentColor = actionContentColor,
                     )
                 ) {

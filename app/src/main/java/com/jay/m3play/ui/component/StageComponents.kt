@@ -52,6 +52,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
@@ -61,9 +66,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.jay.m3play.R
 import com.jay.m3play.ui.theme.StageSpacing
@@ -75,13 +82,36 @@ fun StageHeroSection(
     seedColor: Color? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = StageSpacing.xl),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        content = content,
-    )
+    val halo = seedColor ?: MaterialTheme.colorScheme.primary
+    Box(
+        modifier = modifier.fillMaxWidth(),
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .drawBehind {
+                    drawRect(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                halo.copy(alpha = 0.34f),
+                                halo.copy(alpha = 0.12f),
+                                Color.Transparent,
+                            ),
+                            center = Offset(size.width * 0.5f, size.height * 0.22f),
+                            radius = size.maxDimension * 0.62f,
+                        )
+                    )
+                }
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = StageSpacing.xl),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            content = content,
+        )
+    }
 }
 
 @Composable
@@ -90,14 +120,28 @@ fun StageEyebrow(
     modifier: Modifier = Modifier,
     color: Color? = null,
 ) {
-    Text(
-        text = text,
+    val scheme = MaterialTheme.colorScheme
+    val accent = color ?: scheme.primary
+    LiquidGlassSurface(
         modifier = modifier,
-        color = color ?: MaterialTheme.colorScheme.primary,
-        style = MaterialTheme.typography.labelLarge,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-    )
+        shape = CircleShape,
+        tint = scheme.surfaceContainerHigh,
+        glow = accent,
+        tintAlpha = 0.5f,
+        shadowElevation = 0.dp,
+    ) {
+        Text(
+            text = text,
+            modifier = Modifier.padding(horizontal = StageSpacing.md, vertical = 6.dp),
+            color = accent,
+            style = MaterialTheme.typography.labelLarge.copy(
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 1.4.sp,
+            ),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
 }
 
 @Composable
@@ -110,7 +154,10 @@ fun StageTitle(
     Text(
         text = text,
         modifier = modifier,
-        style = MaterialTheme.typography.headlineMedium,
+        style = MaterialTheme.typography.headlineMedium.copy(
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-0.4).sp,
+        ),
         color = MaterialTheme.colorScheme.onSurface,
         maxLines = maxLines,
         overflow = TextOverflow.Ellipsis,
@@ -172,9 +219,8 @@ fun StageHeroArtwork(
     } else {
         Modifier
     }
-    Surface(
-        shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    val scheme = MaterialTheme.colorScheme
+    Box(
         modifier = modifier
             .fillMaxWidth(0.72f)
             .widthIn(max = 300.dp)
@@ -183,48 +229,72 @@ fun StageHeroArtwork(
                 scaleX = scale
                 scaleY = scale
             }
-            .clip(shape)
-            .then(clickableModifier),
+            .shadow(
+                elevation = 18.dp,
+                shape = shape,
+                clip = false,
+                ambientColor = scheme.primary.copy(alpha = 0.32f),
+                spotColor = scheme.primary.copy(alpha = 0.38f),
+            )
+            .clip(shape),
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            if (content != null) {
-                content()
-            } else if (model != null) {
-                AsyncImage(
-                    model = model,
-                    contentDescription = contentDescription,
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop,
-                )
-            } else {
-                Icon(
-                    painter = painterResource(R.drawable.queue_music),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(64.dp),
-                )
-            }
-            if (isPlaying) {
-                Surface(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(StageSpacing.md)
-                        .size(36.dp),
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            painter = painterResource(R.drawable.graphic_eq),
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp),
-                        )
+        Surface(
+            shape = shape,
+            color = scheme.surfaceContainerHigh,
+            modifier = Modifier
+                .fillMaxSize()
+                .then(clickableModifier),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                if (content != null) {
+                    content()
+                } else if (model != null) {
+                    AsyncImage(
+                        model = model,
+                        contentDescription = contentDescription,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop,
+                    )
+                } else {
+                    Icon(
+                        painter = painterResource(R.drawable.queue_music),
+                        contentDescription = null,
+                        tint = scheme.onSurfaceVariant,
+                        modifier = Modifier.size(64.dp),
+                    )
+                }
+                if (isPlaying) {
+                    Surface(
+                        shape = CircleShape,
+                        color = scheme.primary,
+                        contentColor = scheme.onPrimary,
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .padding(StageSpacing.md)
+                            .size(36.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                painter = painterResource(R.drawable.graphic_eq),
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
                     }
                 }
+                overlay?.invoke(this)
             }
-            overlay?.invoke(this)
         }
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .liquidGlass(
+                    shape = shape,
+                    tint = scheme.surfaceContainerHigh,
+                    glow = scheme.primary,
+                    tintAlpha = 0.12f,
+                )
+        )
     }
 }
 
@@ -249,16 +319,48 @@ fun StageOverlayButton(
             )
         }
     } else {
-        FilledTonalIconButton(
-            onClick = onClick,
-            modifier = modifier,
-            colors = IconButtonDefaults.filledTonalIconButtonColors(),
+        val motion = MaterialTheme.motionScheme
+        val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+        val pressed by interaction.collectIsPressedAsState()
+        val scale by animateFloatAsState(
+            targetValue = if (pressed) 0.92f else 1f,
+            animationSpec = motion.fastSpatialSpec(),
+            label = "overlayButtonScale",
+        )
+        LiquidGlassSurface(
+            modifier = modifier
+                .minimumInteractiveComponentSize()
+                .size(44.dp)
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                },
+            shape = CircleShape,
+            tint = MaterialTheme.colorScheme.surfaceContainerHighest,
+            glow = MaterialTheme.colorScheme.primary,
+            tintAlpha = 0.42f,
+            shadowElevation = 4.dp,
         ) {
-            Icon(
-                painter = icon,
-                contentDescription = contentDescription,
-                modifier = Modifier.size(24.dp),
-            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .then(
+                        Modifier.combinedClickable(
+                            interactionSource = interaction,
+                            indication = ripple(bounded = false, radius = 22.dp),
+                            role = Role.Button,
+                            onClick = onClick,
+                        )
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painter = icon,
+                    contentDescription = contentDescription,
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
         }
     }
 }
@@ -398,11 +500,12 @@ fun StageScreenBackdrop(
     modifier: Modifier = Modifier,
     seedColor: Color? = null,
 ) {
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface),
-    )
+    Box(modifier = modifier.fillMaxSize()) {
+        LiquidGlassAmbientBackdrop(
+            modifier = Modifier.matchParentSize(),
+            seedColor = seedColor,
+        )
+    }
 }
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
@@ -415,44 +518,49 @@ fun StageTopBarButton(
     active: Boolean = false,
     onLongClick: (() -> Unit)? = null,
 ) {
-    val container = if (active) MaterialTheme.colorScheme.primary else Color.Transparent
-    val contentColor = if (active) {
-        MaterialTheme.colorScheme.onPrimary
+    val scheme = MaterialTheme.colorScheme
+    val contentColor = if (active) scheme.onPrimary else scheme.onSurface
+    val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val clickModifier = if (onLongClick != null) {
+        Modifier.combinedClickable(
+            interactionSource = interaction,
+            indication = ripple(bounded = false, radius = 24.dp),
+            role = Role.Button,
+            onLongClick = onLongClick,
+            onClick = onClick,
+        )
     } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
+        Modifier.combinedClickable(
+            interactionSource = interaction,
+            indication = ripple(bounded = false, radius = 24.dp),
+            role = Role.Button,
+            onClick = onClick,
+        )
     }
-    Box(
+    LiquidGlassSurface(
         modifier = modifier
             .minimumInteractiveComponentSize()
-            .size(48.dp)
-            .clip(CircleShape)
-            .background(container)
-            .then(
-                if (onLongClick != null) {
-                    Modifier.combinedClickable(
-                        interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
-                        indication = ripple(bounded = false, radius = 24.dp),
-                        role = Role.Button,
-                        onLongClick = onLongClick,
-                        onClick = onClick,
-                    )
-                } else {
-                    Modifier.combinedClickable(
-                        interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
-                        indication = ripple(bounded = false, radius = 24.dp),
-                        role = Role.Button,
-                        onClick = onClick,
-                    )
-                },
-            ),
-        contentAlignment = Alignment.Center,
+            .size(44.dp),
+        shape = CircleShape,
+        tint = if (active) scheme.primary else scheme.surfaceContainerHigh,
+        glow = scheme.primary,
+        tintAlpha = if (active) 0.94f else 0.58f,
+        shadowElevation = if (active) 6.dp else 3.dp,
+        useShader = !active,
     ) {
-        Icon(
-            painter = icon,
-            contentDescription = contentDescription,
-            tint = contentColor,
-            modifier = Modifier.size(24.dp),
-        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .then(clickModifier),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painter = icon,
+                contentDescription = contentDescription,
+                tint = contentColor,
+                modifier = Modifier.size(24.dp),
+            )
+        }
     }
 }
 
@@ -484,17 +592,22 @@ fun StageTopBarTitle(
 fun stageTopBarColors(
     transparent: Boolean = false,
 ): TopAppBarColors {
-    return if (transparent) {
-        TopAppBarDefaults.topAppBarColors(
-            containerColor = Color.Transparent,
-            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-        )
-    } else {
-        TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-        )
-    }
+    return TopAppBarDefaults.topAppBarColors(
+        containerColor = Color.Transparent,
+        scrolledContainerColor = Color.Transparent,
+    )
+}
+
+@Composable
+fun Modifier.stageGlassTopBar(): Modifier {
+    val scheme = MaterialTheme.colorScheme
+    return this.liquidGlass(
+        shape = RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp),
+        tint = scheme.surfaceContainer,
+        glow = scheme.primary,
+        tintAlpha = 0.78f,
+        borderWidth = 0.dp,
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -504,22 +617,49 @@ fun StageAppTopBar(
     modifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
-    TopAppBar(
-        title = {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        },
-        modifier = modifier.fillMaxWidth(),
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-        ),
-        actions = actions,
+    val scheme = MaterialTheme.colorScheme
+    val glassShape = RoundedCornerShape(
+        bottomStart = 24.dp,
+        bottomEnd = 24.dp,
     )
+    Box(modifier = modifier.fillMaxWidth()) {
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .shadow(
+                    elevation = 8.dp,
+                    shape = glassShape,
+                    clip = false,
+                    ambientColor = scheme.primary.copy(alpha = 0.2f),
+                    spotColor = scheme.primary.copy(alpha = 0.24f),
+                )
+                .liquidGlass(
+                    shape = glassShape,
+                    tint = scheme.surfaceContainer,
+                    glow = scheme.primary,
+                    tintAlpha = 0.78f,
+                    borderWidth = 0.dp,
+                )
+        )
+        TopAppBar(
+            title = {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontWeight = FontWeight.Bold,
+                    ),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            },
+            modifier = Modifier.fillMaxWidth(),
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = Color.Transparent,
+                scrolledContainerColor = Color.Transparent,
+            ),
+            actions = actions,
+        )
+    }
 }
 
 @Composable
@@ -535,10 +675,13 @@ fun StageMetaPills(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         visibleItems.forEach { item ->
-            Surface(
-                shape = MaterialTheme.shapes.small,
-                color = MaterialTheme.colorScheme.secondaryContainer,
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            LiquidGlassSurface(
+                shape = CircleShape,
+                tint = MaterialTheme.colorScheme.secondaryContainer,
+                glow = MaterialTheme.colorScheme.secondary,
+                tintAlpha = 0.72f,
+                shadowElevation = 0.dp,
+                useShader = false,
             ) {
                 Text(
                     text = item,
@@ -546,6 +689,7 @@ fun StageMetaPills(
                         horizontal = StageSpacing.md,
                         vertical = StageSpacing.xs + 2.dp,
                     ),
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
                     style = MaterialTheme.typography.labelMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

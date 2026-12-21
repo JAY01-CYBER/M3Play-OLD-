@@ -87,16 +87,13 @@ fun FloatingNavigationBar(
     items: List<FloatingNavItem>,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
+    LiquidGlassSurface(
         modifier = modifier.height(NavigationBarHeight),
         shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        border = BorderStroke(
-            width = 1.dp,
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
-        ),
-        shadowElevation = 6.dp,
+        tint = MaterialTheme.colorScheme.surfaceContainer,
+        glow = MaterialTheme.colorScheme.primary,
+        tintAlpha = 0.82f,
+        shadowElevation = 14.dp,
     ) {
         Row(modifier = Modifier.fillMaxSize()) {
             items.forEach { item ->
@@ -162,7 +159,19 @@ private fun FloatingNavigationBarItem(
                 .width(56.dp)
                 .height(32.dp)
                 .clip(CircleShape)
-                .background(indicatorColor),
+                .then(
+                    if (item.selected) {
+                        Modifier.liquidGlass(
+                            shape = CircleShape,
+                            tint = colorScheme.secondaryContainer,
+                            glow = colorScheme.primary,
+                            tintAlpha = 0.88f,
+                            shader = rememberGlassShader(colorScheme.secondaryContainer),
+                        )
+                    } else {
+                        Modifier.background(indicatorColor)
+                    }
+                ),
             contentAlignment = Alignment.Center,
         ) {
             Icon(

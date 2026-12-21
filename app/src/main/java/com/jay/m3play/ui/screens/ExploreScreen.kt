@@ -7,13 +7,21 @@
 package com.jay.m3play.ui.screens
 
 import android.content.res.Configuration.ORIENTATION_LANDSCAPE
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,8 +43,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,6 +55,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -55,11 +66,13 @@ import androidx.navigation.NavController
 import coil3.compose.AsyncImage
 import com.jay.m3play.LocalPlayerAwareWindowInsets
 import com.jay.m3play.R
+import com.jay.m3play.ui.component.LiquidGlassSurface
 import com.jay.m3play.ui.component.MoodCard
 import com.jay.m3play.ui.component.MoodCardHeight
 import com.jay.m3play.ui.component.StageEyebrow
 import com.jay.m3play.ui.component.StageHeroSection
 import com.jay.m3play.ui.component.StagePrimaryActionButton
+import com.jay.m3play.ui.component.StageScreenBackdrop
 import com.jay.m3play.ui.component.StageTitle
 import com.jay.m3play.ui.component.stageDescriptionStyle
 import com.jay.m3play.ui.theme.StageRadius
@@ -68,7 +81,7 @@ import com.jay.m3play.ui.theme.stagePalette
 import com.jay.m3play.viewmodels.ExploreViewModel
 import com.jay.m3play.viewmodels.MoodAndGenresViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun ExploreScreen(
     navController: NavController,
@@ -89,10 +102,12 @@ fun ExploreScreen(
     val contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues()
 
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(palette.background)
+        modifier = Modifier.fillMaxSize()
     ) {
+        StageScreenBackdrop(
+            modifier = Modifier.matchParentSize(),
+            seedColor = firstMood?.let { Color(it.stripeColor) } ?: palette.accent
+        )
         PullToRefreshBox(
             state = pullRefreshState,
             isRefreshing = isRefreshing,
@@ -143,6 +158,28 @@ fun ExploreScreen(
                                 .widthIn(max = 300.dp)
                                 .fillMaxWidth()
                         )
+                        Spacer(Modifier.height(StageSpacing.lg))
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(
+                                StageSpacing.sm,
+                                Alignment.CenterHorizontally
+                            ),
+                            verticalArrangement = Arrangement.spacedBy(StageSpacing.sm),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            ExploreHighlightPill(
+                                text = stringResource(R.string.explore_highlight_trending),
+                                accent = palette.accent
+                            )
+                            ExploreHighlightPill(
+                                text = stringResource(R.string.explore_highlight_moods),
+                                accent = MaterialTheme.colorScheme.tertiary
+                            )
+                            ExploreHighlightPill(
+                                text = stringResource(R.string.explore_highlight_releases),
+                                accent = MaterialTheme.colorScheme.secondary
+                            )
+                        }
                         Spacer(Modifier.height(StageSpacing.lg))
                     }
                 }
@@ -230,47 +267,62 @@ fun ExploreScreen(
                                 items = newReleaseAlbums,
                                 key = { it.id }
                             ) { album ->
-                                Column(
-                                    modifier = Modifier
-                                        .width(156.dp)
-                                        .clip(RoundedCornerShape(StageRadius.card))
-                                        .clickable {
-                                            navController.navigate("album/${album.id}")
-                                        }
+                                LiquidGlassSurface(
+                                    modifier = Modifier.width(164.dp),
+                                    shape = RoundedCornerShape(StageRadius.card),
+                                    tint = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    glow = MaterialTheme.colorScheme.primary,
+                                    tintAlpha = 0.55f,
+                                    shadowElevation = 8.dp,
                                 ) {
-                                    AsyncImage(
-                                        model = album.thumbnail,
-                                        contentDescription = album.title,
-                                        contentScale = ContentScale.Crop,
+                                    val interaction = remember { MutableInteractionSource() }
+                                    Column(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .height(156.dp)
-                                            .clip(RoundedCornerShape(StageRadius.card))
-                                            .background(palette.surfaceRaised)
-                                    )
-                                    Spacer(Modifier.height(StageSpacing.sm))
-                                    Text(
-                                        text = album.title,
-                                        style = MaterialTheme.typography.titleSmall.copy(
-                                            fontWeight = FontWeight.SemiBold
-                                        ),
-                                        color = palette.heading,
-                                        maxLines = 2,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.padding(horizontal = StageSpacing.xs)
-                                    )
-                                    album.artists?.firstOrNull()?.let { artist ->
-                                        Text(
-                                            text = artist.name,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = palette.textSecondary,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                            modifier = Modifier.padding(
-                                                horizontal = StageSpacing.xs,
-                                                vertical = 2.dp
-                                            )
+                                            .clickable(
+                                                interactionSource = interaction,
+                                                indication = ripple(bounded = true, radius = 28.dp),
+                                                role = Role.Button,
+                                            ) {
+                                                navController.navigate("album/${album.id}")
+                                            }
+                                            .padding(8.dp)
+                                    ) {
+                                        AsyncImage(
+                                            model = album.thumbnail,
+                                            contentDescription = album.title,
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .height(148.dp)
+                                                .clip(MaterialTheme.shapes.large)
+                                                .background(palette.surfaceRaised)
                                         )
+                                        Spacer(Modifier.height(StageSpacing.sm))
+                                        Text(
+                                            text = album.title,
+                                            style = MaterialTheme.typography.titleSmall.copy(
+                                                fontWeight = FontWeight.SemiBold
+                                            ),
+                                            color = palette.heading,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.padding(horizontal = 4.dp)
+                                        )
+                                        album.artists?.firstOrNull()?.let { artist ->
+                                            Text(
+                                                text = artist.name,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = palette.textSecondary,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                                modifier = Modifier.padding(
+                                                    horizontal = 4.dp,
+                                                    vertical = 2.dp
+                                                )
+                                            )
+                                        }
+                                        Spacer(Modifier.height(6.dp))
                                     }
                                 }
                             }
@@ -304,24 +356,76 @@ private fun ExploreSectionHeader(
             )
     ) {
         Box(
+            contentAlignment = Alignment.Center,
             modifier = Modifier
-                .width(4.dp)
-                .height(20.dp)
-                .clip(RoundedCornerShape(2.dp))
-                .background(palette.accent)
-        )
+                .size(28.dp)
+                .clip(RoundedCornerShape(percent = 50))
+                .background(palette.accent.copy(alpha = 0.16f))
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(8.dp)
+                    .clip(RoundedCornerShape(percent = 50))
+                    .background(palette.accent)
+            )
+        }
         Spacer(Modifier.width(StageSpacing.sm))
         Text(
             text = title,
             style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-            color = palette.heading
+            color = palette.heading,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
 
 @Composable
+private fun ExploreHighlightPill(
+    text: String,
+    accent: Color,
+) {
+    LiquidGlassSurface(
+        shape = RoundedCornerShape(percent = 50),
+        tint = MaterialTheme.colorScheme.surfaceContainerHigh,
+        glow = accent,
+        tintAlpha = 0.55f,
+        shadowElevation = 0.dp,
+        useShader = false,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(6.dp)
+                    .clip(RoundedCornerShape(percent = 50))
+                    .background(accent)
+            )
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+@Composable
 private fun ExploreLoadingState(itemsPerRow: Int) {
-    val palette = stagePalette()
+    val transition = rememberInfiniteTransition(label = "exploreSkeleton")
+    val pulse by transition.animateFloat(
+        initialValue = 0.35f,
+        targetValue = 0.85f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 900),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "exploreSkeletonPulse",
+    )
     Column(
         verticalArrangement = Arrangement.spacedBy(StageSpacing.sm),
         modifier = Modifier
@@ -334,14 +438,23 @@ private fun ExploreLoadingState(itemsPerRow: Int) {
                 modifier = Modifier.fillMaxWidth()
             ) {
                 repeat(itemsPerRow) { columnIndex ->
-                    val alpha = if ((rowIndex + columnIndex) % 2 == 0) 0.85f else 0.6f
-                    Box(
+                    val shimmer = if ((rowIndex + columnIndex) % 2 == 0) {
+                        pulse
+                    } else {
+                        (1.1f - pulse).coerceIn(0.2f, 1f)
+                    }
+                    LiquidGlassSurface(
                         modifier = Modifier
                             .weight(1f)
-                            .height(MoodCardHeight)
-                            .clip(RoundedCornerShape(StageRadius.card))
-                            .background(palette.surfaceRaised.copy(alpha = alpha))
-                    )
+                            .height(MoodCardHeight),
+                        shape = RoundedCornerShape(StageRadius.card),
+                        tint = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        glow = MaterialTheme.colorScheme.primary,
+                        tintAlpha = 0.5f,
+                        shadowElevation = 0.dp,
+                        shimmer = shimmer,
+                        useShader = false,
+                    ) {}
                 }
             }
         }
@@ -363,19 +476,24 @@ private fun ExploreMessageState(
             .fillMaxWidth()
             .padding(horizontal = StageSpacing.lg, vertical = StageSpacing.xxl)
     ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .size(72.dp)
-                .clip(RoundedCornerShape(StageRadius.card))
-                .background(palette.surfaceRaised)
+        LiquidGlassSurface(
+            shape = RoundedCornerShape(StageRadius.card),
+            tint = MaterialTheme.colorScheme.surfaceContainerHigh,
+            glow = palette.accent,
+            tintAlpha = 0.55f,
+            shadowElevation = 6.dp,
         ) {
-            Icon(
-                painter = painterResource(iconRes),
-                contentDescription = null,
-                tint = palette.accent,
-                modifier = Modifier.size(30.dp)
-            )
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.size(72.dp),
+            ) {
+                Icon(
+                    painter = painterResource(iconRes),
+                    contentDescription = null,
+                    tint = palette.accent,
+                    modifier = Modifier.size(30.dp)
+                )
+            }
         }
         Spacer(Modifier.height(StageSpacing.xs))
         Text(

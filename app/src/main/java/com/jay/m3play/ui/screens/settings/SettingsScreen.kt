@@ -104,6 +104,7 @@ import com.jay.m3play.ui.component.AvatarPreferenceManager
 import com.jay.m3play.ui.component.AvatarSelection
 import com.jay.m3play.ui.component.ChangelogScreen
 import com.jay.m3play.ui.component.IconButton
+import com.jay.m3play.ui.component.LiquidGlassSurface
 import com.jay.m3play.ui.component.SettingsCategory
 import com.jay.m3play.ui.component.SettingsCategoryItem
 import com.jay.m3play.ui.component.SettingsTopAppBar
@@ -571,15 +572,18 @@ fun SettingsScreen(
                 var imageLoadError by remember { mutableStateOf(false) }
                 var isImageLoading by remember { mutableStateOf(false) }
 
-                Box(
-                    contentAlignment = Alignment.Center
+                LiquidGlassSurface(
+                    shape = CircleShape,
+                    tint = MaterialTheme.colorScheme.primaryContainer,
+                    glow = MaterialTheme.colorScheme.primary,
+                    tintAlpha = 0.82f,
+                    shadowElevation = 14.dp,
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(108.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primaryContainer)
-                            .padding(4.dp),
+                            .size(112.dp)
+                            .padding(5.dp)
+                            .clip(CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
                         when {
